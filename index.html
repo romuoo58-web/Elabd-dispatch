@@ -114,6 +114,18 @@
         }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
         .toast-animate { animation: slideDown .22s ease-out forwards; }
+        /* مؤشر بيان الحفظ المضيء */
+        .save-ind { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border-radius: 999px; background: #fff; border: 1px solid #d1fae5; font-size: .72rem; font-weight: 800; color: #065f46; box-shadow: 0 1px 6px rgba(16, 185, 129, .14); transition: all .25s ease; white-space: nowrap; }
+        .save-dot { width: 10px; height: 10px; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, .7), 0 0 8px 2px rgba(16, 185, 129, .65); animation: savePulse 1.8s infinite; flex: none; }
+        .save-ind.saving { border-color: #fde68a; color: #92400e; background: #fffbeb; }
+        .save-ind.saving .save-dot { background: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, .7), 0 0 10px 3px rgba(245, 158, 11, .8); animation: savePulseFast .65s infinite; }
+        .save-ind.error { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
+        .save-ind.offline { border-color: #cbd5e1; color: #334155; background: #f8fafc; }
+        .save-ind.offline .save-dot { background: #64748b; box-shadow: 0 0 6px 1px rgba(100, 116, 139, .45); animation: none; }
+        .save-ind.error .save-dot { background: #ef4444; box-shadow: 0 0 8px 2px rgba(239, 68, 68, .75); animation: none; }
+        @media (max-width: 640px) { .save-ind { padding: .28rem .55rem; font-size: .65rem; } }
+        @keyframes savePulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .65), 0 0 8px 2px rgba(16, 185, 129, .55); } 70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0), 0 0 10px 3px rgba(16, 185, 129, .35); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 0 8px 2px rgba(16, 185, 129, .55); } }
+        @keyframes savePulseFast { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .75; } }
         @media (max-width: 767px) { main { padding-bottom: 5.5rem; } .hero { padding: 1.1rem; } }
         @media print {
             .no-print, .hdr, #topbar, #mobile-nav, #hero { display: none !important; }
@@ -159,6 +171,37 @@
         </div>
     </div>
 
+    <!-- نافذة إعادة تعيين رمز دخول المشرف (الإدارة فقط) -->
+    <div id="admin-pin-modal" class="hidden fixed inset-0 bg-stone-900/50 z-[57] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-[#f3d9de]">
+            <h3 class="text-lg font-extrabold mb-1">🔑 تغيير رمز دخول المشرف</h3>
+            <p id="admin-pin-modal-user" class="text-xs text-stone-500 mb-4"></p>
+            <label class="lbl">رمز الدخول الجديد</label>
+            <input id="admin-pin-new" type="password" inputmode="numeric" class="field mb-3" placeholder="أدخل الرمز الجديد">
+            <label class="lbl">تأكيد رمز الدخول الجديد</label>
+            <input id="admin-pin-confirm" type="password" inputmode="numeric" class="field mb-5" placeholder="أعد إدخال الرمز الجديد" onkeydown="if(event.key==='Enter')saveAdminSupervisorPin()">
+            <div class="flex gap-2 justify-end">
+                <button type="button" onclick="closeAdminPinModal()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-sm">إلغاء</button>
+                <button type="button" onclick="saveAdminSupervisorPin()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-sm">💾 حفظ الرمز</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل سجل قاعدة البيانات (الإدارة فقط) -->
+    <div id="admin-edit-modal" class="hidden fixed inset-0 bg-stone-900/50 z-[57] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#f3d9de]">
+            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-[#f3d9de]">
+                <h3 id="admin-edit-modal-title" class="text-lg font-extrabold">✏️ تعديل السجل</h3>
+                <button type="button" onclick="closeAdminEditModal()" class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖</button>
+            </div>
+            <div id="admin-edit-modal-fields" class="space-y-3 mb-5"></div>
+            <div class="flex gap-2 justify-end">
+                <button type="button" onclick="closeAdminEditModal()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-sm">إلغاء</button>
+                <button type="button" onclick="saveAdminEdit()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-sm">💾 حفظ التعديلات</button>
+            </div>
+        </div>
+    </div>
+
 
     <!-- نافذة تقرير مطابقة GPS مع رحلات المشرفين -->
     <div id="gps-modal" class="hidden fixed inset-0 bg-stone-900/60 z-[56] items-center justify-center p-3 sm:p-5">
@@ -196,6 +239,26 @@
     </div>
 
 
+
+    <!-- نافذة اختيار شيت خطة التحميل / الران شيت عند تعدد الشيتات -->
+    <div id="sheet-picker-modal" class="hidden fixed inset-0 bg-stone-900/60 z-[58] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] space-y-4">
+            <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#f3d9de]">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold">📑 اختر الشيت المطلوب استيراده</h3>
+                    <p id="sheet-picker-sub" class="text-xs text-stone-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeSheetPicker()" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖</button>
+            </div>
+            <div id="sheet-picker-list" class="max-h-72 overflow-y-auto space-y-2"></div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#f3d9de]">
+                <button type="button" onclick="closeSheetPicker()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-xs">إلغاء</button>
+                <button type="button" onclick="confirmSheetPickerImport()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">✅ استيراد الشيتات المحددة</button>
+            </div>
+        </div>
+    </div>
+
+
     <!-- ==================== شاشة الدخول ==================== -->
     <div id="login-screen" class="hidden flex-1 items-center justify-center p-4">
         <div class="panel w-full max-w-sm !p-7">
@@ -205,12 +268,11 @@
                 </div>
             </div>
             <h1 class="text-center text-lg font-extrabold mb-1">Dispatch Management</h1>
-            <p class="text-center text-xs text-stone-500 mb-5">اختر صلاحيتك وأدخل الرمز للدخول</p>
-            <label class="lbl">الصلاحية</label>
+            <label class="lbl mt-4">الصلاحية</label>
             <select id="login-role" class="field mb-3" onchange="onLoginRoleChange()"></select>
             <div id="login-username-box" class="hidden">
                 <label class="lbl">اسم المستخدم</label>
-                <input id="login-username" type="text" autocomplete="username" class="field mb-3" placeholder="أدخل كود المشرف (مثال: 5330)">
+                <input id="login-username" type="text" autocomplete="username" class="field mb-3" placeholder="كود المشرف">
             </div>
             <label class="lbl">رمز الدخول</label>
             <input id="login-pin" type="password" inputmode="numeric" class="field mb-4" placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()">
@@ -221,55 +283,65 @@
     <!-- ==================== التطبيق ==================== -->
     <div id="app" class="hidden flex-1 flex-col">
 
-        <!-- الشريط العلوي والهيدر الموحد -->
-        <header class="hdr !pt-3">
-            <div class="max-w-7xl mx-auto px-4">
-                <!-- الصف العلوي: بيانات الشركة والمشرف يميناً، وزر الخروج أقصى اليسار -->
-                <div class="flex items-start justify-between gap-3 pb-3 border-b border-[#4a1f2b]/10">
-                    <div class="flex items-start gap-3">
-                        <div class="w-14 h-14 rounded-full bg-white border-[3px] border-[#f3d9de] flex items-center justify-center overflow-hidden flex-none shadow mt-0.5">
-                            <img src="https://elabdfoods.com/brand/logo-ar.webp" alt="شركة العبد للأغذية" class="w-full h-full object-contain p-1" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-extrabold text-sm',style:'color:var(--title)',textContent:'العبد'}))">
-                        </div>
-                        <div class="flex flex-col items-start gap-1">
-                            <div class="flex items-center gap-2">
-                                <span style="color:var(--title)" class="font-extrabold text-sm sm:text-base">👑 شركة العبد للأغذية</span>
-                                <span id="saved-count-badge" class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold hidden sm:inline">💾 حفظ تلقائي</span>
-                            </div>
-                            <div id="role-badge" class="text-xs sm:text-sm font-extrabold text-[#4a1f2b] bg-white/85 px-3 py-1 rounded-full border border-[#e7cdd2]"></div>
-                            <button id="btn-change-pin" onclick="openPinModal()" class="hidden px-3 py-1 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition">🔑 تغيير رمز الدخول</button>
-                        </div>
+        <!-- الهيدر المدمج والمنظم -->
+        <header class="hdr !py-2.5">
+            <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-3">
+                <!-- يمين: اللوجو واسم الشركة -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-white border-2 border-[#f3d9de] flex items-center justify-center overflow-hidden flex-none shadow-sm">
+                        <img src="https://elabdfoods.com/brand/logo-ar.webp" alt="شركة العبد للأغذية" class="w-full h-full object-contain p-1" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-extrabold text-xs',style:'color:var(--title)',textContent:'العبد'}))">
                     </div>
-                    <div class="flex items-center">
-                        <button onclick="doLogout()" class="px-4 py-2 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] text-xs sm:text-sm font-extrabold text-[#7a1c33] transition">🚪 خروج</button>
-                    </div>
+                    <span style="color:var(--title)" class="font-extrabold text-sm sm:text-base whitespace-nowrap truncate">شركة العبد للأغذية</span>
                 </div>
 
-                <!-- الصف السفلي: فلتر الفرع والبحث (للإدارة فقط) + التبويبات -->
-                <div class="flex flex-wrap items-center gap-3 md:gap-4 pt-3">
-                    <div id="hdr-hub-wrap" class="flex flex-col min-w-[120px]">
-                        <span class="text-[11px] font-bold text-[#7a4452]">الفرع / الهب الحالي</span>
-                        <select id="hubsel" class="hubsel" onchange="onHubChange(this.value)"></select>
+                <!-- الوسط: التبويبات -->
+                <nav id="nav-desktop" class="navwrap hidden md:flex"></nav>
+
+                <!-- يسار: ترس الإعدادات وزر الخروج -->
+                <div class="flex items-center gap-2 flex-none relative">
+                    <div id="save-indicator" class="save-ind" title="حالة الحفظ التلقائي">
+                        <span class="save-dot"></span>
+                        <span id="save-indicator-text">تم الحفظ</span>
                     </div>
-                    <label id="hdr-search-wrap" class="searchbox flex-1 md:flex-none">
-                        <span>🔍</span>
-                        <input id="h_search" type="text" placeholder="ابحث برقم السيارة أو السائق..." oninput="onHeaderSearch(this.value)">
-                    </label>
-                    <nav id="nav-desktop" class="navwrap hidden md:flex mr-auto"></nav>
+                    <button id="btn-settings-toggle" type="button" onclick="toggleSettingsMenu(event)" title="الإعدادات" class="w-9 h-9 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] flex items-center justify-center text-base shadow-sm transition">⚙️</button>
+                    <button onclick="doLogout()" class="px-3.5 py-2 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] text-xs font-extrabold text-[#7a1c33] shadow-sm transition whitespace-nowrap">🚪 خروج</button>
+
+                    <!-- قائمة ترس الإعدادات المنسدلة -->
+                    <div id="settings-menu" class="hidden absolute left-0 top-12 w-72 bg-white border border-[#f3d9de] rounded-2xl shadow-xl p-4 z-50 space-y-3 text-right">
+                        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#f3d9de]">
+                            <span class="text-xs font-extrabold text-[#4a1f2b]">⚙️ الإعدادات والحساب</span>
+                            <button type="button" onclick="closeSettingsMenu()" class="text-xs font-bold text-stone-400 hover:text-stone-700">✖</button>
+                        </div>
+                        <div id="role-badge" class="text-xs font-extrabold text-[#4a1f2b] bg-[#fdf3f4] px-3 py-2 rounded-xl border border-[#f3d9de]"></div>
+                        <div id="saved-count-badge" class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">💾 حفظ تلقائي</div>
+                        <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold text-sky-900">☁️ المزامنة السحابية (Firebase)</span>
+                            </div>
+                            <div id="cloud-status-badge" class="text-[10.5px] font-bold text-sky-800">⏳ جاري التحقق من الاتصال...</div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="pullFromCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100 text-sky-900 text-[11px] font-extrabold transition">⬇️ سحب الآن</button>
+                                <button type="button" onclick="pushToCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-900 text-[11px] font-extrabold transition">⬆️ رفع الآن</button>
+                            </div>
+                        </div>
+                        <div id="hdr-hub-wrap" class="space-y-1">
+                            <span class="block text-[11px] font-bold text-[#7a4452]">الفرع الحالي</span>
+                            <select id="hubsel" class="field !py-1.5 !text-xs" onchange="onHubChange(this.value)"></select>
+                        </div>
+                        <div id="hdr-search-wrap" class="space-y-1">
+                            <span class="block text-[11px] font-bold text-[#7a4452]">بحث سريع</span>
+                            <label class="searchbox !min-w-0 !py-1.5 !px-3 border border-[#e7cdd2] !rounded-xl">
+                                <span class="text-xs">🔍</span>
+                                <input id="h_search" type="text" class="!text-xs" placeholder="رقم السيارة أو السائق..." oninput="onHeaderSearch(this.value)">
+                            </label>
+                        </div>
+                        <button id="btn-change-pin" type="button" onclick="closeSettingsMenu();openPinModal()" class="hidden w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition">🔑 تغيير رمز الدخول</button>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-7xl mx-auto w-full px-4 pt-3 flex-1">
-
-            <!-- البانر -->
-            <div id="hero" class="hero mb-5 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex-1 min-w-[260px]">
-                    <span class="tag">لوحة متابعة الأسطول والتوصيل</span>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold mt-2">أهلاً بك في منظومة شركة العبد للأغذية</h2>
-                    <p id="hero-sub" class="text-sm text-[#6b4a53] mt-1.5"></p>
-                </div>
-                <div id="hero-btns" class="flex flex-wrap gap-2"></div>
-            </div>
+        <main class="max-w-7xl mx-auto w-full px-4 pt-4 flex-1">
 
             <!-- ============ الرحلات ============ -->
             <section id="view-trips" class="hidden space-y-5">
@@ -278,7 +350,7 @@
                 <div id="trips-locked" class="hidden panel text-center !p-6 border-r-4 !border-r-amber-500">
                     <div class="text-3xl mb-2">🔒</div>
                     <h2 class="font-extrabold mb-1">تسجيل الرحلات متاح لمشرف الحركة فقط</h2>
-                    <p class="text-sm text-stone-500">صلاحيتك الحالية للعرض والتقارير. يمكنك مراجعة آخر الرحلات أدناه.</p>
+                    
                 </div>
 
                 <div id="trip-form-wrap" class="hidden panel !p-5 sm:!p-6">
@@ -286,12 +358,12 @@
                         <div class="sec-title"><span class="ic-sq">🚚</span>
                             <div>
                                 <div id="trip-form-title">تسجيل رحلة جديدة</div>
-                                <div class="text-xs font-semibold text-stone-500">أدخل بيانات الرحلة ونقاط التسليم، والتكلفة بتتوزع تلقائياً على الفروع</div>
+                                
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button id="form-change-pin-btn" type="button" onclick="openPinModal()" class="hidden pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">🔑 تغيير الباسورد الخاص بي</button>
-                            <button type="button" onclick="triggerExcelImport()" class="pill excel !py-1.5 !text-xs shadow-sm">📤 استيراد Excel / GPS / مطابقة GPS</button>
+                            <button id="form-change-pin-btn" type="button" onclick="openPinModal()" class="hidden pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">🔑 تغيير رمز الدخول</button>
+                            <button id="form-excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel !py-1.5 !text-xs shadow-sm">📤 استيراد Excel / GPS / مطابقة GPS</button>
                             <button id="cancel-edit-btn" type="button" onclick="cancelEdit()" class="hidden px-4 py-1.5 rounded-full bg-red-100 text-red-700 hover:bg-red-200 text-xs font-extrabold">✖ إلغاء التعديل</button>
                         </div>
                     </div>
@@ -301,18 +373,18 @@
                         <div><label class="lbl">نوع السيارة</label><select id="f_ownership" class="field" onchange="onOwnershipChange()"><option value="Fleet">أسطول الشركة</option><option value="Rental">إيجار</option></select></div>
                         <div><label class="lbl">نوع التشغيل</label><select id="f_op" class="field" onchange="onOpChange()"></select></div>
                         <div id="fleet-vehicle-box"><label class="lbl">السيارة</label>
-                            <input id="f_vsearch" type="search" class="field !py-1.5 mb-1.5" placeholder="🔍 ابحث برقم أو كود السيارة" oninput="filterVehicles()">
+                            <input id="f_vsearch" type="search" class="field !py-1.5 mb-1.5" placeholder="بحث عن سيارة" oninput="filterVehicles()">
                             <select id="f_vehicle" class="field" onchange="onVehicleChange()"></select></div>
                         <div id="fleet-driver-box"><label class="lbl">السائق</label>
-                            <input id="f_dsearch" type="search" class="field !py-1.5 mb-1.5" placeholder="🔍 ابحث بكود أو اسم السائق" oninput="filterDrivers()">
+                            <input id="f_dsearch" type="search" class="field !py-1.5 mb-1.5" placeholder="بحث عن سائق" oninput="filterDrivers()">
                             <select id="f_driver" class="field" onchange="onDriverChange()"></select></div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-                        <div id="region-box" class="hidden"><label class="lbl">المنطقة (اختياري)</label><input id="f_region" type="text" class="field" placeholder="اكتب المنطقة"></div>
-                        <div id="rental-plate-box" class="hidden"><label class="lbl">رقم السيارة المؤجرة</label><input id="f_rentalPlate" type="text" class="field" placeholder="مثال: ا ب ج 1234"></div>
-                        <div id="driver-manual-box" class="hidden"><label class="lbl">اسم السائق (إدخال يدوي)</label><input id="f_driverManual" type="text" class="field" placeholder="اسم السائق"></div>
-                        <div><label class="lbl">المصدر (موقع الخروج)</label><select id="f_source" class="field" onchange="onSourceChange()"></select></div>
+                        <div id="region-box" class="hidden"><label class="lbl">المنطقة</label><input id="f_region" type="text" class="field" placeholder=""></div>
+                        <div id="rental-plate-box" class="hidden"><label class="lbl">رقم السيارة المؤجرة</label><input id="f_rentalPlate" type="text" class="field" placeholder="رقم اللوحة"></div>
+                        <div id="driver-manual-box" class="hidden"><label class="lbl">اسم السائق</label><input id="f_driverManual" type="text" class="field" placeholder="اسم السائق"></div>
+                        <div><label class="lbl">المصدر</label><select id="f_source" class="field" onchange="onSourceChange()"></select></div>
                         <div id="fleet-cost-box"><label class="lbl">تكلفة الكيلومتر (ج.م)</label><input id="f_costPerKm" type="number" step="0.1" min="0.1" class="field" oninput="updateSummary()"></div>
                         <div id="rental-rate-box" class="hidden"><label class="lbl">سعر الرحلة اليومية (ج.م)</label><input id="f_dailyRate" type="number" min="1" class="field" oninput="updateSummary()"></div>
                         <div id="rental-days-box" class="hidden"><label class="lbl">عدد الأيام</label><input id="f_days" type="number" min="1" value="1" class="field" oninput="updateSummary()"></div>
@@ -324,7 +396,7 @@
                             <button type="button" id="srcloc-toggle" onclick="toggleSrcEdit()" class="text-[11px] font-extrabold underline" style="color:var(--title)">تعديل موقع المصدر</button>
                         </div>
                         <div id="srcloc-edit" class="hidden mt-2">
-                            <p class="text-[11px] text-stone-500 mb-1.5">الصق إحداثيات المصدر أو رابطه من خرائط جوجل مرة واحدة (مثال: 30.0444, 31.2357)، أو اضغط زر موقعي الحالي لو أنت واقف في المصدر. بتتحفظ وتتحسب منها كل الكيلومترات تلقائياً.</p>
+                            
                             <div class="flex flex-wrap gap-2">
                                 <input id="f_srcloc" type="text" dir="ltr" class="field flex-1 min-w-[200px] !py-2" placeholder="30.0444, 31.2357  أو رابط Google Maps">
                                 <button type="button" onclick="saveSrcFromInput()" class="pill dark !py-2">💾 حفظ</button>
@@ -336,7 +408,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
                         <div><label class="lbl">وقت الانطلاق</label><input id="f_start" type="time" class="field" oninput="updateDuration()"></div>
                         <div><label class="lbl">وقت العودة / الانتهاء</label><input id="f_end" type="time" class="field" oninput="updateDuration()"></div>
-                        <div><label class="lbl">مدة الرحلة (محسوبة)</label><input id="f_dur" type="text" readonly value="—" class="field !bg-[#fdf6f7]"></div>
+                        <div><label class="lbl">مدة الرحلة</label><input id="f_dur" type="text" readonly value="—" class="field !bg-[#fdf6f7]"></div>
                     </div>
 
                     <div class="border-t border-[#f3d9de] pt-4 mt-2">
@@ -344,23 +416,41 @@
                             <h3 class="font-extrabold text-sm">الوجهات / نقاط التسليم</h3>
                             <button onclick="addPoint()" class="px-3.5 py-1.5 rounded-full bg-[#fbe8ec] hover:bg-[#f6d6dc] text-xs font-extrabold">➕ إضافة نقطة</button>
                         </div>
-                        <p class="text-[11px] text-stone-500 mb-2">الكيلومترات تتحسب تقديرياً من الموقع على الخريطة، وتقدر تعدّلها. لو المصدر بدون إحداثيات، اكتب كيلومترات أول نقطة يدوياً.</p>
+                        
+                        <!-- قسم عداد الكيلومترات (يظهر فقط عند اختيار: توصيل طلبات) -->
+                        <div id="delivery-odometer-box" class="hidden mb-3 rounded-2xl border border-[#e7cdd2] bg-[#fdf6f7] p-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                <div>
+                                    <label class="lbl">عداد البداية</label>
+                                    <input id="f_odoStart" type="number" step="0.1" min="0" class="field" placeholder="0" oninput="onDeliveryOdoChange()">
+                                </div>
+                                <div>
+                                    <label class="lbl">عداد النهاية</label>
+                                    <input id="f_odoEnd" type="number" step="0.1" min="0" class="field" placeholder="0" oninput="onDeliveryOdoChange()">
+                                </div>
+                                <div>
+                                    <label class="lbl">فرق الكيلومترات</label>
+                                    <input id="f_odoTotal" type="text" readonly value="0.00 كم" class="field !bg-white font-extrabold text-emerald-700">
+                                </div>
+                            </div>
+                            
+                        </div>
                         <div id="points-box" class="space-y-2"></div>
                     </div>
 
-                    <div class="mt-3"><label class="lbl">ملاحظات (اختياري)</label><input id="f_notes" type="text" class="field" placeholder="أي تفاصيل إضافية عن الرحلة"></div>
+                    <div class="mt-3"><label class="lbl">ملاحظات</label><input id="f_notes" type="text" class="field" placeholder=""></div>
 
                     <div class="mt-4 rounded-2xl p-4" style="background: var(--rose-head)">
-                        <div class="grid grid-cols-3 gap-3 text-center mb-3">
+                        <div id="s_grid" class="grid grid-cols-3 gap-3 text-center mb-3">
                             <div><p class="text-[11px] text-stone-500 font-bold">عدد النقاط</p><p id="s_points" class="text-xl font-extrabold">0</p></div>
-                            <div><p class="text-[11px] text-stone-500 font-bold">إجمالي الكيلومترات</p><p id="s_km" class="text-xl font-extrabold">0.00</p></div>
+                            <div id="s_km_box"><p class="text-[11px] text-stone-500 font-bold">إجمالي الكيلومترات</p><p id="s_km" class="text-xl font-extrabold">0.00</p></div>
                             <div><p class="text-[11px] text-stone-500 font-bold">تكلفة الرحلة (ج.م)</p><p id="s_cost" class="text-xl font-extrabold" style="color: var(--title)">0.00</p></div>
                         </div>
                         <div id="s_alloc" class="text-xs space-y-1"></div>
                     </div>
 
                     <div class="flex gap-2 mt-4">
-                        <button id="trip-submit-btn" onclick="submitTrip()" class="btn-brand flex-1 py-3.5 rounded-full font-extrabold shadow-md">✅ حفظ الرحلة وتوزيع التكلفة على الفروع</button>
+                        <button id="trip-submit-btn" onclick="submitTrip()" class="btn-brand flex-1 py-3.5 rounded-full font-extrabold shadow-md">✅ حفظ الرحلة</button>
                         <button id="cancel-edit-btn2" type="button" onclick="cancelEdit()" class="hidden px-6 py-3.5 rounded-full bg-stone-200 hover:bg-stone-300 font-extrabold">إلغاء</button>
                     </div>
                 </div>
@@ -376,9 +466,8 @@
                 </div>
             </section>
 
-            <!-- ============ لوحة الإدارة (الإدارة فقط) ============ -->
-            <section id="view-dash" class="hidden space-y-5">
-
+            <!-- ============ قواعد البيانات (الإدارة فقط) ============ -->
+            <section id="view-db" class="hidden space-y-5">
                 <div id="admin-db-panel" class="panel no-print space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="sec-title"><span class="ic-sq">🗃️</span>إدارة قواعد البيانات والنسخ الاحتياطي</div>
@@ -398,9 +487,13 @@
                     </div>
                     <div id="admin-db-content"></div>
                 </div>
+            </section>
+
+            <!-- ============ لوحة الإدارة (الإدارة فقط) ============ -->
+            <section id="view-dash" class="hidden space-y-5">
 
                 <div class="panel no-print flex flex-wrap items-center justify-between gap-3">
-                    <div class="sec-title"><span class="ic-sq">📈</span>مؤشرات الأداء (بالجنيه المصري)</div>
+                    <div class="sec-title"><span class="ic-sq">📈</span>مؤشرات الأداء</div>
                     <div class="seg" id="seg-kpi">
                         <button data-m="year" onclick="setKpiMode('year')">سنوي</button>
                         <button data-m="month" class="on" onclick="setKpiMode('month')">شهري</button>
@@ -410,8 +503,11 @@
                 <div id="kpiA" class="no-print grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
                 <div class="flex flex-wrap gap-2 no-print">
-                    <button onclick="setTab('branchrpt')" class="pill dark">🧾 تقرير الفروع الرسمي (طباعة / PDF)</button>
+                    <button onclick="setTab('branchrpt')" class="pill dark">🧾 تقرير الفروع</button>
                     <button onclick="exportExcel()" class="pill">📥 تصدير Excel</button>
+                    <button type="button" onclick="triggerExcelImport('runsheet')" class="pill excel">📤 استيراد ران شيت</button>
+                    <button type="button" onclick="triggerExcelImport('gps')" class="pill" style="background:#1d4ed8;color:#fff">🛰️ مطابقة GPS</button>
+                    <button type="button" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح الرحلات</button>
                 </div>
 
                 <div class="panel flex flex-wrap items-center justify-between gap-3">
@@ -424,7 +520,7 @@
                         <div class="seg" id="seg-day">
                             <button data-m="all" onclick="setDayMode('all')">الكل</button>
                             <button data-m="month" onclick="setDayMode('month')">شهري</button>
-                            <button data-m="day" class="on" onclick="setDayMode('day')">يومي (نهاية اليوم)</button>
+                            <button data-m="day" class="on" onclick="setDayMode('day')">يومي</button>
                         </div>
                     </div>
                 </div>
@@ -442,14 +538,14 @@
                             <div><label class="lbl">إلى تاريخ</label><input id="r_to" type="date" class="field" onchange="renderReports()"></div>
                             <div><label class="lbl">نوع السيارة</label>
                                 <select id="r_own" class="field" onchange="renderReports()"><option value="">الكل</option><option value="Fleet">أسطول</option><option value="Rental">إيجار</option></select></div>
-                            <div><label class="lbl">بحث (فرع / سائق / سيارة)</label><input id="r_q" type="text" class="field" oninput="renderReports()" placeholder="ابحث..."></div>
+                            <div><label class="lbl">بحث</label><input id="r_q" type="text" class="field" oninput="renderReports()" placeholder="ابحث..."></div>
                         </div>
-                        <div class="flex flex-wrap gap-2 no-print">
+                        <div id="reports-actions" class="flex flex-wrap gap-2 no-print">
                             <button id="excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel shadow-sm">
                                 📤 استيراد Excel / مطابقة GPS
                             </button>
                             <button id="btn-clear" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح الرحلات</button>
-                            <button onclick="exportExcel()" class="pill dark">📥 تصدير Excel</button>
+                            <button id="btn-export-reports" onclick="exportExcel()" class="pill dark">📥 تصدير Excel</button>
                         </div>
                     </div>
                     <p id="r_count" class="text-xs text-stone-500 mt-3"></p>
@@ -463,14 +559,41 @@
             </section>
             <!-- ============ تقرير الفروع (طباعة / PDF) ============ -->
             <section id="view-branchrpt" class="hidden space-y-4">
-                <div class="panel no-print flex flex-wrap items-end justify-between gap-3">
-                    <div class="grid grid-cols-2 gap-3 min-w-[280px]">
-                        <div><label class="lbl">من تاريخ</label><input id="b_from" type="date" class="field" onchange="renderBranchReport()"></div>
-                        <div><label class="lbl">إلى تاريخ</label><input id="b_to" type="date" class="field" onchange="renderBranchReport()"></div>
+                <div class="panel no-print">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 flex-1 min-w-[280px]">
+                            <div><label class="lbl">من تاريخ</label><input id="b_from" type="date" class="field" onchange="renderBranchReport()"></div>
+                            <div><label class="lbl">إلى تاريخ</label><input id="b_to" type="date" class="field" onchange="renderBranchReport()"></div>
+                            <div><label class="lbl">طريقة التجميع</label>
+                                <select id="b_group" class="field" onchange="renderBranchReport()">
+                                    <option value="branch">حسب الفرع</option>
+                                    <option value="vehicle">حسب السيارة</option>
+                                    <option value="driver">حسب السائق</option>
+                                </select>
+                            </div>
+                            <div><label class="lbl">فلتر الفرع</label>
+                                <select id="b_branch" class="field" onchange="renderBranchReport()">
+                                    <option value="">كل الفروع</option>
+                                </select>
+                            </div>
+                            <div><label class="lbl">فلتر السيارة</label>
+                                <select id="b_vehicle" class="field" onchange="renderBranchReport()">
+                                    <option value="">كل السيارات</option>
+                                </select>
+                            </div>
+                            <div><label class="lbl">فلتر السائق</label>
+                                <select id="b_driver" class="field" onchange="renderBranchReport()">
+                                    <option value="">كل السائقين</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 flex-none">
+                            <button type="button" onclick="resetBranchReportFilters()" class="pill !py-2 !text-xs whitespace-nowrap">↺ مسح الفلاتر</button>
+                            <button type="button" onclick="exportExcel()" class="pill excel !py-2 !text-xs whitespace-nowrap">📥 Excel</button>
+                            <button type="button" onclick="printBranchReport()" class="pill dark whitespace-nowrap">🖨️ طباعة / حفظ PDF</button>
+                        </div>
                     </div>
-                    <button onclick="printBranchReport()" class="pill dark">🖨️ طباعة / حفظ PDF</button>
                 </div>
-                <p class="text-xs text-stone-500 no-print">في نافذة الطباعة اختر "حفظ كـ PDF". ولو اخترت فرع من الأعلى (الهب الحالي) التقرير بيتحصر على الفرع ده.</p>
                 <div id="branch-report" class="rpt"></div>
             </section>
         </main>
@@ -486,7 +609,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ==================== الإعدادات ====================
         const CONFIG = {
-            storageKey: 'elabd_dispatch_trips_v3',
+            storageKey: 'elabd_dispatch_trips_v4',
             roleKey: 'elabd_dispatch_role_v3',
             userKey: 'elabd_dispatch_user_v3',
             roadFactor: 1.3,
@@ -514,12 +637,27 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         ].forEach((b) => { if (!DATA.branches.some((x) => x.name === b.name)) DATA.branches.push(b); });
 
         const SRC_KEY = 'elabd_source_coords_v1';
-        const TRIPS_BACKUP_KEY = 'elabd_dispatch_trips_v3_backup';
+        const TRIPS_BACKUP_KEY = 'elabd_dispatch_trips_v4_backup';
         const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
         try {
             const sc = JSON.parse(localStorage.getItem(SRC_KEY) || '{}') || {};
             CONFIG.sources.forEach((s) => { if (sc[s.name] && sc[s.name].lat) { s.lat = sc[s.name].lat; s.lng = sc[s.name].lng; } });
         } catch (e) {}
+
+        // ==================== إعدادات المزامنة السحابية (Firebase REST — بدون مفاتيح API) ====================
+        const CLOUD_URL = 'https://elabd-dispatch-management-default-rtdb.firebaseio.com/elabd_dispatch_state.json';
+        const CLOUD_TS_KEY = 'elabd_cloud_updated_at_v1';
+        const CLOUD_AUTH = ''; // اختياري: أضف رمز المصادقة هنا فقط لو فعّلت قواعد مصادقة لاحقاً
+        const cloudEndpoint = () => CLOUD_AUTH ? `${CLOUD_URL}?auth=${encodeURIComponent(CLOUD_AUTH)}` : CLOUD_URL;
+        let cloudReady = false;
+        let cloudSyncTimer = null;
+        let cloudSyncInFlight = false;
+        let cloudOfflineNotified = false;
+        let cloudLastSyncAt = '';
+        let cloudPendingPush = false;
+        let cloudPendingClear = false;
+        let localUpdatedAt = '';
+        try { localUpdatedAt = localStorage.getItem(CLOUD_TS_KEY) || ''; } catch (e) {}
 
         const MASTER_KEY = 'elabd_master_data_v1';
         try {
@@ -537,14 +675,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 }
             }
         } catch (e) {}
-        function persistMaster() {
-            try { localStorage.setItem(MASTER_KEY, JSON.stringify({ vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors })); } catch (e) {}
+        function persistMaster(opts = {}) {
+            try {
+                localStorage.setItem(MASTER_KEY, JSON.stringify({ vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors }));
+            } catch (e) {}
+            if (!opts.skipCloud) scheduleCloudPush();
         }
 
         const TABS = [
             { id: 'dash', label: 'الرئيسية', icon: '🏠', perm: 'dash:view' },
-            { id: 'trips', label: 'الرحلات', icon: '🚚' },
-            { id: 'reports', label: 'سجل الرحلات', icon: '📑' },
+            { id: 'db', label: 'قواعد البيانات', icon: '🗃️', perm: 'data:manage' },
+            { id: 'trips', label: 'الرحلات', icon: '🚚', roles: ['dispatcher'] },
+            { id: 'reports', label: 'سجل الرحلات', icon: '📑', roles: ['dispatcher'] },
             { id: 'branchrpt', label: 'تقرير الفروع', icon: '🧾', perm: 'dash:view' }
         ];
         const DONUT_COLORS = ['#2563eb', '#d97706', '#059669', '#b5385a', '#7c3aed', '#64748b'];
@@ -586,6 +728,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!a || !b || a === b || !(km > 0)) return;
             legs[legKey(a, b)] = km;
             try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
+            scheduleCloudPush();
         }
 
         let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, adminEntity: 'vehicles' };
@@ -816,15 +959,16 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             });
         }
 
-        const DEFAULT_TRIPS = buildDefaultDec1Trips();
+        const DEFAULT_TRIPS = [];
         let DEFAULT_3_12_TRIPS = null;
 
         function normalizeTrip(t) {
             if (!t || typeof t !== 'object' || !Array.isArray(t.points)) return null;
+            const isRenDel = t.opType === 'توصيل طلبات' && t.ownership === 'Rental';
             const points = t.points.map((p) => ({
                 branch: String(p?.branch ?? '').trim().slice(0, 200),
-                km: Number(p?.km)
-            })).filter((p) => p.branch && Number.isFinite(p.km) && p.km >= 0 && p.km <= 100000);
+                km: isRenDel ? 0 : Number(p?.km)
+            })).filter((p) => p.branch && (isRenDel || (Number.isFinite(p.km) && p.km >= 0 && p.km <= 100000)));
             if (!points.length) return null;
             return { ...t, id: String(t.id || ('T' + Date.now() + Math.floor(Math.random() * 1000))).slice(0, 200), date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? String(t.date) : todayStr(), points };
         }
@@ -839,7 +983,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         try {
             const rawSaved = localStorage.getItem(CONFIG.storageKey);
             if (rawSaved === null) {
-                trips = DEFAULT_TRIPS.slice();
+                trips = [];
                 localStorage.setItem(CONFIG.storageKey, JSON.stringify(trips));
             } else {
                 trips = normalizeTrips(JSON.parse(rawSaved));
@@ -850,9 +994,56 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             try { trips = normalizeTrips(JSON.parse(localStorage.getItem(TRIPS_BACKUP_KEY) || 'null')) || DEFAULT_TRIPS.slice(); }
             catch (backupError) { trips = DEFAULT_TRIPS.slice(); }
         }
+        let saveIndicatorTimer = null;
+        function setSaveIndicator(status, text, titleText) {
+            const el = $('save-indicator');
+            const txt = $('save-indicator-text');
+            if (!el || !txt) return;
+            el.classList.remove('saving', 'error', 'offline');
+            if (status === 'saving') el.classList.add('saving');
+            else if (status === 'error') el.classList.add('error');
+            else if (status === 'offline') el.classList.add('offline');
+            txt.textContent = text;
+            if (titleText) el.title = titleText;
+        }
+        function formatClockAr(iso) {
+            try {
+                const d = iso ? new Date(iso) : new Date();
+                if (isNaN(d)) return '';
+                return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            } catch (e) { return ''; }
+        }
+        function updateCloudStatus(stateKey, detail) {
+            const badge = $('cloud-status-badge');
+            const timeStr = cloudLastSyncAt ? ` · ${formatClockAr(cloudLastSyncAt)}` : '';
+            if (stateKey === 'synced') {
+                if (badge) badge.textContent = `🟢 متزامن مع السحابة${timeStr}`;
+                if (badge) badge.className = 'text-[10.5px] font-bold text-emerald-700';
+                setSaveIndicator('saved', `متزامن (${trips.length})`, detail || `تمت المزامنة السحابية${timeStr}`);
+            } else if (stateKey === 'syncing') {
+                if (badge) badge.textContent = detail || '⏳ جاري المزامنة مع Firebase...';
+                if (badge) badge.className = 'text-[10.5px] font-bold text-amber-700';
+                setSaveIndicator('saving', 'جاري المزامنة...', detail || 'جاري الاتصال بـ Firebase');
+            } else if (stateKey === 'offline') {
+                if (badge) badge.textContent = detail || '⚠️ حفظ محلي فقط (تعذر الاتصال بالسحابة)';
+                if (badge) badge.className = 'text-[10.5px] font-bold text-amber-800';
+                setSaveIndicator('offline', `محلي (${trips.length})`, detail || 'محفوظ محلياً فقط — تعذر الاتصال بـ Firebase');
+            } else {
+                if (badge) badge.textContent = detail || '💾 محفوظ محلياً';
+                if (badge) badge.className = 'text-[10.5px] font-bold text-sky-800';
+                setSaveIndicator('saved', `تم الحفظ (${trips.length})`, detail || 'حالة الحفظ التلقائي');
+            }
+        }
         function updateSavedBadge() {
             const b = $('saved-count-badge');
-            if (b) b.textContent = `💾 حفظ تلقائي (${trips.length} رحلة محفوظة)`;
+            if (b) b.textContent = `💾 ${trips.length} رحلة`;
+            if (cloudLastSyncAt && !cloudOfflineNotified) {
+                setSaveIndicator('saved', `متزامن (${trips.length})`, `آخر مزامنة سحابية: ${formatClockAr(cloudLastSyncAt)}`);
+            } else if (cloudOfflineNotified) {
+                setSaveIndicator('offline', `محلي (${trips.length})`, 'محفوظ على الجهاز — تعذر الاتصال بالسحابة');
+            } else {
+                setSaveIndicator('saved', `تم الحفظ (${trips.length})`);
+            }
         }
         function compactTripsForStorage(list) {
             return list.map((t) => {
@@ -860,36 +1051,278 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 return { ...base, points: (t.points || []).map((p) => ({ branch: p.branch, km: p.km })) };
             });
         }
-        const persist = () => {
+        function saveLocalTripsOnly() {
+            const serialized = JSON.stringify(compactTripsForStorage(trips));
+            try { localStorage.removeItem(TRIPS_BACKUP_KEY); } catch (removeError) {}
             try {
-                // الحقول المحسوبة يعاد توليدها عند التشغيل، لذلك لا داعي لتخزينها وتكبير الملف.
-                const serialized = JSON.stringify(compactTripsForStorage(trips));
-                // النسخة المؤقتة كانت تستهلك مساحة مضاعفة على أجهزة الهاتف.
-                try { localStorage.removeItem(TRIPS_BACKUP_KEY); } catch (removeError) {}
-                try {
-                    localStorage.setItem(CONFIG.storageKey, serialized);
-                } catch (quotaError) {
-                    // بعض المتصفحات لا تسمح باستبدال قيمة كبيرة مباشرة؛ نحذف القيمة القديمة ثم نعيد الكتابة.
-                    localStorage.removeItem(CONFIG.storageKey);
-                    localStorage.setItem(CONFIG.storageKey, serialized);
+                localStorage.setItem(CONFIG.storageKey, serialized);
+            } catch (quotaError) {
+                localStorage.removeItem(CONFIG.storageKey);
+                localStorage.setItem(CONFIG.storageKey, serialized);
+            }
+        }
+        function setLocalTs(iso) {
+            localUpdatedAt = iso || new Date().toISOString();
+            try { localStorage.setItem(CLOUD_TS_KEY, localUpdatedAt); } catch (e) {}
+        }
+        const persist = (opts = {}) => {
+            try {
+                saveLocalTripsOnly();
+                if (!opts.skipCloud) {
+                    setLocalTs();
+                    setSaveIndicator('saving', 'جاري الحفظ...');
+                    if (saveIndicatorTimer) clearTimeout(saveIndicatorTimer);
+                    saveIndicatorTimer = setTimeout(() => { updateSavedBadge(); }, 450);
+                    scheduleCloudPush({ explicitClear: !!opts.explicitClear });
+                } else {
+                    updateSavedBadge();
                 }
+                return;
             } catch (e) {
+                setSaveIndicator('error', 'فشل الحفظ!');
                 showToast('تعذر حفظ الرحلات: مساحة تخزين المتصفح ممتلئة، نزّل نسخة احتياطية ثم امسح بيانات قديمة', 'error');
             }
-            if (window.syncTripsToCloud) window.syncTripsToCloud(compactTripsForStorage(trips));
             updateSavedBadge();
         };
 
+        function buildCloudPayload(explicitClear = false) {
+            const ts = localUpdatedAt || new Date().toISOString();
+            return {
+                version: '4.0',
+                updatedAt: ts,
+                explicitClear: !!explicitClear,
+                trips: compactTripsForStorage(trips),
+                master: {
+                    vehicles: DATA.vehicles,
+                    drivers: DATA.drivers,
+                    branches: DATA.branches,
+                    supervisors: DATA.supervisors
+                },
+                legs,
+                sources: CONFIG.sources
+            };
+        }
+
+        function scheduleCloudPush(opts = {}) {
+            if (opts.explicitClear) cloudPendingClear = true;
+            if (!cloudReady) {
+                cloudPendingPush = true;
+                return;
+            }
+            if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = setTimeout(() => {
+                const useClear = cloudPendingClear;
+                cloudPendingClear = false;
+                pushToCloud({ explicitClear: useClear, manual: false });
+            }, 700);
+        }
+
+        async function pushToCloud({ explicitClear = false, manual = false } = {}) {
+            if (cloudSyncInFlight) {
+                cloudPendingPush = true;
+                if (explicitClear) cloudPendingClear = true;
+                return false;
+            }
+            if (!cloudReady && !manual) {
+                cloudPendingPush = true;
+                if (explicitClear) cloudPendingClear = true;
+                return false;
+            }
+            // حماية السحابة من المسح العرضي بمصفوفة فارغة
+            if (trips.length === 0 && !explicitClear) {
+                if (manual) {
+                    openConfirm('رفع بيانات فارغة للسحابة', 'سجل الرحلات على جهازك فارغ (0 رحلة). هل أنت متأكد من استبدال السحابة بهذه النسخة الفارغة؟', () => {
+                        pushToCloud({ explicitClear: true, manual: true });
+                    });
+                    return false;
+                }
+                return false;
+            }
+            if (manual && !localUpdatedAt) setLocalTs();
+            else if (manual) setLocalTs();
+
+            cloudSyncInFlight = true;
+            updateCloudStatus('syncing', '⏳ جاري رفع البيانات إلى Firebase...');
+            try {
+                const payload = buildCloudPayload(explicitClear);
+                const res = await fetch(cloudEndpoint(), {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                cloudLastSyncAt = payload.updatedAt;
+                localUpdatedAt = payload.updatedAt;
+                try { localStorage.setItem(CLOUD_TS_KEY, payload.updatedAt); } catch (e) {}
+                cloudOfflineNotified = false;
+                cloudReady = true;
+                updateCloudStatus('synced', `تم الرفع بنجاح (${trips.length} رحلة)`);
+                if (manual) showToast(`☁️ تم رفع البيانات للسحابة بنجاح (${trips.length} رحلة)`, 'success');
+                return true;
+            } catch (err) {
+                console.warn('Firebase push error:', err);
+                const msg = '⚠️ حُفظ محلياً فقط — تعذر الاتصال بـ Firebase';
+                updateCloudStatus('offline', msg);
+                if (manual || !cloudOfflineNotified) {
+                    showToast('تم الحفظ على الجهاز محلياً، وتعذر الرفع إلى Firebase (تحقق من الإنترنت أو قواعد الأمان)', 'warn');
+                }
+                cloudOfflineNotified = true;
+                return false;
+            } finally {
+                cloudSyncInFlight = false;
+                if (cloudPendingPush && cloudReady) {
+                    cloudPendingPush = false;
+                    const useClear = cloudPendingClear;
+                    cloudPendingClear = false;
+                    scheduleCloudPush({ explicitClear: useClear });
+                }
+            }
+        }
+
+        function applyCloudData(data, { manual = false } = {}) {
+            if (!data || typeof data !== 'object') return false;
+            const cloudTs = typeof data.updatedAt === 'string' ? data.updatedAt : '';
+            const hasCloudTrips = Array.isArray(data.trips);
+            const normCloudTrips = hasCloudTrips ? normalizeTrips(data.trips) : null;
+            const cloudIsNewer = !localUpdatedAt || (cloudTs && cloudTs > localUpdatedAt);
+            let changed = false;
+
+            if (normCloudTrips) {
+                const cloudHasItems = normCloudTrips.length > 0;
+                const cloudExplicitClear = data.explicitClear === true;
+                const shouldTakeCloudTrips = manual
+                    ? (cloudHasItems || cloudExplicitClear)
+                    : (cloudHasItems
+                        ? (trips.length === 0 || cloudIsNewer)
+                        : (cloudExplicitClear && cloudIsNewer));
+                if (shouldTakeCloudTrips) {
+                    trips = normCloudTrips.map((t) => computeTrip(t));
+                    userCleared = trips.length === 0 && cloudExplicitClear;
+                    saveLocalTripsOnly();
+                    changed = true;
+                }
+            }
+
+            if (data.master && typeof data.master === 'object') {
+                const hasLocalMaster = !!localStorage.getItem(MASTER_KEY);
+                const takeMaster = manual || !hasLocalMaster || cloudIsNewer;
+                if (takeMaster) {
+                    const m = data.master;
+                    if (Array.isArray(m.vehicles) && m.vehicles.length) { DATA.vehicles = m.vehicles; changed = true; }
+                    if (Array.isArray(m.drivers) && m.drivers.length) { DATA.drivers = m.drivers; changed = true; }
+                    if (Array.isArray(m.branches) && m.branches.length) { DATA.branches = m.branches; changed = true; }
+                    if (Array.isArray(m.supervisors) && m.supervisors.length) {
+                        DATA.supervisors = m.supervisors;
+                        changed = true;
+                    }
+                    persistMaster({ skipCloud: true });
+                }
+            }
+
+            if (data.legs && typeof data.legs === 'object') {
+                legs = { ...legs, ...data.legs };
+                try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
+                changed = true;
+            }
+
+            if (Array.isArray(data.sources) && data.sources.length) {
+                const sc = {};
+                data.sources.forEach((cs) => {
+                    const target = sourceByName(cs && cs.name);
+                    if (target && Number.isFinite(Number(cs.lat)) && Number.isFinite(Number(cs.lng))) {
+                        target.lat = Number(cs.lat);
+                        target.lng = Number(cs.lng);
+                        sc[target.name] = { lat: target.lat, lng: target.lng };
+                    }
+                });
+                if (Object.keys(sc).length) {
+                    try { localStorage.setItem(SRC_KEY, JSON.stringify(sc)); } catch (e) {}
+                    changed = true;
+                }
+            }
+
+            if (cloudTs && (cloudIsNewer || manual)) {
+                localUpdatedAt = cloudTs;
+                try { localStorage.setItem(CLOUD_TS_KEY, cloudTs); } catch (e) {}
+            }
+
+            if (changed) {
+                if (!state.editingTripId) {
+                    const keepDate = $('f_date')?.value;
+                    filterVehicles();
+                    filterDrivers();
+                    if ($('hubsel')) {
+                        const prevHub = state.hub;
+                        $('hubsel').innerHTML = '<option value="">الكل</option>' + DATA.branches.filter((b) => !isExitPoint(b.name)).map((b) => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('');
+                        if (prevHub) $('hubsel').value = prevHub;
+                    }
+                    if (keepDate && $('f_date')) $('f_date').value = keepDate;
+                    renderSourceLoc();
+                }
+                if (state.role) refreshCurrent();
+            }
+            return changed;
+        }
+
+        async function pullFromCloud({ silent = true, manual = false } = {}) {
+            if (cloudSyncInFlight && !manual) return false;
+            cloudSyncInFlight = true;
+            updateCloudStatus('syncing', '⏳ جاري سحب أحدث البيانات من Firebase...');
+            try {
+                const res = await fetch(cloudEndpoint(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                cloudOfflineNotified = false;
+                cloudReady = true;
+
+                if (data && typeof data === 'object') {
+                    const cloudTs = typeof data.updatedAt === 'string' ? data.updatedAt : '';
+                    const localIsNewer = localUpdatedAt && cloudTs && localUpdatedAt > cloudTs;
+                    applyCloudData(data, { manual });
+                    cloudLastSyncAt = new Date().toISOString();
+                    updateCloudStatus('synced', `تمت المزامنة مع Firebase (${trips.length} رحلة)`);
+                    if (manual) showToast(`☁️ تم سحب أحدث البيانات من السحابة (${trips.length} رحلة)`, 'success');
+                    // لو الجهاز المحلي يحتوي على تعديلات أحدث لم تُرفع بعد، ارفعها تلقائياً
+                    if (!manual && (cloudPendingPush || (localIsNewer && trips.length > 0))) {
+                        cloudPendingPush = false;
+                        const useClear = cloudPendingClear;
+                        cloudPendingClear = false;
+                        setTimeout(() => pushToCloud({ explicitClear: useClear, manual: false }), 350);
+                    }
+                } else {
+                    // السحابة فارغة تماماً أول مرة — نرفع البيانات المحلية إن وجدت
+                    cloudLastSyncAt = new Date().toISOString();
+                    updateCloudStatus('synced', 'السحابة متصلة وجاهزة');
+                    if (manual) showToast('السحابة متصلة ولكن لا توجد بيانات محفوظة بها بعد', 'info');
+                    if (trips.length > 0 || cloudPendingPush) {
+                        cloudPendingPush = false;
+                        setTimeout(() => pushToCloud({ explicitClear: false, manual: false }), 350);
+                    }
+                }
+                updateSavedBadge();
+                return true;
+            } catch (err) {
+                console.warn('Firebase pull error:', err);
+                cloudReady = true;
+                updateCloudStatus('offline', '⚠️ وضع محلي — تعذر الاتصال بـ Firebase');
+                if (manual || (!silent && !cloudOfflineNotified)) {
+                    showToast('تعذر الاتصال بـ Firebase — يعمل التطبيق الآن من البيانات المحلية على جهازك', 'warn');
+                }
+                cloudOfflineNotified = true;
+                updateSavedBadge();
+                return false;
+            } finally {
+                cloudSyncInFlight = false;
+            }
+        }
+        window.cloudSync = { pull: pullFromCloud, push: pushToCloud, url: CLOUD_URL };
+
         function ensureDefaultDec3Trips() {
-            if (userCleared) { updateSavedBadge(); return; }
-            if (!DEFAULT_3_12_TRIPS) DEFAULT_3_12_TRIPS = buildDefaultDec3Trips();
-            const ids = new Set(trips.map(t => t.id));
-            const missing = DEFAULT_3_12_TRIPS.filter(t => !ids.has(t.id));
-            if (missing.length) { trips = [...trips, ...missing]; persist(); }
-            else updateSavedBadge();
+            updateSavedBadge();
         }
         function reloadDec3Trips() {
             openConfirm('تحميل رحلات 03-12-2026', 'سيتم تحديث رحلات يوم 2026-12-03 بالـ 82 رحلة مع الاحتفاظ بجميع الأيام الأخرى المسجلة.', () => {
+                if (!DEFAULT_3_12_TRIPS) DEFAULT_3_12_TRIPS = buildDefaultDec3Trips();
                 trips = [...trips.filter(t => t.date !== DEFAULT_DATE_3_12), ...DEFAULT_3_12_TRIPS];
                 persist();
                 $('d_date').value = DEFAULT_DATE_3_12; $('r_from').value = DEFAULT_DATE_3_12; $('r_to').value = DEFAULT_DATE_3_12; $('b_from').value = DEFAULT_DATE_3_12; $('b_to').value = DEFAULT_DATE_3_12;
@@ -913,24 +1346,34 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         // ==================== استيراد ملف Excel وإضافة الرحلات أوتوماتيك مع حفظ جميع الرحلات ====================
-        function triggerExcelImport() {
+        let excelImportMode = 'auto';
+        function triggerExcelImport(mode = 'auto') {
             if (!can('trip:create')) {
                 showToast('غير مصرح باستيراد الرحلات — استخدم صلاحية مشرف الحركة أو مسؤول رصد الرحلات', 'error');
                 return;
             }
+            excelImportMode = mode || 'auto';
             const inp = $('global-excel-input');
             if (inp) { inp.value = ''; inp.click(); }
         }
 
         function parseExcelDateVal(raw) {
             if (!raw) return todayStr();
-            if (raw instanceof Date && !isNaN(raw)) return ymd(raw);
             if (typeof raw === 'number' && raw > 20000) {
-                const dt = new Date(Math.round((raw - 25569) * 86400 * 1000));
-                if (!isNaN(dt)) return ymd(dt);
+                const wholeDays = Math.floor(raw + 1e-5);
+                const dt = new Date(Date.UTC(1899, 11, 30) + wholeDays * 86400000);
+                if (!isNaN(dt)) {
+                    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+                }
+            }
+            if (raw instanceof Date && !isNaN(raw)) {
+                // تعويض فرق التوقيت وتقريب SheetJS (مثل 2026-12-15T22:00Z أو 23:59:59Z -> 2026-12-16)
+                const safe = new Date(raw.getTime() + 12 * 3600000);
+                return safe.getUTCFullYear() + '-' + String(safe.getUTCMonth() + 1).padStart(2, '0') + '-' + String(safe.getUTCDate()).padStart(2, '0');
             }
             const s = String(raw).trim();
-            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            const isoM = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (isoM) return `${isoM[1]}-${isoM[2]}-${isoM[3]}`;
             const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
             if (m) {
                 const yr = m[3].length === 2 ? '20' + m[3] : m[3];
@@ -1249,9 +1692,370 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             XLSX.writeFile(wb, 'GPS_Reconciliation_' + (lastGpsReconciliation.dates[0] || todayStr()) + '.xlsx');
         }
 
+        let pendingRunsheetImport = null;
+
+        function extractDateFromText(text) {
+            const s = String(text || '').trim();
+            if (!s) return '';
+            // YYYY/MM/DD or YYYY-MM-DD
+            let m = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+            // DD/MM/YYYY or D/M/YYYY
+            m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+            if (m) {
+                const yr = m[3].length === 2 ? '20' + m[3] : m[3];
+                const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
+                const month = a > 12 ? b : (b > 12 ? a : b);
+                const day = a > 12 ? a : (b > 12 ? b : a);
+                return `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function parseExcelTimeVal(raw) {
+            if (raw === undefined || raw === null || String(raw).trim() === '') return '08:00';
+            if (typeof raw === 'number') {
+                if (raw > 0 && raw < 1) {
+                    const totalMin = Math.round(raw * 1440);
+                    return String(Math.floor(totalMin / 60) % 24).padStart(2, '0') + ':' + String(totalMin % 60).padStart(2, '0');
+                }
+                const hh = Math.floor(raw);
+                const frac = Math.round((raw - hh) * 100);
+                const mm = frac === 3 || frac === 30 ? 30 : (frac >= 0 && frac < 60 ? frac : 0);
+                if (hh >= 0 && hh <= 23) return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+            }
+            const s = String(raw).trim();
+            const tm = s.match(/(\d{1,2}):(\d{2})/);
+            if (tm) return `${tm[1].padStart(2, '0')}:${tm[2]}`;
+            return '08:00';
+        }
+
+        function cleanRouteStops(branchRaw) {
+            const cleaned = String(branchRaw || '').replace(/\s+/g, ' ').trim();
+            if (!cleaned) return [];
+            return cleaned
+                .split(/\s*[\/+*←]+\s*/)
+                .map((s) => s.replace(/^([حغ]\s*[\+\.]?\s*)+/g, '').trim())
+                .filter((s) => s && !['ح', 'غ'].includes(s));
+        }
+
+        function parseSheetRowsSmart(ws, sheetName) {
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            if (!aoa || !aoa.length) return null;
+
+            // Detect title date from first 3 rows (e.g. "خطه تحميل السيارات يوم الخميس 17/12/2026" or Excel date serial)
+            let sheetDate = '';
+            for (let r = 0; r < Math.min(3, aoa.length); r++) {
+                for (let c = 0; c < Math.min(6, (aoa[r] || []).length); c++) {
+                    const cell = aoa[r][c];
+                    if (typeof cell === 'number' && cell > 40000 && cell < 60000) {
+                        sheetDate = parseExcelDateVal(cell);
+                        break;
+                    }
+                    const d = extractDateFromText(cell);
+                    if (d) { sheetDate = d; break; }
+                }
+                if (sheetDate) break;
+            }
+
+            // Detect real header row within first 8 rows
+            const headerKeywords = [
+                'رقم السيارة', 'رقم السياره', 'كود السيارة', 'كود السياره', 'Vehicle Code', 'Vehicle Plate',
+                'ترتيب المحلات', 'خط السير', 'الوجهة', 'الوجهات', 'الفرع', 'المحل',
+                'اسم السائق', 'السائق', 'Driver'
+            ];
+            let headerIdx = -1;
+            let bestScore = 0;
+            for (let r = 0; r < Math.min(8, aoa.length); r++) {
+                const rowCells = (aoa[r] || []).map((x) => normQ(x));
+                let score = 0;
+                headerKeywords.forEach((kw) => {
+                    const nkw = normQ(kw);
+                    if (rowCells.some((c) => c && (c === nkw || c.includes(nkw)))) score++;
+                });
+                if (score >= 2 && score > bestScore) {
+                    bestScore = score;
+                    headerIdx = r;
+                }
+            }
+            if (headerIdx === -1) return null;
+
+            const headers = (aoa[headerIdx] || []).map((h) => String(h ?? '').trim());
+            const findCol = (aliases) => {
+                for (const al of aliases) {
+                    const na = normQ(al);
+                    const exact = headers.findIndex((h) => normQ(h) === na);
+                    if (exact >= 0) return exact;
+                }
+                for (const al of aliases) {
+                    const na = normQ(al);
+                    const part = headers.findIndex((h) => normQ(h).includes(na));
+                    if (part >= 0) return part;
+                }
+                return -1;
+            };
+
+            const cols = {
+                plate: findCol(['رقم السيارة', 'رقم السياره', 'اللوحة', 'Vehicle Plate Number', 'Plate', 'السيارة']),
+                code: findCol(['كود السيارة', 'كود السياره', 'Vehicle Code', 'الكود', 'كود']),
+                driver: findCol(['اسم السائق', 'السائق', 'Driver Name', 'Driver']),
+                route: findCol(['ترتيب المحلات', 'خط السير / الوجهة', 'خط السير', 'خط اليسر', 'الوجهات', 'الوجهة', 'الفرع', 'المحل', 'Route', 'Branch', 'Destination']),
+                km: findCol(['إجمالي كم', 'إجمالي المسافة', 'Total Distance  GPS', 'Total Distance', 'كم', 'المسافة', 'الكيلومترات', 'Distance', 'KM']),
+                date: findCol(['التاريخ', 'تاريخ الرحلة', 'Date']),
+                source: findCol(['المصدر', 'موقع الخروج', 'المصنع', 'Source', 'Factory']),
+                op: findCol(['نوع التشغيل', 'التشغيل', 'الجهة', 'Operation', 'Party']),
+                start: findCol(['مواعيد الخروج', 'وقت الانطلاق', 'وقت الخروج', 'Start Time']),
+                end: findCol(['وقت العودة', 'وقت الانتهاء', 'End Time']),
+                region: findCol(['المنطقة', 'Region']),
+                notes: findCol(['ملاحظات', 'Notes']),
+                vehType: findCol(['نوع السيارة', 'Vehicle Type']),
+                costPerKm: findCol(['تكلفة الكيلومتر', 'سعر الكيلو']),
+                door: findCol(['باب التحميل'])
+            };
+
+            const rows = [];
+            for (let r = headerIdx + 1; r < aoa.length; r++) {
+                const row = aoa[r] || [];
+                const get = (ci) => (ci >= 0 && row[ci] !== undefined && row[ci] !== null ? row[ci] : '');
+                const plateRaw = String(get(cols.plate)).trim();
+                const codeRaw = String(get(cols.code)).trim();
+                const driverRaw = String(get(cols.driver)).trim();
+                const routeRaw = String(get(cols.route)).trim();
+                if (!plateRaw && !codeRaw && !driverRaw && !routeRaw) continue;
+                if (normQ(plateRaw) === 'total' || normQ(plateRaw) === 'الاجمالي') continue;
+                // Skip repeated header rows inside long sheets
+                if (normQ(plateRaw) === normQ('رقم السيارة') || normQ(routeRaw) === normQ('ترتيب المحلات')) continue;
+
+                rows.push({
+                    plateRaw,
+                    codeRaw,
+                    driverRaw,
+                    routeRaw,
+                    kmRaw: get(cols.km),
+                    dateRaw: get(cols.date),
+                    sourceRaw: String(get(cols.source)).trim(),
+                    opRaw: String(get(cols.op)).trim(),
+                    startRaw: get(cols.start),
+                    endRaw: get(cols.end),
+                    regionRaw: String(get(cols.region)).trim(),
+                    notesRaw: String(get(cols.notes)).trim(),
+                    vehTypeRaw: String(get(cols.vehType)).trim(),
+                    costPerKmRaw: get(cols.costPerKm),
+                    doorRaw: String(get(cols.door)).trim(),
+                    rowIndex: r
+                });
+            }
+
+            if (!rows.length) return null;
+            return { sheetName, sheetDate, rows };
+        }
+
+        function matchVehicleSmart(plateRaw, codeRaw) {
+            const codeClean = String(codeRaw || '').replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+            if (codeClean) {
+                const byCode = DATA.vehicles.find((v) => String(v.code || '') === codeClean);
+                if (byCode) return byCode;
+            }
+            const pNorm = normQ(plateRaw);
+            if (!pNorm) return null;
+            const exact = DATA.vehicles.find((v) => normQ(v.plate) === pNorm || (v.code && String(v.code) === pNorm));
+            if (exact) return exact;
+            const pDigits = extractPlateDigits(plateRaw);
+            const pLetters = extractPlateLetters(plateRaw);
+            if (pDigits) {
+                const byDigitsAndLetters = DATA.vehicles.find((v) => {
+                    const vd = extractPlateDigits(v.plate);
+                    const vl = extractPlateLetters(v.plate);
+                    if (vd !== pDigits) return false;
+                    if (!pLetters) return true;
+                    return vl.includes(pLetters) || pLetters.includes(vl);
+                });
+                if (byDigitsAndLetters) return byDigitsAndLetters;
+            }
+            return pNorm.length >= 3
+                ? DATA.vehicles.find((v) => normQ(v.plate).includes(pNorm) || pNorm.includes(normQ(v.plate)))
+                : null;
+        }
+
+        function matchDriverSmart(driverRaw) {
+            const dNorm = normQ(driverRaw);
+            if (!dNorm) return null;
+            const firstPart = driverRaw.split(/[\/]+/)[0].trim();
+            const fNorm = normQ(firstPart);
+            return (
+                DATA.drivers.find((d) => normQ(d.name) === dNorm || String(d.code) === String(driverRaw).trim()) ||
+                DATA.drivers.find((d) => fNorm && normQ(d.name).includes(fNorm)) ||
+                (dNorm.length >= 3 ? DATA.drivers.find((d) => normQ(d.name).includes(dNorm) || dNorm.includes(normQ(d.name))) : null)
+            );
+        }
+
+        function executeImportParsedSheets(selectedSheets, fileName) {
+            let added = 0;
+            let skippedDup = 0;
+            const importedDates = new Set();
+
+            selectedSheets.forEach((sh) => {
+                const fallbackDate = sh.sheetDate || todayStr();
+                sh.rows.forEach((r, idx) => {
+                    const stops = cleanRouteStops(r.routeRaw);
+                    const rawStops = stops.length ? stops : (r.routeRaw ? [r.routeRaw] : ['غير محدد']);
+                    const kmClean = String(r.kmRaw ?? '').trim().replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.-]/g, '');
+                    const hasKmVal = kmClean !== '' && !isNaN(parseFloat(kmClean));
+                    const kmVal = hasKmVal ? Math.max(0, parseFloat(kmClean)) : 0;
+                    const totalKm = kmVal > 0 ? round2(kmVal) : 0;
+
+                    let accKm = 0;
+                    const points = rawStops.map((stopName, si) => {
+                        const sNorm = normQ(stopName);
+                        const matchedBranch = DATA.branches.find((b) =>
+                            normQ(b.name) === sNorm ||
+                            (sNorm.length >= 3 && (normQ(b.name).includes(sNorm) || sNorm.includes(normQ(b.name))))
+                        );
+                        const targetBranch = matchedBranch ? matchedBranch.name : stopName;
+                        const pKm = totalKm === 0
+                            ? 0
+                            : (si === rawStops.length - 1
+                                ? round2(Math.max(0, totalKm - accKm))
+                                : round2(totalKm / rawStops.length));
+                        accKm = round2(accKm + pKm);
+                        return { branch: targetBranch, km: pKm };
+                    });
+
+                    const matchedVeh = matchVehicleSmart(r.plateRaw, r.codeRaw);
+                    const matchedDrv = matchDriverSmart(r.driverRaw);
+
+                    const dateStr = r.dateRaw ? parseExcelDateVal(r.dateRaw) : fallbackDate;
+                    const matchedSrc = CONFIG.sources.find((s) => normQ(s.name) === normQ(r.sourceRaw) || (r.sourceRaw && normQ(r.sourceRaw).includes(normQ(s.name))));
+                    const srcStr = matchedSrc ? matchedSrc.name : (r.sourceRaw || 'جديد');
+
+                    const opRaw = r.opRaw || '';
+                    const opType = CONFIG.opTypes.includes(opRaw)
+                        ? opRaw
+                        : (opRaw.includes('مخازن') || opRaw.includes('دعم') ? 'نقل بين المخازن'
+                            : (opRaw.includes('اونلاين') || opRaw.includes('طلبات') ? 'توصيل طلبات' : 'توزيع على الفروع'));
+
+                    const startTime = parseExcelTimeVal(r.startRaw);
+                    const endTime = r.endRaw ? parseExcelTimeVal(r.endRaw) : '10:30';
+                    const finalPlate = matchedVeh ? matchedVeh.plate : (r.plateRaw || (r.codeRaw ? 'كود ' + r.codeRaw : 'غير محدد'));
+                    const finalVehCode = matchedVeh ? (matchedVeh.code || r.codeRaw || '') : (r.codeRaw || '');
+                    const finalDriver = r.driverRaw || (matchedDrv ? matchedDrv.name : 'غير محدد');
+
+                    const candidateRoute = normQ(points.map((p) => p.branch).join(','));
+                    const isDup = trips.some((t) => {
+                        if (t.date !== dateStr) return false;
+                        if (!sameVehicleMatch(t.plate, t.vehicleCode, finalPlate, finalVehCode)) return false;
+                        if (normQ(t.driverName) !== normQ(finalDriver)) return false;
+                        const existingRoute = normQ((t.points || []).map((p) => p.branch).join(','));
+                        if (existingRoute !== candidateRoute) return false;
+                        if (!kmVal || kmVal <= 0) return true;
+                        const existingOutbound = round2((t.points || []).reduce((s, p) => s + (Number(p.km) || 0), 0));
+                        const existingTotal = round2(Number(t.totalKm) || 0);
+                        return Math.abs(existingOutbound - totalKm) < 0.1 || Math.abs(existingTotal - totalKm) < 0.1;
+                    });
+
+                    if (isDup) { skippedDup++; return; }
+
+                    const noteParts = [];
+                    if (r.notesRaw) noteParts.push(r.notesRaw);
+                    if (r.doorRaw) noteParts.push('باب التحميل: ' + r.doorRaw);
+                    noteParts.push(`مستورد من: ${fileName} (${sh.sheetName})`);
+
+                    trips.push(computeTrip({
+                        id: 'TR-XLS-' + Date.now() + '-' + added + '-' + idx,
+                        date: dateStr,
+                        createdAt: new Date().toISOString(),
+                        createdBy: (CONFIG.roles[state.role]?.label || 'مدير الأسطول') + ' (استيراد Excel)',
+                        startTime,
+                        endTime,
+                        durationMin: calcDurationMin(startTime, endTime) ?? 150,
+                        region: r.regionRaw || '',
+                        opType,
+                        tripType: points.length > 1 ? 'مشترك' : 'فردي',
+                        status: 'مكتملة',
+                        ownership: 'Fleet',
+                        vehicleId: matchedVeh ? matchedVeh.id : 'RENTAL',
+                        plate: finalPlate,
+                        vehicleType: matchedVeh ? matchedVeh.type : (r.vehTypeRaw || 'نقل'),
+                        vehicleCode: finalVehCode,
+                        driverCode: matchedDrv ? matchedDrv.code : '',
+                        driverName: finalDriver,
+                        source: srcStr,
+                        costPerKm: parseFloat(r.costPerKmRaw) || CONFIG.defaultCostPerKm,
+                        dailyRate: 0,
+                        days: 0,
+                        points,
+                        notes: noteParts.join(' · ')
+                    }));
+                    importedDates.add(dateStr);
+                    added++;
+                });
+            });
+
+            if (!added) {
+                if (skippedDup > 0) showToast(`جميع الرحلات في الشيت (${skippedDup}) مسجلة مسبقاً`, 'warn');
+                else showToast('لم يتم العثور على صفوف رحلات صالحة داخل الشيت', 'warn');
+                return;
+            }
+
+            persist();
+            const sortedDates = Array.from(importedDates).sort();
+            const latestDate = sortedDates[sortedDates.length - 1];
+            if ($('r_from') && (!$('r_from').value || sortedDates[0] < $('r_from').value)) $('r_from').value = sortedDates[0];
+            if ($('r_to') && (!$('r_to').value || latestDate > $('r_to').value)) $('r_to').value = latestDate;
+            if ($('b_from') && (!$('b_from').value || sortedDates[0] < $('b_from').value)) $('b_from').value = sortedDates[0];
+            if ($('b_to') && (!$('b_to').value || latestDate > $('b_to').value)) $('b_to').value = latestDate;
+            if ($('d_date')) $('d_date').value = latestDate;
+            refreshCurrent();
+            const dupNote = skippedDup > 0 ? ` — تم تخطي ${skippedDup} رحلة مكررة` : '';
+            showToast(`✅ تمت إضافة ${added} رحلة جديدة${dupNote} (الإجمالي: ${trips.length} رحلة)`, 'success');
+        }
+
+        function openSheetPicker(parsedSheets, fileName) {
+            pendingRunsheetImport = { parsedSheets, fileName };
+            // Pre-select the sheet with the latest detected date
+            let defaultIdx = 0;
+            let maxDate = '';
+            parsedSheets.forEach((sh, i) => {
+                if (sh.sheetDate && sh.sheetDate > maxDate) {
+                    maxDate = sh.sheetDate;
+                    defaultIdx = i;
+                }
+            });
+            $('sheet-picker-sub').textContent = `الملف: ${fileName} — تم العثور على ${parsedSheets.length} شيت يحتوي على بيانات رحلات`;
+            $('sheet-picker-list').innerHTML = parsedSheets.map((sh, i) => `
+                <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-[#f3d9de] hover:bg-[#fdf3f4] cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <input type="checkbox" class="sheet-pick-cb w-4 h-4 accent-[#4a1f2b]" value="${i}" ${i === defaultIdx ? 'checked' : ''}>
+                        <div>
+                            <div class="text-sm font-extrabold text-[#4a1f2b]">${esc(sh.sheetName)}</div>
+                            <div class="text-[11px] text-stone-500">التاريخ: ${sh.sheetDate ? esc(sh.sheetDate) : 'تاريخ اليوم'} · ${sh.rows.length} رحلة</div>
+                        </div>
+                    </div>
+                    ${i === defaultIdx ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">الأحدث</span>' : ''}
+                </label>`).join('');
+            $('sheet-picker-modal').classList.remove('hidden');
+            $('sheet-picker-modal').classList.add('flex');
+        }
+
+        function closeSheetPicker() {
+            $('sheet-picker-modal').classList.add('hidden');
+            $('sheet-picker-modal').classList.remove('flex');
+            pendingRunsheetImport = null;
+        }
+
+        function confirmSheetPickerImport() {
+            if (!pendingRunsheetImport) return;
+            const checked = Array.from(document.querySelectorAll('.sheet-pick-cb:checked')).map((el) => parseInt(el.value, 10));
+            if (!checked.length) { showToast('اختر شيتاً واحداً على الأقل', 'warn'); return; }
+            const chosen = checked.map((i) => pendingRunsheetImport.parsedSheets[i]).filter(Boolean);
+            const fname = pendingRunsheetImport.fileName;
+            closeSheetPicker();
+            executeImportParsedSheets(chosen, fname);
+        }
+
         function importExcelTrips(event) {
             if (!can('trip:create')) {
-                showToast('غير مصرح باستيراد الرحلات — استخدم صلاحية مشرف الحركة أو مسؤول رصد الرحلات', 'error');
+                showToast('غير مصرح باستيراد الرحلات — استخدم صلاحية مشرف الحركة أو مدير الأسطول', 'error');
                 return;
             }
             const file = event.target.files[0];
@@ -1268,135 +2072,30 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
-                    if (isGpsWorkbook(wb)) {
+                    const wb = XLSX.read(e.target.result, { type: 'array', cellDates: false });
+                    const mode = excelImportMode || 'auto';
+                    excelImportMode = 'auto';
+                    if (mode === 'gps' || (mode === 'auto' && isGpsWorkbook(wb))) {
                         processGpsWorkbook(wb, file.name);
                         event.target.value = '';
                         return;
                     }
-                    const existingBefore = trips.length;
-                    let added = 0;
-                    let skippedDup = 0;
-                    const importedDates = new Set();
 
-                    wb.SheetNames.forEach((sName) => {
-                        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { defval: '' });
-                        rows.forEach((r, idx) => {
-                            const branchRaw = String(getRowField(r, ['الفرع', 'الوجهة', 'الوجهات', 'خط السير', 'خط اليسر', 'خط السير / الوجهة', 'Branch', 'Route', 'Destination'])).trim();
-                            const plateVal = String(getRowField(r, ['رقم السيارة', 'السيارة', 'اللوحة', 'Vehicle Plate Number', 'Plate', 'Vehicle'])).trim();
-                            const driverVal = String(getRowField(r, ['السائق', 'اسم السائق', 'Driver', 'Driver Name'])).trim();
-                            const kmRaw = getRowField(r, ['إجمالي كم', 'إجمالي المسافة', 'Total Distance  GPS', 'Total Distance', 'كم', 'المسافة', 'الكيلومترات', 'Distance', 'KM']);
-                            const kmVal = parseFloat(String(kmRaw).replace(/[^\d.-]/g, '')) || 0;
+                    const hasMainLogSheet = wb.SheetNames.some((n) => normQ(n) === normQ('سجل الرحلات'));
+                    const candidateNames = hasMainLogSheet
+                        ? wb.SheetNames.filter((n) => normQ(n) === normQ('سجل الرحلات'))
+                        : wb.SheetNames.filter((n) => !['ملخص الفروع', 'تفاصيل التوزيع'].some((sk) => normQ(n) === normQ(sk)));
 
-                            if (!branchRaw && !plateVal && !driverVal) return;
+                    const parsedSheets = candidateNames
+                        .map((sName) => parseSheetRowsSmart(wb.Sheets[sName], sName))
+                        .filter(Boolean);
 
-                            const rawStops = branchRaw
-                                ? branchRaw.split(/\s*[*\/←]+\s*/).map(x => x.trim()).filter(Boolean)
-                                : ['غير محدد'];
-
-                            const totalKm = kmVal > 0 ? round2(kmVal) : round2(rawStops.length * 16.5);
-                            let accKm = 0;
-                            const points = rawStops.map((stopName, si) => {
-                                const matchedBranch = DATA.branches.find((b) =>
-                                    normQ(b.name) === normQ(stopName) ||
-                                    (stopName.length >= 3 && (normQ(b.name).includes(normQ(stopName)) || normQ(stopName).includes(normQ(b.name))))
-                                );
-                                const targetBranch = matchedBranch ? matchedBranch.name : stopName;
-                                const pKm = si === rawStops.length - 1
-                                    ? round2(Math.max(0.1, totalKm - accKm))
-                                    : round2(totalKm / rawStops.length);
-                                accKm = round2(accKm + pKm);
-                                return { branch: targetBranch, km: pKm };
-                            });
-
-                            const pNorm = normQ(plateVal);
-                            const matchedVeh = pNorm
-                                ? DATA.vehicles.find((v) => normQ(v.plate) === pNorm || String(v.code) === plateVal || (pNorm.length >= 3 && (normQ(v.plate).includes(pNorm) || pNorm.includes(normQ(v.plate)))))
-                                : null;
-
-                            const dNorm = normQ(driverVal);
-                            const matchedDrv = dNorm
-                                ? DATA.drivers.find((d) => normQ(d.name) === dNorm || String(d.code) === driverVal || (dNorm.length >= 3 && (normQ(d.name).includes(dNorm) || dNorm.includes(normQ(d.name)))))
-                                : null;
-
-                            const dateStr = parseExcelDateVal(getRowField(r, ['التاريخ', 'تاريخ الرحلة', 'Date']));
-                            const srcRaw = String(getRowField(r, ['المصدر', 'موقع الخروج', 'المصنع', 'Source', 'Factory'])).trim();
-                            const matchedSrc = CONFIG.sources.find((s) => normQ(s.name) === normQ(srcRaw) || (srcRaw && normQ(srcRaw).includes(normQ(s.name))));
-                            const srcStr = matchedSrc ? matchedSrc.name : (srcRaw || 'جديد');
-
-                            const opRaw = String(getRowField(r, ['نوع التشغيل', 'التشغيل', 'الجهة', 'Operation', 'Party'])).trim();
-                            const opType = CONFIG.opTypes.includes(opRaw) ? opRaw : (opRaw.includes('مخازن') || opRaw.includes('دعم') ? 'نقل بين المخازن' : (opRaw.includes('اونلاين') || opRaw.includes('طلبات') ? 'توصيل طلبات' : 'توزيع على الفروع'));
-
-                            const startTime = String(getRowField(r, ['وقت الانطلاق', 'وقت الخروج', 'Start Time']) || '08:00').trim().slice(0, 5);
-                            const endTime = String(getRowField(r, ['وقت العودة', 'وقت الانتهاء', 'End Time']) || '10:30').trim().slice(0, 5);
-                            const notesVal = String(getRowField(r, ['ملاحظات', 'Notes'])).trim();
-
-                            const finalPlate = matchedVeh ? matchedVeh.plate : (plateVal || DATA.vehicles[idx % DATA.vehicles.length].plate);
-                            const finalDriver = matchedDrv ? matchedDrv.name : (driverVal || DATA.drivers[idx % DATA.drivers.length].name);
-
-                            const isDup = trips.some(t =>
-                                t.date === dateStr &&
-                                normQ(t.plate) === normQ(finalPlate) &&
-                                normQ(t.driverName) === normQ(finalDriver) &&
-                                Math.abs(round2(t.totalKm) - totalKm) < 0.05 &&
-                                normQ(t.points.map(p => p.branch).join(',')) === normQ(points.map(p => p.branch).join(','))
-                            );
-
-                            if (isDup) {
-                                skippedDup++;
-                                return;
-                            }
-
-                            const importedTrip = computeTrip({
-                                id: 'TR-XLS-' + Date.now() + '-' + added + '-' + idx,
-                                date: dateStr,
-                                createdAt: new Date().toISOString(),
-                                createdBy: (CONFIG.roles[state.role]?.label || 'مشرف الحركة') + ' (استيراد Excel)',
-                                startTime,
-                                endTime,
-                                durationMin: calcDurationMin(startTime, endTime) ?? 150,
-                                region: String(getRowField(r, ['المنطقة', 'Region'])).trim(),
-                                opType,
-                                tripType: points.length > 1 ? 'مشترك' : 'فردي',
-                                status: 'مكتملة',
-                                ownership: 'Fleet',
-                                vehicleId: matchedVeh ? matchedVeh.id : (plateVal ? 'RENTAL' : DATA.vehicles[idx % DATA.vehicles.length].id),
-                                plate: finalPlate,
-                                vehicleType: matchedVeh ? matchedVeh.type : (String(getRowField(r, ['نوع السيارة', 'Vehicle Type'])).trim() || 'نقل'),
-                                vehicleCode: matchedVeh ? (matchedVeh.code || '') : '',
-                                driverCode: matchedDrv ? matchedDrv.code : '',
-                                driverName: finalDriver,
-                                source: srcStr,
-                                costPerKm: parseFloat(getRowField(r, ['تكلفة الكيلومتر', 'سعر الكيلو'])) || CONFIG.defaultCostPerKm,
-                                dailyRate: 0,
-                                days: 0,
-                                points,
-                                notes: notesVal ? `${notesVal} (استيراد: ${file.name})` : `مستورد من ملف: ${file.name} (${sName})`
-                            });
-
-                            trips.push(importedTrip);
-                            importedDates.add(dateStr);
-                            added++;
-                        });
-                    });
-
-                    if (!added) {
-                        if (skippedDup > 0) {
-                            showToast(`جميع الرحلات في الملف (${skippedDup}) مسجلة ومحفوظة مسبقاً`, 'warn');
-                        } else {
-                            showToast('لم يتم العثور على صفوف رحلات صالحة داخل الملف', 'warn');
-                        }
+                    if (!parsedSheets.length) {
+                        showToast('لم يتم العثور على أعمدة بيانات صالحة (اسم السائق / رقم أو كود السيارة / الفرع أو خط السير)', 'warn');
+                    } else if (parsedSheets.length === 1) {
+                        executeImportParsedSheets(parsedSheets, file.name);
                     } else {
-                        persist();
-                        const sortedDates = Array.from(importedDates).sort();
-                        const latestDate = sortedDates[sortedDates.length - 1];
-                        if ($('r_from').value && sortedDates[0] < $('r_from').value) $('r_from').value = sortedDates[0];
-                        if ($('r_to').value && latestDate > $('r_to').value) $('r_to').value = latestDate;
-                        if (!$('r_from').value) $('r_from').value = sortedDates[0];
-                        if (!$('r_to').value) $('r_to').value = latestDate;
-                        $('d_date').value = latestDate;
-                        refreshCurrent();
-                        showToast(`✅ تمت إضافة ${added} رحلة جديدة وحفظها مع الـ ${existingBefore} رحلة السابقة (الإجمالي: ${trips.length} رحلة)`, 'success');
+                        openSheetPicker(parsedSheets, file.name);
                     }
                 } catch (err) {
                     showToast('حدث خطأ أثناء قراءة ملف Excel — تأكد من سلامة الملف', 'error');
@@ -1498,8 +2197,40 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             sup.pin = newPin;
             persistMaster();
             closePinModal();
-            if (state.tab === 'dash') renderAdminDB();
+            if (state.tab === 'db') renderAdminDB();
             showToast('✅ تم تغيير رمز الدخول الخاص بك وحفظه بنجاح', 'success');
+        }
+
+        let adminPinTargetIndex = -1;
+        function openAdminPinModal(index) {
+            if (!can('data:manage')) { showToast('غير مصرح بإدارة المشرفين', 'error'); return; }
+            const sup = DATA.supervisors[index];
+            if (!sup) return;
+            adminPinTargetIndex = index;
+            $('admin-pin-modal-user').textContent = `المشرف: ${sup.name} — كود المستخدم: ${sup.username}`;
+            $('admin-pin-new').value = '';
+            $('admin-pin-confirm').value = '';
+            $('admin-pin-modal').classList.remove('hidden');
+            $('admin-pin-modal').classList.add('flex');
+        }
+        function closeAdminPinModal() {
+            $('admin-pin-modal').classList.add('hidden');
+            $('admin-pin-modal').classList.remove('flex');
+            adminPinTargetIndex = -1;
+        }
+        function saveAdminSupervisorPin() {
+            if (!can('data:manage')) return showToast('غير مصرح', 'error');
+            const sup = DATA.supervisors[adminPinTargetIndex];
+            if (!sup) return;
+            const newPin = $('admin-pin-new').value.trim();
+            const confirmPin = $('admin-pin-confirm').value.trim();
+            if (!newPin || newPin.length < 4) return showToast('أدخل رمز دخول جديد لا يقل عن 4 أرقام أو حروف', 'error');
+            if (newPin !== confirmPin) return showToast('رمز الدخول الجديد وتأكيده غير متطابقين', 'error');
+            sup.pin = newPin;
+            persistMaster();
+            closeAdminPinModal();
+            renderAdminDB();
+            showToast(`✅ تم تحديث رمز دخول المشرف ${sup.name}`, 'success');
         }
 
         function doLogout() {
@@ -1534,10 +2265,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (hubWrap) hubWrap.classList.toggle('hidden', isDispatcher);
 
             const demoBtn = $('btn-demo'); if (demoBtn) demoBtn.classList.toggle('hidden', !can('trip:create'));
-            const importBtn = $('excel-import-btn'); if (importBtn) importBtn.classList.toggle('hidden', !can('trip:create'));
-            const clearBtn = $('btn-clear'); if (clearBtn) clearBtn.classList.toggle('hidden', !(can('data:manage') || can('trip:delete') || can('trip:create')));
+            const importBtn = $('excel-import-btn'); if (importBtn) importBtn.classList.toggle('hidden', isDispatcher || !can('trip:create'));
+            const clearBtn = $('btn-clear'); if (clearBtn) clearBtn.classList.toggle('hidden', isDispatcher || !(can('data:manage') || can('trip:delete') || can('trip:create')));
+            const exportRepBtn = $('btn-export-reports'); if (exportRepBtn) exportRepBtn.classList.toggle('hidden', isDispatcher || !can('report:export'));
+            const repActions = $('reports-actions'); if (repActions) repActions.classList.toggle('hidden', isDispatcher);
+            const rCountEl = $('r_count'); if (rCountEl) rCountEl.classList.toggle('hidden', isDispatcher);
             updateSavedBadge();
-            const tabs = TABS.filter((t) => !t.perm || can(t.perm));
+            const tabs = TABS.filter((t) => (!t.perm || can(t.perm)) && (!t.roles || t.roles.includes(role)));
             $('nav-desktop').innerHTML = tabs.map((t) => `<button class="npill" data-tab="${t.id}" onclick="setTab('${t.id}')">${t.icon} ${t.label}</button>`).join('');
             $('mobile-nav').innerHTML = tabs.map((t) => `<button class="mtab" data-tab="${t.id}" onclick="setTab('${t.id}')"><span class="ic">${t.icon}</span>${t.label}</button>`).join('');
             setTab(can('dash:view') ? 'dash' : 'trips');
@@ -1546,25 +2280,47 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         // ==================== التنقل والفلاتر العامة ====================
         function setTab(tab) {
             if ((tab === 'dash' || tab === 'branchrpt') && !can('dash:view')) { showToast('هذه الشاشة متاحة لصلاحية الإدارة فقط', 'error'); return; }
+            if (tab === 'db' && !can('data:manage')) { showToast('هذه الشاشة متاحة لصلاحية الإدارة فقط', 'error'); return; }
+            if ((tab === 'trips' || tab === 'reports') && state.role === 'manager') { showToast('هذه الشاشة متاحة لصلاحية مشرف الحركة فقط', 'error'); return; }
             state.tab = tab;
-            ['trips', 'dash', 'reports', 'branchrpt'].forEach((t) => $('view-' + t).classList.toggle('hidden', t !== tab));
+            ['trips', 'dash', 'db', 'reports', 'branchrpt'].forEach((t) => $('view-' + t).classList.toggle('hidden', t !== tab));
             document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
-            $('hero').classList.toggle('hidden', tab === 'reports' || tab === 'branchrpt');
+            const heroEl = $('hero'); if (heroEl) heroEl.classList.toggle('hidden', tab === 'reports' || tab === 'branchrpt');
+            closeSettingsMenu();
             renderHero();
-            if (tab === 'branchrpt') { if (!$('b_from').value) { $('b_from').value = DEFAULT_DATE_1_12; $('b_to').value = DEFAULT_DATE_1_12; } renderBranchReport(); }
+            if (tab === 'branchrpt') { if (!$('b_from').value) { const td = todayStr(); $('b_from').value = td; $('b_to').value = td; } populateBranchReportFilters(); renderBranchReport(); }
             if (tab === 'trips') renderTripsView();
-            if (tab === 'dash') { renderDash(); renderAdminDB(); }
+            if (tab === 'dash') { renderDash(); }
+            if (tab === 'db') { renderAdminDB(); }
             if (tab === 'reports') renderReports();
             window.scrollTo({ top: 0 });
         }
 
+        function toggleSettingsMenu(e) {
+            if (e) e.stopPropagation();
+            const m = $('settings-menu');
+            if (m) m.classList.toggle('hidden');
+        }
+        function closeSettingsMenu() {
+            const m = $('settings-menu');
+            if (m) m.classList.add('hidden');
+        }
+        document.addEventListener('click', (e) => {
+            const m = $('settings-menu'), btn = $('btn-settings-toggle');
+            if (!m || m.classList.contains('hidden')) return;
+            if (!m.contains(e.target) && (!btn || !btn.contains(e.target))) m.classList.add('hidden');
+        });
+
         function renderHero() {
-            $('hero-sub').textContent = 'متابعة حركة ' + DATA.drivers.length + ' سائق و' + DATA.vehicles.length + ' سيارة نقل وتوزيع التكلفة على ' + DATA.branches.length + ' فرع · إجمالي المسجل: ' + trips.length + ' رحلة';
-            const btns = [];
-            if (can('trip:create') && state.tab !== 'trips') btns.push(`<button class="pill dark" onclick="goForm()">➕ تسجيل رحلة جديدة</button>`);
-            if (can('trip:create')) btns.push(`<button class="pill excel" onclick="triggerExcelImport()">📤 استيراد Excel</button>`);
-            if (can('report:export')) btns.push(`<button class="pill" onclick="exportExcel()">📥 تصدير Excel</button>`);
-            $('hero-btns').innerHTML = btns.join('');
+            const sub = $('hero-sub'), btnsEl = $('hero-btns');
+            if (sub) sub.textContent = 'متابعة حركة ' + DATA.drivers.length + ' سائق و' + DATA.vehicles.length + ' سيارة نقل وتوزيع التكلفة على ' + DATA.branches.length + ' فرع · إجمالي المسجل: ' + trips.length + ' رحلة';
+            if (btnsEl) {
+                const btns = [];
+                if (can('trip:create') && state.tab !== 'trips') btns.push(`<button class="pill dark" onclick="goForm()">➕ تسجيل رحلة جديدة</button>`);
+                if (can('trip:create')) btns.push(`<button class="pill excel" onclick="triggerExcelImport()">📤 استيراد Excel</button>`);
+                if (can('report:export')) btns.push(`<button class="pill" onclick="exportExcel()">📥 تصدير Excel</button>`);
+                btnsEl.innerHTML = btns.join('');
+            }
         }
         function goForm() { setTab('trips'); setTimeout(() => $('trip-form-wrap').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
 
@@ -1581,13 +2337,35 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
         function refreshCurrent() {
             renderHero();
-            if (state.tab === 'dash') { renderDash(); renderAdminDB(); }
+            if (state.tab === 'dash') { renderDash(); }
+            else if (state.tab === 'db') { renderAdminDB(); }
             else if (state.tab === 'reports') renderReports();
             else if (state.tab === 'branchrpt') renderBranchReport();
             else renderTripsView();
         }
 
         function onHeaderSearch(v) {
+            if (state.role === 'manager') {
+                const q = normQ(v);
+                if (!q) return;
+                if (state.tab !== 'branchrpt') setTab('branchrpt');
+                populateBranchReportFilters();
+                const matchVeh = DATA.vehicles.find((x) => normQ(x.plate).includes(q) || (x.code && normQ(x.code) === q));
+                const matchDrv = DATA.drivers.find((x) => normQ(x.name).includes(q) || (x.code && normQ(x.code) === q));
+                if (matchVeh && $('b_vehicle')) {
+                    if ($('b_branch')) $('b_branch').value = '';
+                    if ($('b_driver')) $('b_driver').value = '';
+                    $('b_vehicle').value = matchVeh.plate;
+                    if ($('b_group')) $('b_group').value = 'vehicle';
+                } else if (matchDrv && $('b_driver')) {
+                    if ($('b_branch')) $('b_branch').value = '';
+                    if ($('b_vehicle')) $('b_vehicle').value = '';
+                    $('b_driver').value = matchDrv.name;
+                    if ($('b_group')) $('b_group').value = 'driver';
+                }
+                renderBranchReport();
+                return;
+            }
             $('r_q').value = v;
             if (v.trim()) {
                 $('r_from').value = '';
@@ -1633,34 +2411,86 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             return round2(saved || (haversineKm(last, source) * CONFIG.roadFactor));
         }
 
+        const isRenDelTrip = (t) => !!(t && t.opType === 'توصيل طلبات' && t.ownership === 'Rental');
+        function isRentalDeliveryActive() {
+            return isDeliveryOrder() && isRental();
+        }
+        function syncDeliveryUi() {
+            const isDel = isDeliveryOrder();
+            const isRenDel = isDel && isRental();
+            const showOdo = isDel && !isRenDel;
+            if ($('delivery-odometer-box')) $('delivery-odometer-box').classList.toggle('hidden', !showOdo);
+            if ($('srcloc-box')) $('srcloc-box').classList.toggle('hidden', isRenDel);
+            if ($('s_km_box')) $('s_km_box').classList.toggle('hidden', isRenDel);
+            if ($('s_grid')) {
+                $('s_grid').classList.toggle('grid-cols-2', isRenDel);
+                $('s_grid').classList.toggle('grid-cols-3', !isRenDel);
+            }
+        }
         function computeTrip(t) {
-            const rawPoints = (t.points || []).filter((p) => p.branch && typeof p.km === 'number' && p.km >= 0);
+            const isDeliveryOp = t.opType === 'توصيل طلبات';
+            const isRentalDelivery = isDeliveryOp && t.ownership === 'Rental';
+            const rawPoints = (t.points || []).filter((p) => p.branch && (isRentalDelivery ? true : (typeof p.km === 'number' && p.km >= 0)));
             const allocPoints = rawPoints.filter((p) => !isExitPoint(p.branch));
-            const excludedKm = rawPoints.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
-            const outboundKm = rawPoints.reduce((s, p) => s + p.km, 0);
+            const excludedKm = isRentalDelivery ? 0 : rawPoints.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
+            const outboundKm = isRentalDelivery ? 0 : rawPoints.reduce((s, p) => s + p.km, 0);
 
-            // حساب العودة من آخر فرع فعلي (غير نقاط التسليم الثلاثة) إلى المصدر
             const lastBranchPts = allocPoints.length ? allocPoints : rawPoints;
-            let returnKm = t.gpsSynced ? 0 : calculateReturnKm(t.source, lastBranchPts);
-            const totalKm = t.gpsSynced ? round2(outboundKm) : round2(outboundKm + returnKm);
-            const totalCost = t.ownership === 'Fleet' ? totalKm * t.costPerKm : t.dailyRate * t.days;
+            const odoS = Number(t.odoStart), odoE = Number(t.odoEnd);
+            const isOdoDelivery = isDeliveryOp && !isRentalDelivery && t.odoStart !== '' && t.odoEnd !== '' && t.odoStart != null && t.odoEnd != null && !isNaN(odoS) && !isNaN(odoE) && odoE >= odoS;
+            let returnKm = (t.gpsSynced || isOdoDelivery || isRentalDelivery) ? 0 : calculateReturnKm(t.source, lastBranchPts);
+            const totalKm = isRentalDelivery ? 0 : (isOdoDelivery ? round2(odoE - odoS) : (t.gpsSynced ? round2(outboundKm) : round2(outboundKm + returnKm)));
+            const totalCost = round2(t.ownership === 'Fleet' ? totalKm * t.costPerKm : t.dailyRate * t.days);
 
             t.pointsCount = allocPoints.length;
             t.returnKm = round2(returnKm);
             t.totalKm = round2(totalKm);
             t.totalCost = round2(totalCost);
 
-            // في الرحلات المشتركة والفردية: تحميل مسافة العودة (وأي مسافة لنقاط التسليم الثلاثة المستبعدة) على آخر فرع فقط
-            const lastIdx = allocPoints.length - 1;
-            const extraOnLast = returnKm + excludedKm;
-            t.allocations = allocPoints.map((p, idx) => {
-                const branchKm = round2(p.km + (idx === lastIdx ? extraOnLast : 0));
-                return {
-                    branch: p.branch,
-                    km: branchKm,
-                    cost: totalKm > 0 ? round2(totalCost * branchKm / totalKm) : 0
-                };
-            });
+            const count = allocPoints.length;
+            const lastIdx = count - 1;
+            if (isRentalDelivery && count > 0) {
+                let accCost = 0;
+                t.allocations = allocPoints.map((p, idx) => {
+                    const branchCost = idx === lastIdx ? round2(Math.max(0, totalCost - accCost)) : round2(totalCost / count);
+                    accCost = round2(accCost + branchCost);
+                    return { branch: p.branch, km: 0, cost: branchCost };
+                });
+            } else if (isOdoDelivery && count > 0) {
+                let accKm = 0, accCost = 0;
+                t.allocations = allocPoints.map((p, idx) => {
+                    const branchKm = idx === lastIdx ? round2(Math.max(0, totalKm - accKm)) : round2(totalKm / count);
+                    accKm = round2(accKm + branchKm);
+                    const branchCost = totalKm > 0
+                        ? (idx === lastIdx ? round2(Math.max(0, totalCost - accCost)) : round2(totalCost * branchKm / totalKm))
+                        : 0;
+                    accCost = round2(accCost + branchCost);
+                    return { branch: p.branch, km: branchKm, cost: branchCost };
+                });
+            } else if (isDeliveryOp && count > 0) {
+                const extraTotal = returnKm + excludedKm;
+                let accExtra = 0, accCost = 0;
+                t.allocations = allocPoints.map((p, idx) => {
+                    const shareExtra = idx === lastIdx ? round2(Math.max(0, extraTotal - accExtra)) : round2(extraTotal / count);
+                    accExtra = round2(accExtra + shareExtra);
+                    const branchKm = round2(p.km + shareExtra);
+                    const branchCost = totalKm > 0
+                        ? (idx === lastIdx ? round2(Math.max(0, totalCost - accCost)) : round2(totalCost * branchKm / totalKm))
+                        : 0;
+                    accCost = round2(accCost + branchCost);
+                    return { branch: p.branch, km: branchKm, cost: branchCost };
+                });
+            } else {
+                const extraOnLast = returnKm + excludedKm;
+                t.allocations = allocPoints.map((p, idx) => {
+                    const branchKm = round2(p.km + (idx === lastIdx ? extraOnLast : 0));
+                    return {
+                        branch: p.branch,
+                        km: branchKm,
+                        cost: totalKm > 0 ? round2(totalCost * branchKm / totalKm) : 0
+                    };
+                });
+            }
             return t;
         }
 
@@ -1692,7 +2522,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function filterVehicles() {
             const sel = $('f_vehicle'), q = normQ($('f_vsearch').value), cur = sel.value;
             const list = DATA.vehicles.filter((v) => !q || normQ(v.plate).includes(q) || normQ(v.code).includes(q) || normQ(v.type).includes(q));
-            fillSelect(sel, list.map((v) => `<option value="${v.id}">${esc(v.plate)} — ${esc(v.type)}${v.code ? ' (كود ' + v.code + ')' : ''}</option>`).concat(['<option value="RENTAL">➕ سيارة إيجار (إدخال يدوي)</option>']),
+            fillSelect(sel, list.map((v) => `<option value="${v.id}">${esc(v.plate)} — ${esc(v.type)}${v.code ? ' (كود ' + v.code + ')' : ''}</option>`).concat(['<option value="RENTAL">➕ سيارة إيجار</option>']),
                 q ? (list.length ? 'نتائج البحث: ' + list.length : 'لا توجد نتيجة') : 'اختر السيارة...');
             if (cur && (cur === 'RENTAL' || list.some((v) => v.id === cur))) sel.value = cur;
             else if (q && list.length === 1) sel.value = list[0].id;
@@ -1701,7 +2531,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function filterDrivers() {
             const sel = $('f_driver'), q = normQ($('f_dsearch').value), cur = sel.value;
             const list = DATA.drivers.filter((d) => !q || normQ(d.code).includes(q) || normQ(d.name).includes(q));
-            fillSelect(sel, list.map((d) => `<option value="${d.code}">${d.code} — ${esc(d.name)}</option>`).concat(['<option value="MANUAL">➕ سائق آخر (إدخال يدوي)</option>']),
+            fillSelect(sel, list.map((d) => `<option value="${d.code}">${d.code} — ${esc(d.name)}</option>`).concat(['<option value="MANUAL">➕ سائق آخر</option>']),
                 q ? (list.length ? 'نتائج البحث: ' + list.length : 'لا توجد نتيجة') : 'اختر السائق...');
             if (cur && (cur === 'MANUAL' || list.some((d) => String(d.code) === cur))) sel.value = cur;
             else if (q && list.length === 1) sel.value = String(list[0].code);
@@ -1720,6 +2550,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             onDriverChange();
         }
         function onVehicleChange() {
+            const prevRenDel = isRentalDeliveryActive();
             if ($('f_vehicle').value === 'RENTAL') $('f_ownership').value = 'Rental';
             else if ($('f_vehicle').value) $('f_ownership').value = 'Fleet';
             const r = isRental();
@@ -1734,15 +2565,119 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('rental-rate-box').classList.toggle('hidden', !r);
             $('rental-days-box').classList.toggle('hidden', !r);
             $('fleet-cost-box').classList.toggle('hidden', r);
+            syncDeliveryUi();
+            const curRenDel = isRentalDeliveryActive();
+            if (prevRenDel !== curRenDel) {
+                if (curRenDel) {
+                    state.points.forEach((p) => { p.km = 0; p.est = false; p.src = ''; });
+                } else if (isDeliveryOdoActive()) {
+                    applyDeliveryEqualSplit();
+                } else {
+                    state.points.forEach((p) => { p.est = true; p.src = ''; });
+                    recalcEstimates();
+                }
+                renderPoints();
+            }
+            updateSummary();
+        }
+        function allowCustomBranch() {
+            const op = $('f_op') ? $('f_op').value : '';
+            return op === 'توصيل طلبات' || op === 'أخرى';
+        }
+        function isDeliveryOrder() {
+            return $('f_op') && $('f_op').value === 'توصيل طلبات';
+        }
+        function hasDeliveryOdo() {
+            const sv = $('f_odoStart')?.value;
+            const ev = $('f_odoEnd')?.value;
+            return sv !== '' && sv != null && ev !== '' && ev != null && !isNaN(parseFloat(sv)) && !isNaN(parseFloat(ev));
+        }
+        function isDeliveryOdoActive() {
+            return isDeliveryOrder() && !isRental() && hasDeliveryOdo();
+        }
+        function getDeliveryTotalKm() {
+            const s = parseFloat($('f_odoStart')?.value);
+            const e = parseFloat($('f_odoEnd')?.value);
+            if (!isNaN(s) && !isNaN(e) && e >= s) return round2(e - s);
+            return 0;
+        }
+        function applyDeliveryEqualSplit() {
+            if (!isDeliveryOrder() || isRental()) return;
+            const totalEl = $('f_odoTotal');
+            if (!hasDeliveryOdo()) {
+                if (totalEl) {
+                    totalEl.value = '0.00 كم';
+                    totalEl.classList.remove('text-red-700');
+                    totalEl.classList.add('text-emerald-700');
+                }
+                return;
+            }
+            const s = parseFloat($('f_odoStart').value);
+            const e = parseFloat($('f_odoEnd').value);
+            if (e < s) {
+                if (totalEl) {
+                    totalEl.value = '⚠️ النهاية أقل من البداية';
+                    totalEl.classList.remove('text-emerald-700');
+                    totalEl.classList.add('text-red-700');
+                }
+                state.points.forEach((p) => { p.km = 0; p.est = false; p.src = 'odo'; });
+                return;
+            }
+            const totalKm = round2(e - s);
+            if (totalEl) {
+                totalEl.value = fmt(totalKm) + ' كم';
+                totalEl.classList.remove('text-red-700');
+                totalEl.classList.add('text-emerald-700');
+            }
+            const shareTargets = state.points.filter((p) => !isExitPoint(p.branch));
+            const targets = shareTargets.length ? shareTargets : state.points;
+            const count = targets.length;
+            state.points.forEach((p) => {
+                if (!targets.includes(p)) { p.km = 0; p.est = false; p.src = 'odo'; }
+            });
+            if (count > 0) {
+                let acc = 0;
+                targets.forEach((p, idx) => {
+                    if (idx === count - 1) {
+                        p.km = round2(Math.max(0, totalKm - acc));
+                    } else {
+                        p.km = round2(totalKm / count);
+                        acc = round2(acc + p.km);
+                    }
+                    p.est = false;
+                    p.src = 'odo';
+                });
+            }
+        }
+        function onDeliveryOdoChange() {
+            applyDeliveryEqualSplit();
+            renderPoints();
             updateSummary();
         }
         function onOpChange() {
             const show = CONFIG.regionOps.includes($('f_op').value);
             $('region-box').classList.toggle('hidden', !show);
             if (!show) $('f_region').value = '';
+            const isDel = isDeliveryOrder();
+            const isRenDel = isDel && isRental();
+            syncDeliveryUi();
+            if (isRenDel) {
+                state.points.forEach((p) => { p.km = 0; p.est = false; p.src = ''; });
+            } else if (isDel) {
+                applyDeliveryEqualSplit();
+            } else {
+                state.points.forEach((p) => { if (p.src === 'odo') { p.src = ''; p.est = true; } });
+                recalcEstimates();
+            }
+            renderPoints();
+            updateSummary();
         }
         function onDriverChange() { $('driver-manual-box').classList.toggle('hidden', $('f_driver').value !== 'MANUAL'); }
-        function onSourceChange() { recalcEstimates(); renderPoints(); updateSummary(); renderSourceLoc(); }
+        function onSourceChange() {
+            if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
+            else recalcEstimates();
+            renderPoints(); updateSummary(); renderSourceLoc();
+        }
 
         // ---- موقع المصدر
         function parseCoords(str) {
@@ -1757,12 +2692,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const s = sourceByName($('f_source').value);
             const has = !!(s && s.lat);
             $('srcloc-status').innerHTML = has
-                ? `📍 موقع المصدر <b>${esc(s.name)}</b> مسجل — الكيلومترات بتتحسب تلقائياً`
-                : `⚠️ موقع المصدر <b>${esc(s ? s.name : '')}</b> غير مسجل — سجّله مرة واحدة عشان الكيلومترات تتحسب تلقائياً`;
+                ? `📍 موقع المصدر <b>${esc(s.name)}</b> مسجل`
+                : `⚠️ موقع المصدر <b>${esc(s ? s.name : '')}</b> غير مسجل`;
             $('srcloc-status').style.color = has ? '#047857' : '#b45309';
             $('srcloc-edit').classList.toggle('hidden', has);
             $('srcloc-toggle').classList.toggle('hidden', !has);
-            if (!has) $('srcloc-toggle').classList.add('hidden');
         }
         function toggleSrcEdit() { $('srcloc-edit').classList.toggle('hidden'); }
         function setSourceCoords(lat, lng) {
@@ -1776,6 +2710,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             } catch (e) {}
             $('f_srcloc').value = '';
             recalcEstimates(); renderPoints(); updateSummary(); renderSourceLoc();
+            scheduleCloudPush();
             showToast('تم حفظ موقع ' + s.name + ' وحساب الكيلومترات', 'success');
         }
         function saveSrcFromInput() {
@@ -1807,44 +2742,87 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function branchDatalist() {
             return DATA.branches.map((b) => `<option value="${esc(b.name)}">`).join('');
         }
+        function onPointBranchInput(i, value) {
+            if (!allowCustomBranch()) return;
+            const trimmed = String(value || '').trim();
+            state.points[i].branch = trimmed;
+            const match = DATA.branches.find((b) => b.name === trimmed);
+            if (!match) state.points[i].src = '';
+            updateSummary();
+        }
         function onPointBranchText(i, value) {
-            const match = DATA.branches.find((b) => b.name === value);
-            state.points[i].branch = match ? match.name : '';
-            state.points[i].km = '';
-            state.points[i].est = true;
-            recalcEstimates(); renderPoints(); updateSummary();
+            const trimmed = String(value || '').trim();
+            const match = DATA.branches.find((b) => b.name === trimmed);
+            if (match) {
+                state.points[i].branch = match.name;
+            } else if (allowCustomBranch() && trimmed) {
+                state.points[i].branch = trimmed;
+            } else {
+                state.points[i].branch = '';
+            }
+            if (isDeliveryOdoActive()) {
+                applyDeliveryEqualSplit();
+            } else {
+                state.points[i].km = '';
+                state.points[i].est = true;
+                recalcEstimates();
+            }
+            renderPoints(); updateSummary();
         }
         const mapLink = (b) => (b && b.lat ? `https://www.google.com/maps?q=${b.lat},${b.lng}` : '');
 
         const prevName = (i) => (i === 0 ? $('f_source').value : state.points[i - 1].branch);
         function renderPoints() {
+            const odoActive = isDeliveryOdoActive();
+            const isRenDel = isRentalDeliveryActive();
             $('points-box').innerHTML = state.points.map((p, i) => {
                 const b = branchByName(p.branch);
                 const from = prevName(i);
-                const legLbl = `<span class="text-[11px] font-bold" style="color:var(--maroon-soft)">من <b>${esc(from || '—')}</b> ← إلى <b>${esc(p.branch || '…')}</b></span>`;
-                const hint = b ? `<span class="text-[11px] text-stone-400">${esc(b.addr)}${b.lat ? ` · <a class="underline" style="color:var(--title)" target="_blank" rel="noopener" href="${mapLink(b)}">الموقع على الخريطة</a>` : ' · لا يوجد موقع مسجل، أدخل الكيلومترات يدوياً'}</span>` : '';
+                const legLbl = isRenDel ? '' : `<span class="text-[11px] font-bold" style="color:var(--maroon-soft)">من <b>${esc(from || '—')}</b> ← إلى <b>${esc(p.branch || '…')}</b></span>`;
+                const hint = (b && b.lat) ? `<a class="underline text-[11px]" style="color:var(--title)" target="_blank" rel="noopener" href="${mapLink(b)}">الموقع على الخريطة</a>` : '';
+                const badgeCls = p.src === 'saved'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : (p.src === 'odo' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+                const badgeTxt = p.src === 'saved' ? 'محفوظ' : (p.src === 'odo' ? 'متساوٍ' : 'تقديري');
                 return `
                 <div class="bg-[#fdf6f7] border border-[#f3d9de] rounded-2xl p-2.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="w-6 h-6 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center" style="background:var(--maroon)">${i + 1}</span>
-                        <input list="branch-list-${i}" value="${esc(p.branch || '')}" placeholder="ابحث عن الفرع أو اكتب اسمه" class="field flex-1 min-w-[180px] !py-2" onchange="onPointBranchText(${i}, this.value)">
+                        <input list="branch-list-${i}" value="${esc(p.branch || '')}" placeholder="الفرع أو الوجهة" class="field flex-1 min-w-[180px] !py-2" oninput="onPointBranchInput(${i}, this.value)" onchange="onPointBranchText(${i}, this.value)">
                         <datalist id="branch-list-${i}">${branchDatalist()}</datalist>
-                        <input type="number" step="0.1" min="0" value="${p.km === '' ? '' : p.km}" placeholder="كم" class="field !w-24 !py-2" oninput="onPointKm(${i}, this.value)" onchange="commitLeg(${i})">
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded ${p.km !== '' && p.src ? (p.src === 'saved' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') : 'hidden'}">${p.src === 'saved' ? 'مسافة محفوظة' : 'تقديري'}</span>
+                        ${isRenDel ? '' : `<input type="number" step="0.1" min="0" value="${p.km === '' ? '' : p.km}" placeholder="كم" ${odoActive ? 'readonly' : ''} class="field !w-24 !py-2 ${odoActive ? '!bg-emerald-50/70 text-emerald-900 font-bold' : ''}" oninput="onPointKm(${i}, this.value)" onchange="commitLeg(${i})">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded ${p.km !== '' && p.src ? badgeCls : 'hidden'}">${badgeTxt}</span>`}
                         ${state.points.length > 1 ? `<button onclick="removePoint(${i})" class="text-red-600 hover:text-red-800 font-extrabold px-1" title="حذف النقطة">✖</button>` : ''}
                     </div>
-                    <div class="mt-1.5 pr-8 flex flex-wrap items-center gap-x-3">${legLbl}</div>
-                    ${hint ? `<div class="mt-0.5 pr-8">${hint}</div>` : ''}
+                    ${(legLbl || hint) ? `<div class="mt-1.5 pr-8 flex flex-wrap items-center gap-x-3">${legLbl}${hint}</div>` : ''}
                 </div>`;
             }).join('');
         }
 
-        function addPoint() { state.points.push({ branch: '', km: '', est: true }); renderPoints(); updateSummary(); }
-        function removePoint(i) { state.points.splice(i, 1); recalcEstimates(); renderPoints(); updateSummary(); }
-        function onPointBranch(i, v) { state.points[i].branch = v; state.points[i].est = true; recalcEstimates(); renderPoints(); updateSummary(); }
-        function onPointKm(i, v) { state.points[i].km = v === '' ? '' : parseFloat(v); state.points[i].est = false; state.points[i].src = ''; updateSummary(); }
+        function addPoint() {
+            state.points.push({ branch: '', km: '', est: !isDeliveryOdoActive() });
+            if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
+            renderPoints(); updateSummary();
+        }
+        function removePoint(i) {
+            state.points.splice(i, 1);
+            if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
+            else recalcEstimates();
+            renderPoints(); updateSummary();
+        }
+        function onPointBranch(i, v) {
+            state.points[i].branch = v;
+            if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
+            else { state.points[i].est = true; recalcEstimates(); }
+            renderPoints(); updateSummary();
+        }
+        function onPointKm(i, v) {
+            if (isDeliveryOdoActive()) return;
+            state.points[i].km = v === '' ? '' : parseFloat(v); state.points[i].est = false; state.points[i].src = ''; updateSummary();
+        }
 
         function commitLeg(i) {
+            if (isDeliveryOdoActive()) return;
             const p = state.points[i];
             if (p.branch && typeof p.km === 'number' && p.km > 0) {
                 saveLeg(prevName(i), p.branch, p.km);
@@ -1857,6 +2835,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function recalcEstimates() {
+            if (isDeliveryOdoActive()) { applyDeliveryEqualSplit(); return; }
             let prev = sourceByName($('f_source').value);
             let prevN = $('f_source').value;
             state.points.forEach((p) => {
@@ -1871,27 +2850,67 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             });
         }
 
-        const validPoints = () => state.points.filter((p) => p.branch && typeof p.km === 'number' && p.km >= 0);
+        const validPoints = () => isRentalDeliveryActive() ? state.points.filter((p) => p.branch) : state.points.filter((p) => p.branch && typeof p.km === 'number' && p.km >= 0);
         const costParams = () => ({ rental: isRental(), costPerKm: parseFloat($('f_costPerKm').value), dailyRate: parseFloat($('f_dailyRate').value), days: parseInt($('f_days').value, 10) });
 
         function updateSummary() {
             const pts = validPoints();
-            const outboundKm = pts.reduce((s, p) => s + p.km, 0);
             const allocPts = pts.filter((p) => !isExitPoint(p.branch));
-            const excludedKm = pts.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
-            const returnKm = calculateReturnKm($('f_source').value, allocPts.length ? allocPts : pts);
-            const extraOnLast = returnKm + excludedKm;
-            const km = outboundKm + returnKm;
+            const isDel = isDeliveryOrder();
+            const isRenDel = isDel && isRental();
+            const odoActive = isDeliveryOdoActive();
+            syncDeliveryUi();
+            const excludedKm = isRenDel ? 0 : pts.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
+            const outboundKm = isRenDel ? 0 : pts.reduce((s, p) => s + p.km, 0);
+            const returnKm = (odoActive || isRenDel) ? 0 : calculateReturnKm($('f_source').value, allocPts.length ? allocPts : pts);
+            const km = isRenDel ? 0 : (odoActive ? getDeliveryTotalKm() : round2(outboundKm + returnKm));
             const c = costParams();
-            const cost = c.rental ? ((c.dailyRate > 0 && c.days > 0) ? c.dailyRate * c.days : 0) : ((c.costPerKm > 0) ? km * c.costPerKm : 0);
-            const lastIdx = allocPts.length - 1;
-            $('s_points').textContent = allocPts.length;
+            const cost = round2(c.rental ? ((c.dailyRate > 0 && c.days > 0) ? c.dailyRate * c.days : 0) : ((c.costPerKm > 0) ? km * c.costPerKm : 0));
+            const count = allocPts.length;
+            const lastIdx = count - 1;
+            $('s_points').textContent = count;
             $('s_km').textContent = fmt(km);
             $('s_cost').textContent = fmt(cost);
-            $('s_alloc').innerHTML = km > 0 ? (returnKm > 0 ? `<div class="mb-1 text-emerald-700 font-bold">العودة المحسوبة: ${fmt(returnKm)} كم — محمّلة على آخر فرع (${esc(allocPts[lastIdx]?.branch || '')}) مع استبعاد نقاط التسليم الثلاثة</div>` : '') + allocPts.map((p, idx) => {
-                const bKm = p.km + (idx === lastIdx ? extraOnLast : 0);
-                return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}${idx === lastIdx && extraOnLast > 0 ? ' <span class="text-[10px] text-emerald-700">(+ العودة)</span>' : ''}</span><span>${fmt(bKm)} كم ← <b>${fmt(cost * bKm / km)} ج.م</b></span></div>`;
-            }).join('') : '<span class="text-stone-400">أضف وجهة وكيلومتراتها لتظهر الحصة</span>';
+            if (isRenDel && count > 0) {
+                let accCost = 0;
+                $('s_alloc').innerHTML = allocPts.map((p, idx) => {
+                    const bCost = idx === lastIdx ? round2(Math.max(0, cost - accCost)) : round2(cost / count);
+                    accCost = round2(accCost + bCost);
+                    return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span><b>${fmt(bCost)} ج.م</b></span></div>`;
+                }).join('');
+            } else if (km > 0 && count > 0) {
+                if (odoActive) {
+                    let accKm = 0, accCost = 0;
+                    const rowsHtml = allocPts.map((p, idx) => {
+                        const bKm = idx === lastIdx ? round2(Math.max(0, km - accKm)) : round2(km / count);
+                        accKm = round2(accKm + bKm);
+                        const bCost = idx === lastIdx ? round2(Math.max(0, cost - accCost)) : round2(cost * bKm / km);
+                        accCost = round2(accCost + bCost);
+                        return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span>${fmt(bKm)} كم ← <b>${fmt(bCost)} ج.م</b></span></div>`;
+                    }).join('');
+                    $('s_alloc').innerHTML = rowsHtml;
+                } else if (isDel) {
+                    const extraTotal = returnKm + excludedKm;
+                    let accExtra = 0, accCost = 0;
+                    const rowsHtml = allocPts.map((p, idx) => {
+                        const shareExtra = idx === lastIdx ? round2(Math.max(0, extraTotal - accExtra)) : round2(extraTotal / count);
+                        accExtra = round2(accExtra + shareExtra);
+                        const bKm = round2(p.km + shareExtra);
+                        const bCost = idx === lastIdx ? round2(Math.max(0, cost - accCost)) : round2(cost * bKm / km);
+                        accCost = round2(accCost + bCost);
+                        return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span>${fmt(bKm)} كم ← <b>${fmt(bCost)} ج.م</b></span></div>`;
+                    }).join('');
+                    $('s_alloc').innerHTML = rowsHtml;
+                } else {
+                    const extraOnLast = returnKm + excludedKm;
+                    $('s_alloc').innerHTML = allocPts.map((p, idx) => {
+                        const bKm = p.km + (idx === lastIdx ? extraOnLast : 0);
+                        return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span>${fmt(bKm)} كم ← <b>${fmt(cost * bKm / km)} ج.م</b></span></div>`;
+                    }).join('');
+                }
+            } else {
+                $('s_alloc').innerHTML = '';
+            }
         }
 
         function resetTripForm() {
@@ -1900,7 +2919,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('f_date').value = todayStr();
             $('f_ownership').value = 'Fleet';
             $('trip-form-title').textContent = 'تسجيل رحلة جديدة';
-            $('trip-submit-btn').textContent = '✅ حفظ الرحلة وتوزيع التكلفة على الفروع';
+            $('trip-submit-btn').textContent = '✅ حفظ الرحلة';
             $('cancel-edit-btn').classList.add('hidden');
             $('cancel-edit-btn2').classList.add('hidden');
             $('f_vsearch').value = '';
@@ -1912,6 +2931,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             onVehicleChange();
             onDriverChange();
             $('f_notes').value = '';
+            if ($('f_odoStart')) $('f_odoStart').value = '';
+            if ($('f_odoEnd')) $('f_odoEnd').value = '';
+            if ($('f_odoTotal')) $('f_odoTotal').value = '0.00 كم';
             $('f_region').value = '';
             onOpChange();
             $('f_start').value = '';
@@ -1931,13 +2953,28 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!can('trip:create')) { showToast('غير مصرح: تسجيل الرحلات لمشرف الحركة فقط', 'error'); return; }
 
             const date = $('f_date').value, op = $('f_op').value, vSel = $('f_vehicle').value, dSel = $('f_driver').value, source = $('f_source').value;
+            if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
             const c = costParams(), pts = validPoints();
 
             if (!date) return showToast('اختر التاريخ', 'error');
             if (!vSel) return showToast('اختر السيارة', 'error');
             if (!dSel) return showToast('اختر السائق', 'error');
-            if (state.points.some((p) => p.branch && !(typeof p.km === 'number' && p.km >= 0))) return showToast('أدخل الكيلومترات لكل نقطة محددة', 'error');
-            if (pts.length === 0) return showToast('أضف وجهة واحدة على الأقل مع الكيلومترات', 'error');
+            const isDel = isDeliveryOrder();
+            const isRenDel = isDel && isRental();
+            if (!isRenDel && state.points.some((p) => p.branch && !(typeof p.km === 'number' && p.km >= 0))) return showToast('أدخل الكيلومترات لكل نقطة محددة', 'error');
+            const existingForCheck = state.editingTripId ? trips.find((x) => x.id === state.editingTripId) : null;
+            const rawOdoS = $('f_odoStart')?.value ?? '';
+            const rawOdoE = $('f_odoEnd')?.value ?? '';
+            const odoProvided = rawOdoS !== '' || rawOdoE !== '';
+            const odoStart = isDel && rawOdoS !== '' ? parseFloat(rawOdoS) : null;
+            const odoEnd = isDel && rawOdoE !== '' ? parseFloat(rawOdoE) : null;
+            const legacyNoOdo = !!(existingForCheck && existingForCheck.opType === 'توصيل طلبات' && (existingForCheck.odoStart == null || existingForCheck.odoEnd == null));
+            if (isDel && !isRenDel && (odoProvided || !legacyNoOdo)) {
+                if (odoStart == null || odoEnd == null || isNaN(odoStart) || isNaN(odoEnd) || odoEnd < odoStart) {
+                    return showToast('أدخل عداد بداية ونهاية صحيحين للرحلة', 'error');
+                }
+            }
+            if (pts.length === 0) return showToast(isRenDel ? 'أضف وجهة واحدة على الأقل' : 'أضف وجهة واحدة على الأقل مع الكيلومترات', 'error');
 
             let plate, vtype, vcode;
             if (vSel === 'RENTAL') {
@@ -1978,7 +3015,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 costPerKm: vSel === 'RENTAL' ? 0 : c.costPerKm,
                 dailyRate: vSel === 'RENTAL' ? c.dailyRate : 0,
                 days: vSel === 'RENTAL' ? c.days : 0,
-                points: pts.map((p) => ({ branch: p.branch, km: round2(p.km) })),
+                points: pts.map((p) => ({ branch: p.branch, km: isRenDel ? 0 : round2(p.km) })),
+                odoStart: (isDel && !isRenDel && odoStart != null && !isNaN(odoStart)) ? odoStart : null,
+                odoEnd: (isDel && !isRenDel && odoEnd != null && !isNaN(odoEnd)) ? odoEnd : null,
                 notes: $('f_notes').value.trim()
             });
             if (existing) {
@@ -1986,7 +3025,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 trips = trips.map((x) => x.id === trip.id ? trip : x); persist();
             } else if (!addTripToStore(trip)) return;
 
-            showToast((existing ? 'تم تعديل الرحلة' : 'تم حفظ الرحلة') + ': ' + trip.pointsCount + ' نقطة — ' + fmt(trip.totalKm) + ' كم — ' + fmt(trip.totalCost) + ' ج.م', 'success');
+            showToast((existing ? 'تم تعديل الرحلة' : 'تم حفظ الرحلة') + ': ' + trip.pointsCount + ' نقطة' + (isRenDel ? '' : ' — ' + fmt(trip.totalKm) + ' كم') + ' — ' + fmt(trip.totalCost) + ' ج.م', 'success');
             resetTripForm();
             renderHero();
             renderTripsView();
@@ -2004,12 +3043,19 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             state.editingTripId = id;
             $('f_date').value = t.date || '';
             $('f_ownership').value = (t.ownership === 'Rental' || t.vehicleId === 'RENTAL') ? 'Rental' : 'Fleet';
+            if ($('f_odoStart')) $('f_odoStart').value = t.odoStart ?? '';
+            if ($('f_odoEnd')) $('f_odoEnd').value = t.odoEnd ?? '';
             $('f_op').value = t.opType || CONFIG.opTypes[0]; onOpChange();
             $('f_source').value = t.source || '';
             $('f_start').value = t.startTime || '';
             $('f_end').value = t.endTime || ''; updateDuration();
             $('f_region').value = t.region || '';
             $('f_notes').value = t.notes || '';
+            if ($('f_odoTotal')) {
+                $('f_odoTotal').value = (t.odoStart != null && t.odoEnd != null && t.odoEnd >= t.odoStart)
+                    ? fmt(round2(t.odoEnd - t.odoStart)) + ' كم'
+                    : '0.00 كم';
+            }
 
             $('f_vsearch').value = '';
             filterVehicles();
@@ -2035,7 +3081,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
             onDriverChange();
 
-            state.points = (t.points || []).map((p) => ({ branch: p.branch, km: p.km, est: false, src: 'saved' }));
+            const editIsRenDel = t.opType === 'توصيل طلبات' && (t.vehicleId === 'RENTAL' || t.ownership === 'Rental');
+            const editHasOdo = !editIsRenDel && t.opType === 'توصيل طلبات' && t.odoStart != null && t.odoEnd != null && !isNaN(Number(t.odoStart)) && !isNaN(Number(t.odoEnd));
+            state.points = (t.points || []).map((p) => ({ branch: p.branch, km: editIsRenDel ? 0 : p.km, est: false, src: editHasOdo ? 'odo' : (editIsRenDel ? '' : 'saved') }));
+            if (editHasOdo) applyDeliveryEqualSplit();
             renderPoints();
             updateSummary();
             $('trip-form-title').textContent = 'تعديل الرحلة';
@@ -2064,7 +3113,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         // ==================== النسخ الاحتياطي والاستعادة ====================
         function exportBackup() {
             const payload = {
-                version: '3.0',
+                version: '4.0',
                 exportedAt: new Date().toISOString(),
                 trips,
                 master: { vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors },
@@ -2107,8 +3156,21 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         }
                         if (data.legs) {
                             legs = data.legs;
-                            localStorage.setItem(LEGS_KEY, JSON.stringify(legs));
+                            try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
                         }
+                        if (Array.isArray(data.sources) && data.sources.length) {
+                            const sc = {};
+                            data.sources.forEach((cs) => {
+                                const target = sourceByName(cs && cs.name);
+                                if (target && Number.isFinite(Number(cs.lat)) && Number.isFinite(Number(cs.lng))) {
+                                    target.lat = Number(cs.lat);
+                                    target.lng = Number(cs.lng);
+                                    sc[target.name] = { lat: target.lat, lng: target.lng };
+                                }
+                            });
+                            try { localStorage.setItem(SRC_KEY, JSON.stringify(sc)); } catch (e) {}
+                        }
+                        scheduleCloudPush({ explicitClear: trips.length === 0 });
                         initForm();
                         refreshCurrent();
                         showToast('تمت استعادة البيانات بنجاح', 'success');
@@ -2123,27 +3185,30 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ==================== بطاقات ====================
         function kpi(label, icon, valueHtml, sub, dark, subColor) {
-            return `<div class="kpi ${dark ? 'dark' : ''}"><div class="kpi-top"><span class="kpi-l">${label}</span><span class="kpi-ic">${icon}</span></div><div class="kpi-v">${valueHtml}</div><div class="kpi-s" ${subColor ? `style="color:${subColor}"` : ''}>${sub || '&nbsp;'}</div></div>`;
+            return `<div class="kpi ${dark ? 'dark' : ''}"><div class="kpi-top"><span class="kpi-l">${label}</span><span class="kpi-ic">${icon}</span></div><div class="kpi-v">${valueHtml}</div>${sub ? `<div class="kpi-s" ${subColor ? `style="color:${subColor}"` : ''}>${sub}</div>` : ''}</div>`;
         }
         const money = (v, color) => `<span ${color ? `style="color:${color}"` : ''}>${fmt0(v)} <small>ج.م</small></span>`;
 
         // ==================== شاشة الرحلات ====================
         function renderTripsView() {
             const creator = can('trip:create');
+            const isDispatcher = state.role === 'dispatcher';
             const fPinBtn = $('form-change-pin-btn');
-            if (fPinBtn) fPinBtn.classList.toggle('hidden', !(state.role === 'dispatcher' && state.supervisorUsername));
+            if (fPinBtn) fPinBtn.classList.add('hidden');
+            const fImportBtn = $('form-excel-import-btn');
+            if (fImportBtn) fImportBtn.classList.toggle('hidden', isDispatcher || !creator);
             $('trip-form-wrap').classList.toggle('hidden', !creator);
             $('trips-locked').classList.toggle('hidden', creator);
-            $('trips-kpis').classList.toggle('hidden', !creator);
-            if (creator) {
-                const targetDate = $('f_date').value || DEFAULT_DATE_1_12;
+            $('trips-kpis').classList.toggle('hidden', isDispatcher || !creator);
+            if (creator && !isDispatcher) {
+                const targetDate = $('f_date').value || todayStr();
                 const list = trips.filter((t) => t.date === targetDate);
                 const pts = list.reduce((s, t) => s + t.pointsCount, 0), km = list.reduce((s, t) => s + t.totalKm, 0), cost = list.reduce((s, t) => s + t.totalCost, 0);
                 $('trips-kpis').innerHTML =
-                    kpi(`رحلات يوم ${targetDate}`, '🚚', fmt0(list.length), `من إجمالي ${trips.length} رحلة محفوظة`, false, '#059669') +
-                    kpi('عدد النقاط', '📍', fmt0(pts), 'نقطة تسليم', false) +
-                    kpi('الكيلومترات', '🛣️', fmt(km, 1) + ' <small>كم</small>', 'إجمالي مسافة اليوم', false) +
-                    kpi('تكلفة اليوم', '💰', money(cost), 'موزعة على الفروع', true);
+                    kpi(`رحلات يوم ${targetDate}`, '🚚', fmt0(list.length), '', false, '#059669') +
+                    kpi('عدد النقاط', '📍', fmt0(pts), '', false) +
+                    kpi('الكيلومترات', '🛣️', fmt(km, 1) + ' <small>كم</small>', '', false) +
+                    kpi('تكلفة اليوم', '💰', money(cost), '', true);
             }
             const recent = trips.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 10);
             $('recent-body').innerHTML = recent.length ? recent.map((t) => `
@@ -2154,7 +3219,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     <td class="p-2.5">${esc(t.createdBy || '—')}</td>
                     <td class="p-2.5">${esc(t.opType)}</td>
                     <td class="p-2.5">${t.pointsCount}</td>
-                    <td class="p-2.5">${fmt(t.totalKm)}</td>
+                    <td class="p-2.5">${isRenDelTrip(t) ? '—' : fmt(t.totalKm)}</td>
                     <td class="p-2.5 font-extrabold">${fmt(t.totalCost)} ج.م</td>
                 </tr>`).join('') : '<tr><td colspan="8" class="p-6 text-center text-stone-400">لا توجد رحلات مسجلة بعد</td></tr>';
         }
@@ -2173,9 +3238,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             };
             const rows = DATA[entity].map((x, i) => {
                 const text = entity === 'vehicles' ? `${x.plate} — ${x.type}${x.model ? ' · ' + x.model : ''}${x.code ? ' · كود ' + x.code : ''}` : entity === 'drivers' ? `${x.code || 'بدون كود'} — ${x.name}` : entity === 'supervisors' ? `${x.name} — اسم المستخدم: ${x.username}` : `${x.name} — ${x.region || ''}${x.addr ? ' · ' + x.addr : ''}`;
-                return `<div class="flex items-center justify-between gap-2 border-b border-[#f3d9de] py-2 text-sm"><span class="font-semibold">${esc(text)}</span><button onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`;
+                const actions = entity === 'supervisors'
+                    ? `<div class="flex items-center gap-2 flex-none"><button type="button" onclick="openAdminEditModal(${i})" class="px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-extrabold" title="تعديل">✏️</button><button type="button" onclick="openAdminPinModal(${i})" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold" title="تغيير رمز الدخول">🔑 تغيير الرمز</button><button type="button" onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`
+                    : `<div class="flex items-center gap-2 flex-none"><button type="button" onclick="openAdminEditModal(${i})" class="px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-extrabold" title="تعديل">✏️</button><button type="button" onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`;
+                return `<div class="flex items-center justify-between gap-2 border-b border-[#f3d9de] py-2 text-sm"><span class="font-semibold">${esc(text)}</span>${actions}</div>`;
             }).join('');
-            $('admin-db-content').innerHTML = forms[entity] + `<div class="mt-3 max-h-80 overflow-y-auto rounded-xl border border-[#f3d9de] px-3">${rows || '<p class="py-5 text-center text-stone-400">لا توجد سجلات</p>'}</div><p class="text-[11px] text-stone-500 mt-2">عدد السجلات: ${DATA[entity].length} — يتم الحفظ تلقائياً على هذا الجهاز.</p>`;
+            $('admin-db-content').innerHTML = forms[entity] + `<div class="mt-3 max-h-80 overflow-y-auto rounded-xl border border-[#f3d9de] px-3">${rows || '<p class="py-5 text-center text-stone-400">لا توجد سجلات</p>'}</div><p class="text-[11px] text-stone-500 mt-2">عدد السجلات: ${DATA[entity].length} </p>`;
         }
         function addMasterRecord() {
             if (!can('data:manage')) return showToast('غير مصرح بإدارة البيانات', 'error');
@@ -2192,6 +3260,136 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             openConfirm('حذف السجل', 'هل تريد حذف «' + (item.name || item.plate) + '» نهائياً؟', () => { DATA[e].splice(index, 1); persistMaster(); initForm(); renderAdminDB(); showToast('تم حذف السجل', 'info'); });
         }
 
+        let adminEditState = { entity: null, index: -1 };
+        function openAdminEditModal(index) {
+            if (!can('data:manage')) return showToast('غير مصرح بإدارة البيانات', 'error');
+            const e = state.adminEntity;
+            const item = DATA[e] && DATA[e][index];
+            if (!item) return;
+            adminEditState = { entity: e, index };
+
+            const titles = {
+                vehicles: '✏️ تعديل بيانات السيارة',
+                drivers: '✏️ تعديل بيانات السائق',
+                branches: '✏️ تعديل بيانات الفرع',
+                supervisors: '✏️ تعديل بيانات المشرف'
+            };
+            $('admin-edit-modal-title').textContent = titles[e] || '✏️ تعديل السجل';
+
+            let fieldsHtml = '';
+            if (e === 'vehicles') {
+                fieldsHtml = `
+                    <div><label class="lbl">رقم اللوحة</label><input id="ed-plate" class="field" value="${esc(item.plate || '')}" placeholder="رقم اللوحة"></div>
+                    <div><label class="lbl">نوع السيارة</label><input id="ed-type" class="field" value="${esc(item.type || '')}" placeholder="نوع السيارة"></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="lbl">الموديل</label><input id="ed-model" type="number" class="field" value="${esc(item.model ?? '')}" placeholder="الموديل"></div>
+                        <div><label class="lbl">الكود</label><input id="ed-code" class="field" value="${esc(item.code ?? '')}" placeholder="الكود" onkeydown="if(event.key==='Enter')saveAdminEdit()"></div>
+                    </div>`;
+            } else if (e === 'drivers') {
+                fieldsHtml = `
+                    <div><label class="lbl">كود السائق</label><input id="ed-driver-code" class="field" value="${esc(item.code ?? '')}" placeholder="كود السائق"></div>
+                    <div><label class="lbl">اسم السائق</label><input id="ed-driver-name" class="field" value="${esc(item.name || '')}" placeholder="اسم السائق" onkeydown="if(event.key==='Enter')saveAdminEdit()"></div>`;
+            } else if (e === 'branches') {
+                fieldsHtml = `
+                    <div><label class="lbl">اسم الفرع</label><input id="ed-branch-name" class="field" value="${esc(item.name || '')}" placeholder="اسم الفرع"></div>
+                    <div><label class="lbl">العنوان</label><input id="ed-branch-addr" class="field" value="${esc(item.addr || '')}" placeholder="العنوان"></div>
+                    <div><label class="lbl">المنطقة</label><input id="ed-branch-region" class="field" value="${esc(item.region || '')}" placeholder="المنطقة"></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="lbl">خط العرض</label><input id="ed-branch-lat" type="number" step="any" class="field" value="${esc(item.lat ?? '')}" placeholder="خط العرض"></div>
+                        <div><label class="lbl">خط الطول</label><input id="ed-branch-lng" type="number" step="any" class="field" value="${esc(item.lng ?? '')}" placeholder="خط الطول" onkeydown="if(event.key==='Enter')saveAdminEdit()"></div>
+                    </div>`;
+            } else if (e === 'supervisors') {
+                fieldsHtml = `
+                    <div><label class="lbl">اسم المشرف</label><input id="ed-sup-name" class="field" value="${esc(item.name || '')}" placeholder="اسم المشرف"></div>
+                    <div><label class="lbl">اسم المستخدم (كود المشرف)</label><input id="ed-sup-username" class="field" value="${esc(item.username || '')}" placeholder="اسم المستخدم" onkeydown="if(event.key==='Enter')saveAdminEdit()"></div>`;
+            }
+
+            $('admin-edit-modal-fields').innerHTML = fieldsHtml;
+            $('admin-edit-modal').classList.remove('hidden');
+            $('admin-edit-modal').classList.add('flex');
+        }
+
+        function closeAdminEditModal() {
+            $('admin-edit-modal').classList.add('hidden');
+            $('admin-edit-modal').classList.remove('flex');
+            adminEditState = { entity: null, index: -1 };
+        }
+
+        function saveAdminEdit() {
+            if (!can('data:manage')) return showToast('غير مصرح بإدارة البيانات', 'error');
+            const { entity: e, index } = adminEditState;
+            if (!e || index < 0 || !DATA[e] || !DATA[e][index]) return;
+            const item = DATA[e][index];
+
+            if (e === 'vehicles') {
+                const plate = $('ed-plate').value.trim();
+                const type = $('ed-type').value.trim();
+                if (!plate || !type) return showToast('أدخل رقم اللوحة ونوع السيارة', 'error');
+                const rawModel = $('ed-model').value.trim();
+                const rawCode = $('ed-code').value.trim();
+                const codeNum = rawCode !== '' && /^\d+$/.test(rawCode) ? parseInt(rawCode, 10) : (rawCode || null);
+                DATA.vehicles[index] = {
+                    ...item,
+                    plate,
+                    type,
+                    model: rawModel !== '' ? (parseInt(rawModel, 10) || '') : '',
+                    code: codeNum
+                };
+            } else if (e === 'drivers') {
+                const name = $('ed-driver-name').value.trim();
+                const code = $('ed-driver-code').value.trim();
+                if (!name) return showToast('أدخل اسم السائق', 'error');
+                DATA.drivers[index] = {
+                    ...item,
+                    code: code !== '' ? (/^\d+$/.test(code) ? parseInt(code, 10) : code) : item.code,
+                    name
+                };
+            } else if (e === 'branches') {
+                const oldName = item.name;
+                const name = $('ed-branch-name').value.trim();
+                if (!name) return showToast('أدخل اسم الفرع', 'error');
+                if (DATA.branches.some((b, idx) => idx !== index && b.name === name)) return showToast('هذا الفرع موجود بالفعل', 'error');
+                const rawLat = $('ed-branch-lat').value.trim();
+                const rawLng = $('ed-branch-lng').value.trim();
+                DATA.branches[index] = {
+                    ...item,
+                    name,
+                    addr: $('ed-branch-addr').value.trim(),
+                    region: $('ed-branch-region').value.trim() || 'غير مصنف',
+                    lat: rawLat !== '' ? (parseFloat(rawLat) || null) : null,
+                    lng: rawLng !== '' ? (parseFloat(rawLng) || null) : null
+                };
+                if (state.hub === oldName) state.hub = name;
+            } else if (e === 'supervisors') {
+                const name = $('ed-sup-name').value.trim();
+                const username = $('ed-sup-username').value.trim();
+                if (!name || !username) return showToast('أدخل اسم المشرف واسم المستخدم', 'error');
+                if (DATA.supervisors.some((x, idx) => idx !== index && String(x.username).toLowerCase() === username.toLowerCase())) {
+                    return showToast('اسم المستخدم مستخدم بالفعل', 'error');
+                }
+                const oldUsername = String(item.username);
+                DATA.supervisors[index] = {
+                    ...item,
+                    name,
+                    username
+                };
+                if (state.supervisorUsername && String(state.supervisorUsername) === oldUsername) {
+                    state.supervisorUsername = username;
+                    state.userName = name + ' (' + username + ')';
+                    try {
+                        sessionStorage.setItem(SUP_USER_KEY, username);
+                        sessionStorage.setItem(CONFIG.userKey, state.userName);
+                    } catch (err) {}
+                }
+            }
+
+            persistMaster();
+            initForm();
+            closeAdminEditModal();
+            renderAdminDB();
+            showToast('✅ تم تعديل السجل وحفظ البيانات بنجاح', 'success');
+        }
+
         // ==================== لوحة الإدارة ====================
         function setKpiMode(m) { state.kpiMode = m; document.querySelectorAll('#seg-kpi button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderDash(); }
         function setDayMode(m) { state.dayMode = m; document.querySelectorAll('#seg-day button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderDash(); }
@@ -2199,16 +3397,16 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function renderDash() {
             if (!can('dash:view')) return;
 
-            const ref = $('d_date').value || DEFAULT_DATE_1_12;
+            const ref = $('d_date').value || todayStr();
             const A = scoped(modeFilter(trips, state.kpiMode, ref));
             const aFleet = A.filter((t) => t.ownership === 'Fleet').reduce((s, t) => s + t.totalCost, 0);
             const aRent = A.filter((t) => t.ownership === 'Rental').reduce((s, t) => s + t.totalCost, 0);
             const aKm = A.reduce((s, t) => s + t.totalKm, 0), aPts = A.reduce((s, t) => s + t.pointsCount, 0);
             $('kpiA').innerHTML =
-                kpi('إجمالي الرحلات', '🚚', fmt0(A.length), fmt0(aPts) + ' نقطة تسليم', false, '#059669') +
-                kpi('تكلفة سيارات الأسطول', '⛽', money(aFleet, '#be123c'), 'كم × تكلفة الكيلومتر', false, '#be123c') +
-                kpi('تكلفة سيارات الإيجار', '🚛', money(aRent, '#b45309'), 'سعر الرحلة × عدد الأيام', false, '#b45309') +
-                kpi('إجمالي تكلفة النقل', '⚖️', money(aFleet + aRent), fmt(aKm, 1) + ' كم إجمالي', true);
+                kpi('إجمالي الرحلات', '🚚', fmt0(A.length), '', false, '#059669') +
+                kpi('تكلفة سيارات الأسطول', '⛽', money(aFleet, '#be123c'), '', false, '#be123c') +
+                kpi('تكلفة سيارات الإيجار', '🚛', money(aRent, '#b45309'), '', false, '#b45309') +
+                kpi('إجمالي تكلفة النقل', '⚖️', money(aFleet + aRent), '', true);
 
             const B = scoped(modeFilter(trips, state.dayMode, ref));
             const modeLbl = { day: 'اليوم', month: 'الشهر', all: 'الفترة' }[state.dayMode];
@@ -2221,10 +3419,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const served = Object.entries(visits).filter(([, v]) => v > 0);
 
             $('kpiB').innerHTML =
-                kpi('إجمالي رحلات ' + modeLbl, '🛣️', fmt0(B.length), fmt0(bPts) + ' نقطة', false, '#059669') +
-                kpi('التكلفة ' + (state.dayMode === 'day' ? 'اليومية' : '') + ' للنقل', '💵', money(bCost, '#be123c'), 'موزعة على الفروع المخدومة', false, '#be123c') +
-                kpi('إجمالي الكيلومترات', '📏', fmt(bKm, 1) + ' <small>كم</small>', 'مسافة إضافية فعلية', false) +
-                kpi('الفروع المخدومة ' + modeLbl, '🏪', fmt0(served.length), 'من أصل ' + activeBranches.length + ' فرع (مستبعد نقاط التسليم الـ 3)', true);
+                kpi('إجمالي رحلات ' + modeLbl, '🛣️', fmt0(B.length), '', false, '#059669') +
+                kpi('التكلفة ' + (state.dayMode === 'day' ? 'اليومية' : '') + ' للنقل', '💵', money(bCost, '#be123c'), '', false, '#be123c') +
+                kpi('إجمالي الكيلومترات', '📏', fmt(bKm, 1) + ' <small>كم</small>', '', false) +
+                kpi('الفروع المخدومة ' + modeLbl, '🏪', fmt0(served.length), '', true);
 
             const bySrc = {};
             B.forEach((t) => { const o = bySrc[t.source] = bySrc[t.source] || { trips: 0, cost: 0 }; o.trips++; o.cost += t.totalCost; });
@@ -2254,7 +3452,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (!inB.length) detail = 'لا توجد فروع ضمن هذا النطاق';
                 else if (bi === 0) {
                     const g = {}; inB.forEach(([, v]) => { g[v] = (g[v] || 0) + 1; });
-                    detail = Object.entries(g).sort((a, b) => b[0] - a[0]).map(([v, n]) => `${n} فرع ${v === '0' ? 'بدون رحلات' : 'بـ ' + v + ' رحلات'}`).join('، ');
+                    detail = Object.entries(g).sort((a, b) => b[0] - a[0]).map(([v, n]) => `${n} فرع ${v === '0' ? 'بدون رحلات' : (v === '1' ? 'برحلة واحدة' : (v === '2' ? 'برحلتين' : 'بـ ' + v + ' رحلات'))}`).join('، ');
                 } else detail = inB.sort((a, b) => b[1] - a[1]).map(([n, v]) => `${esc(n)} (${v})`).join('، ');
                 return `<tr class="align-top"><td class="p-2.5 font-bold whitespace-nowrap">${bk.l}</td><td class="p-2.5">${inB.length}</td><td class="p-2.5">${fmt(activeBranches.length ? inB.length / activeBranches.length * 100 : 0, 1)}</td><td class="p-2.5 text-stone-600">${detail}</td></tr>`;
             }).join('');
@@ -2279,7 +3477,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('analysis').innerHTML = `
                 <div class="panel">
                     <h3 class="text-lg font-extrabold mb-1">${title}${hubNote}</h3>
-                    <p class="text-xs text-stone-500">تقرير مستقل من سجل الرحلات المسجلة في المنظومة</p>
+                    
                 </div>
 
                 <div class="panel">
@@ -2309,12 +3507,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 </div>
 
                 <div class="panel overflow-x-auto">
-                    <div class="sec-title mb-3"><span class="ic-sq">3</span>تصنيف الفروع حسب فئات عدد الرحلات (Grouping)</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">3</span>تصنيف الفروع حسب فئات عدد الرحلات</div>
                     <table class="tbl w-full text-right text-sm min-w-[560px]"><thead><tr><th class="p-2.5 rounded-tr-xl">فئة عدد الرحلات</th><th class="p-2.5">عدد الفروع</th><th class="p-2.5">النسبة (%)</th><th class="p-2.5 rounded-tl-xl">التفصيل</th></tr></thead><tbody>${bucketRows}</tbody></table>
                 </div>
 
                 <div class="panel overflow-x-auto">
-                    <div class="sec-title mb-3"><span class="ic-sq">4</span>تكلفة النقل الموزعة على الفروع (P&L)</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">4</span>تكلفة النقل الموزعة على الفروع</div>
                     <table class="tbl w-full text-right text-sm min-w-[600px]"><thead><tr><th class="p-2.5 rounded-tr-xl">الفرع</th><th class="p-2.5">كم إضافي</th><th class="p-2.5">أسطول</th><th class="p-2.5">إيجار</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 w-36 rounded-tl-xl"></th></tr></thead><tbody>
                     ${prow.length ? prow.map((r) => `<tr><td class="p-2.5 font-bold">${esc(r.b)}</td><td class="p-2.5">${fmt(r.km)}</td><td class="p-2.5">${fmt(r.fleet)}</td><td class="p-2.5">${fmt(r.rental)}</td><td class="p-2.5 font-extrabold">${fmt(r.total)} ج.م</td><td class="p-2.5"><div class="bar" style="width:${pmax ? Math.max(4, r.total / pmax * 100) : 0}%"></div></td></tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-stone-400">لا توجد بيانات</td></tr>'}
                     </tbody></table>
@@ -2349,73 +3547,210 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         // ==================== تقرير الفروع ====================
         const REPORT_CREDIT = 'تقرير مستخرج من البرنامج الخاص بحصر حركة الأسطول — إعداد محمد رمضان';
 
+        function populateBranchReportFilters() {
+            const bSel = $('b_branch'), vSel = $('b_vehicle'), dSel = $('b_driver');
+            if (!bSel || !vSel || !dSel) return;
+            const curB = bSel.value, curV = vSel.value, curD = dSel.value;
+
+            const branchSet = new Set();
+            DATA.branches.filter((b) => !isExitPoint(b.name)).forEach((b) => branchSet.add(b.name));
+            trips.forEach((t) => (t.allocations || []).forEach((a) => { if (a.branch) branchSet.add(a.branch); }));
+            const branches = Array.from(branchSet).sort((a, b) => a.localeCompare(b, 'ar'));
+            bSel.innerHTML = '<option value="">كل الفروع</option>' + branches.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+            if (curB && branchSet.has(curB)) bSel.value = curB;
+
+            const vehSet = new Set();
+            DATA.vehicles.forEach((v) => { if (v.plate) vehSet.add(v.plate); });
+            trips.forEach((t) => { if (t.plate) vehSet.add(t.plate); });
+            const vehicles = Array.from(vehSet).sort((a, b) => a.localeCompare(b, 'ar'));
+            vSel.innerHTML = '<option value="">كل السيارات</option>' + vehicles.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+            if (curV && vehSet.has(curV)) vSel.value = curV;
+
+            const drvSet = new Set();
+            DATA.drivers.forEach((d) => { if (d.name) drvSet.add(d.name); });
+            trips.forEach((t) => { if (t.driverName) drvSet.add(t.driverName); });
+            const drivers = Array.from(drvSet).sort((a, b) => a.localeCompare(b, 'ar'));
+            dSel.innerHTML = '<option value="">كل السائقين</option>' + drivers.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
+            if (curD && drvSet.has(curD)) dSel.value = curD;
+        }
+
+        function resetBranchReportFilters() {
+            if ($('b_group')) $('b_group').value = 'branch';
+            if ($('b_branch')) $('b_branch').value = '';
+            if ($('b_vehicle')) $('b_vehicle').value = '';
+            if ($('b_driver')) $('b_driver').value = '';
+            renderBranchReport();
+        }
+
         function branchReportData() {
             const from = $('b_from').value || todayStr(), to = $('b_to').value || from;
-            const list = trips.filter((t) => t.date >= from && t.date <= to);
+            const groupBy = $('b_group') ? $('b_group').value : 'branch';
+            const fBranch = ($('b_branch') && $('b_branch').value) || state.hub || '';
+            const fVehicle = ($('b_vehicle') && $('b_vehicle').value) || '';
+            const fDriver = ($('b_driver') && $('b_driver').value) || '';
+
+            const list = trips.filter((t) => {
+                if (t.date < from || t.date > to) return false;
+                if (fVehicle && t.plate !== fVehicle) return false;
+                if (fDriver && t.driverName !== fDriver) return false;
+                if (fBranch && !(t.allocations || []).some((a) => a.branch === fBranch)) return false;
+                return true;
+            });
+
             const map = {};
-            list.forEach((t) => t.allocations.forEach((al) => {
-                if (state.hub && al.branch !== state.hub) return;
-                const o = map[al.branch] = map[al.branch] || { name: al.branch, trips: 0, km: 0, fleet: 0, rental: 0, rows: [] };
-                o.trips++; o.km += al.km;
-                if (t.ownership === 'Fleet') o.fleet += al.cost; else o.rental += al.cost;
-                o.rows.push({ t, km: al.km, cost: al.cost });
-            }));
-            const rows = Object.values(map);
-            return { from, to, rows, tripCount: new Set(list.filter((t) => t.points.some((p) => !state.hub || p.branch === state.hub)).map((t) => t.id)).size };
+            const deliveryMap = {};
+            let tripCount = 0;
+            let mainTripCount = 0;
+            let deliveryTripCount = 0;
+
+            if (groupBy === 'branch') {
+                const seenAll = new Set();
+                const seenMain = new Set();
+                const seenDelivery = new Set();
+                list.forEach((t) => {
+                    const isDel = t.opType === 'توصيل طلبات';
+                    const targetMap = isDel ? deliveryMap : map;
+                    (t.allocations || []).forEach((al) => {
+                        if (fBranch && al.branch !== fBranch) return;
+                        seenAll.add(t.id);
+                        if (isDel) seenDelivery.add(t.id); else seenMain.add(t.id);
+                        const o = targetMap[al.branch] = targetMap[al.branch] || { name: al.branch, trips: 0, km: 0, fleet: 0, rental: 0, rows: [] };
+                        o.trips++; o.km += al.km;
+                        if (t.ownership === 'Fleet') o.fleet += al.cost; else o.rental += al.cost;
+                        o.rows.push({ t, km: al.km, cost: al.cost, label: al.branch });
+                    });
+                });
+                tripCount = seenAll.size;
+                mainTripCount = seenMain.size;
+                deliveryTripCount = seenDelivery.size;
+            } else {
+                list.forEach((t) => {
+                    const key = groupBy === 'vehicle'
+                        ? (t.plate || 'غير محدد')
+                        : (t.driverName || 'غير محدد');
+                    const display = groupBy === 'vehicle'
+                        ? `${t.plate || '—'}${t.vehicleType ? ' (' + t.vehicleType + ')' : ''}${t.vehicleCode ? ' · كود ' + t.vehicleCode : ''}`
+                        : `${t.driverCode ? t.driverCode + ' - ' : ''}${t.driverName || '—'}`;
+                    const filteredAlloc = fBranch ? (t.allocations || []).filter((a) => a.branch === fBranch) : [];
+                    const useKm = fBranch ? round2(filteredAlloc.reduce((s, a) => s + a.km, 0)) : round2(t.totalKm || 0);
+                    const useCost = fBranch ? round2(filteredAlloc.reduce((s, a) => s + a.cost, 0)) : round2(t.totalCost || 0);
+                    const o = map[key] = map[key] || { name: display, trips: 0, km: 0, fleet: 0, rental: 0, rows: [] };
+                    o.trips++; o.km += useKm;
+                    if (t.ownership === 'Fleet') o.fleet += useCost; else o.rental += useCost;
+                    const routeLbl = fBranch ? fBranch : (t.allocations || []).map((a) => a.branch).join(' ← ') || '—';
+                    o.rows.push({ t, km: useKm, cost: useCost, label: routeLbl });
+                });
+                tripCount = list.length;
+                mainTripCount = list.length;
+            }
+
+            const rows = Object.values(map).sort((a, b) => b.km - a.km || (b.fleet + b.rental) - (a.fleet + a.rental));
+            const deliveryRows = Object.values(deliveryMap).sort((a, b) => b.km - a.km || (b.fleet + b.rental) - (a.fleet + a.rental));
+            return { from, to, groupBy, fBranch, fVehicle, fDriver, rows, deliveryRows, tripCount, mainTripCount, deliveryTripCount };
         }
 
         function renderBranchReport() {
-            const { from, to, rows, tripCount } = branchReportData();
-            const totKm = rows.reduce((s, r) => s + r.km, 0), totCost = rows.reduce((s, r) => s + r.fleet + r.rental, 0);
+            populateBranchReportFilters();
+            const { from, to, groupBy, fBranch, fVehicle, fDriver, rows, deliveryRows, tripCount, mainTripCount, deliveryTripCount } = branchReportData();
+            const mainKm = round2(rows.reduce((s, r) => s + r.km, 0));
+            const mainCost = round2(rows.reduce((s, r) => s + r.fleet + r.rental, 0));
+            const delKm = round2(deliveryRows.reduce((s, r) => s + r.km, 0));
+            const delCost = round2(deliveryRows.reduce((s, r) => s + r.fleet + r.rental, 0));
+            const totKm = round2(mainKm + delKm);
+            const totCost = round2(mainCost + delCost);
+            const distinctBranchCount = groupBy === 'branch'
+                ? new Set([...rows.map((r) => r.name), ...deliveryRows.map((r) => r.name)]).size
+                : rows.length;
             const c2 = (n) => fmt(n, 2);
             const dateLbl = from === to ? from : `${from} إلى ${to}`;
-            const scope = state.hub ? `الفرع: ${esc(state.hub)}` : 'جميع الفروع';
 
-            const summary = rows.map((r, i) => `
-                <tr><td class="num">${i + 1}</td><td class="name">${esc(r.name)}</td><td><b>${r.trips} رحلة</b></td><td><b>${c2(r.km)} كم</b></td>
-                <td>${c2(r.fleet)} ج.م</td><td>${c2(r.rental)} ج.م</td><td><b>${c2(r.fleet + r.rental)} ج.م</b></td></tr>`).join('');
+            const grpMeta = {
+                branch: { title: 'الفرع', plural: 'فروع', countLbl: 'عدد الفروع المشمولة', secTitle: 'ملخص الفروع', detTitle: 'تفاصيل رحلات كل فرع على حدة', mainTitle: 'تقرير الفروع' },
+                vehicle: { title: 'السيارة', plural: 'سيارات', countLbl: 'عدد السيارات المشمولة', secTitle: 'ملخص السيارات', detTitle: 'تفاصيل رحلات كل سيارة على حدة', mainTitle: 'تقرير السيارات' },
+                driver: { title: 'السائق', plural: 'سائقين', countLbl: 'عدد السائقين المشمولين', secTitle: 'ملخص السائقين', detTitle: 'تفاصيل رحلات كل سائق على حدة', mainTitle: 'تقرير السائقين' }
+            }[groupBy] || { title: 'الفرع', plural: 'فروع', countLbl: 'عدد الفروع المشمولة', secTitle: 'ملخص كل فرع', detTitle: 'التفاصيل', mainTitle: 'تقرير الفروع' };
 
-            const details = rows.map((r, i) => `
-                <div class="bcard">
+            const activeFilters = [];
+            if (fBranch) activeFilters.push(`الفرع: ${esc(fBranch)}`);
+            if (fVehicle) activeFilters.push(`السيارة: ${esc(fVehicle)}`);
+            if (fDriver) activeFilters.push(`السائق: ${esc(fDriver)}`);
+            const scope = activeFilters.length ? activeFilters.join(' · ') : 'جميع الفروع والسيارات والسائقين';
+
+            const buildSummaryRows = (arr) => arr.map((r, i) => {
+                const hideKm = r.rows && r.rows.length && r.rows.every((x) => isRenDelTrip(x.t));
+                return `
+                <tr><td class="num">${i + 1}</td><td class="name">${esc(r.name)}</td><td><b>${r.trips} رحلة</b></td><td><b>${hideKm ? '—' : c2(r.km) + ' كم'}</b></td>
+                <td><b>${c2(r.fleet + r.rental)} ج.م</b></td></tr>`;
+            }).join('');
+
+            const buildDetailCards = (arr, isDelSection) => arr.map((r, i) => `
+                <div class="bcard" ${isDelSection ? 'style="border-color:#a7f3d0"' : ''}>
                     <div class="bhead">
-                        <div class="t">${i + 1}. ${esc(r.name)}</div>
+                        <div class="t">${i + 1}. ${esc(r.name)}${isDelSection ? ' <span style="font-size:.75rem;color:#047857;font-weight:700">(طلبات توصيل)</span>' : ''}</div>
                         <div class="chips">
                             <span class="chip">عدد الرحلات: <b>${r.trips}</b></span>
-                            <span class="chip">إجمالي الكيلومترات: <b>${c2(r.km)} كم</b></span>
+                            <span class="chip">إجمالي الكيلومترات: <b>${(r.rows && r.rows.length && r.rows.every((x) => isRenDelTrip(x.t))) ? '—' : c2(r.km) + ' كم'}</b></span>
                             <span class="chip dark"><span class="g">إجمالي التكلفة: ${c2(r.fleet + r.rental)} ج.م</span></span>
                         </div>
                     </div>
                     <table>
-                        <thead><tr><th class="num">#</th><th>السائق</th><th>السيارة</th><th>نقطة الانطلاق</th><th>مدة الرحلة</th><th>المسافة للفرع</th><th>المشرف المسجل</th><th>التكلفة المحملة</th></tr></thead>
+                        <thead><tr><th class="num">#</th><th>التاريخ</th>${groupBy === 'driver' ? '<th>الوجهات</th>' : '<th>السائق</th>'}${groupBy === 'vehicle' ? '<th>الوجهات</th>' : '<th>السيارة</th>'}<th>نقطة الانطلاق</th><th>مدة الرحلة</th><th>المسافة</th><th>المشرف المسجل</th><th>التكلفة المحملة</th></tr></thead>
                         <tbody>${r.rows.map((x, j) => `<tr>
                             <td class="num">${j + 1}</td>
-                            <td>${x.t.driverCode ? esc(x.t.driverCode) + ' - ' : ''}${esc(x.t.driverName)}</td>
-                            <td>${esc(x.t.vehicleCode || x.t.plate)} (${esc(x.t.vehicleType)})</td>
+                            <td dir="ltr">${esc(x.t.date)}</td>
+                            <td>${groupBy === 'driver' ? esc(x.label) : (x.t.driverCode ? esc(x.t.driverCode) + ' - ' : '') + esc(x.t.driverName)}</td>
+                            <td>${groupBy === 'vehicle' ? esc(x.label) : esc(x.t.vehicleCode || x.t.plate) + ' (' + esc(x.t.vehicleType) + ')'}</td>
                             <td>${esc(x.t.source)}</td>
                             <td>${fmtDur(x.t.durationMin)}</td>
-                            <td>${c2(x.km)} كم</td><td>${esc(x.t.createdBy || '—')}</td>
+                            <td><b>${isRenDelTrip(x.t) ? '—' : c2(x.km) + ' كم'}</b></td>
+                            <td>${esc(x.t.createdBy || '—')}</td>
                             <td>${c2(x.cost)} ج.م</td></tr>`).join('')}</tbody>
                     </table>
                 </div>`).join('');
 
+            const hasAny = rows.length > 0 || deliveryRows.length > 0;
+            const summary = buildSummaryRows(rows);
+            const summaryFoot = rows.length ? `
+                <tr style="background:#fbe8ec;font-weight:800"><td class="num">—</td><td class="name">${deliveryRows.length ? 'إجمالي الفروع الأساسية' : 'الإجمالي'}</td><td>${mainTripCount} رحلة</td><td>${c2(mainKm)} كم</td><td>${c2(mainCost)} ج.م</td></tr>` : '';
+
+            const deliverySectionHtml = (groupBy === 'branch' && deliveryRows.length) ? `
+                <div class="h2" style="color:#065f46;margin-top:1.6rem">فروع طلبات التوصيل</div>
+                <table style="border-color:#a7f3d0">
+                    <thead><tr style="background:#ecfdf5"><th class="num">#</th><th style="color:#065f46">الفرع (طلب توصيل)</th><th style="color:#065f46">عدد الرحلات</th><th style="color:#065f46">عدد الكيلومترات</th><th style="color:#065f46">إجمالي التكلفة</th></tr></thead>
+                    <tbody>
+                        ${buildSummaryRows(deliveryRows)}
+                        <tr style="background:#d1fae5;font-weight:800;color:#065f46"><td class="num">—</td><td class="name">إجمالي طلبات التوصيل (${deliveryRows.length} فرع)</td><td>${deliveryTripCount} رحلة</td><td>${deliveryRows.every((r) => r.rows && r.rows.length && r.rows.every((x) => isRenDelTrip(x.t))) ? '—' : c2(delKm) + ' كم'}</td><td>${c2(delCost)} ج.م</td></tr>
+                    </tbody>
+                </table>
+                ${rows.length ? `
+                <table style="margin-top:.6rem">
+                    <tbody>
+                        <tr style="background:#4a1f2b;color:#fff;font-weight:800"><td class="num">—</td><td class="name">الإجمالي العام (الفروع الأساسية + طلبات التوصيل)</td><td>${tripCount} رحلة</td><td>${c2(totKm)} كم</td><td>${c2(totCost)} ج.م</td></tr>
+                    </tbody>
+                </table>` : ''}` : '';
+
+            const detailsHtml = `
+                ${rows.length ? `<div class="h2">${grpMeta.detTitle}</div>${buildDetailCards(rows, false)}` : ''}
+                ${(groupBy === 'branch' && deliveryRows.length) ? `<div class="h2" style="color:#065f46">تفاصيل رحلات فروع طلبات التوصيل</div>${buildDetailCards(deliveryRows, true)}` : ''}`;
+
             $('branch-report').innerHTML = `
-                <h1>شركة العبد للأغذية ▪ تقرير الفروع ${from === to ? 'ليوم ' + dateLbl : 'للفترة ' + dateLbl}</h1>
-                <div class="sub">توزيع الرحلات والكيلومترات والتكاليف لكل فرع على حدة (${scope}) — العودة محسوبة من آخر فرع ومحمّلة بالكامل على آخر فرع في الرحلة مع استبعاد نقاط التسليم الثلاثة (الشرابية، أبو رواش، وسط البلد)</div>
+                <h1>شركة العبد للأغذية ▪ ${grpMeta.mainTitle} ${from === to ? 'ليوم ' + dateLbl : 'للفترة ' + dateLbl}</h1>
                 <hr class="rule">
                 <div class="cards">
-                    <div class="card2"><div class="l">عدد الفروع المشمولة</div><div class="v">${rows.length} فرع</div></div>
+                    <div class="card2"><div class="l">${grpMeta.countLbl}</div><div class="v">${distinctBranchCount} ${grpMeta.plural}</div></div>
                     <div class="card2"><div class="l">إجمالي الرحلات</div><div class="v">${tripCount} رحلة</div></div>
                     <div class="card2"><div class="l">إجمالي الكيلومترات</div><div class="v">${c2(totKm)} كم</div></div>
                 </div>
                 <div class="card2" style="margin-bottom:1rem"><div class="l">إجمالي التكلفة</div><div class="v">${c2(totCost)} ج.م</div></div>
+                ${hasAny ? `
                 ${rows.length ? `
-                <div class="h2">ملخص كل فرع (الرحلات والكيلومترات والتكلفة)</div>
+                <div class="h2">${grpMeta.secTitle}</div>
                 <table>
-                    <thead><tr><th class="num">#</th><th>الفرع</th><th>عدد الرحلات</th><th>عدد الكيلومترات</th><th>تكلفة الأسطول</th><th>تكلفة الإيجار</th><th>إجمالي التكلفة</th></tr></thead>
-                    <tbody>${summary}</tbody>
-                </table>
-                <div class="h2">تفاصيل رحلات كل فرع على حدة</div>
-                ${details}` : '<p style="text-align:center;padding:2rem;color:#a39a9c">لا توجد رحلات في هذه الفترة</p>'}
+                    <thead><tr><th class="num">#</th><th>${grpMeta.title}</th><th>عدد الرحلات</th><th>عدد الكيلومترات</th><th>إجمالي التكلفة</th></tr></thead>
+                    <tbody>${summary}${summaryFoot}</tbody>
+                </table>` : ''}
+                ${deliverySectionHtml}
+                ${detailsHtml}` : '<p style="text-align:center;padding:2rem;color:#a39a9c">لا توجد رحلات مطابقة للفلاتر المحددة</p>'}
                 <div class="foot">${REPORT_CREDIT}</div>`;
         }
 
@@ -2444,6 +3779,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         function renderReports() {
             const list = reportTrips();
+            const hideForDispatcher = state.role === 'dispatcher';
+            const repActions = $('reports-actions');
+            if (repActions) repActions.classList.toggle('hidden', hideForDispatcher);
+            $('r_count').classList.toggle('hidden', hideForDispatcher);
             $('r_count').textContent = 'عدد الرحلات المعروضة: ' + list.length + ' من إجمالي ' + trips.length + ' رحلة محفوظة' + (state.hub ? ' (فرع: ' + state.hub + ')' : '');
             $('r_body').innerHTML = list.length ? list.map((t) => {
                 const originalIndex = trips.findIndex((x) => x.id === t.id);
@@ -2457,8 +3796,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     <td class="p-2.5">${esc(t.source)}</td>
                     <td class="p-2.5 whitespace-nowrap">${fmtDur(t.durationMin)}${t.startTime ? `<br><span class="text-stone-400" dir="ltr">${esc(t.startTime)} → ${esc(t.endTime)}</span>` : ''}</td>
                     <td class="p-2.5 font-bold">${t.pointsCount}</td>
-                    <td class="p-2.5">${t.allocations.map((a) => `<div class="py-0.5"><b>${esc(a.branch)}</b>: ${fmt(a.km)} كم ← <span class="font-bold" style="color:var(--title)">${fmt(a.cost)}</span></div>`).join('')}${t.notes ? `<div class="text-stone-400 mt-1">📝 ${esc(t.notes)}</div>` : ''}</td>
-                    <td class="p-2.5 font-bold">${fmt(t.totalKm)}</td>
+                    <td class="p-2.5">${t.allocations.map((a) => `<div class="py-0.5"><b>${esc(a.branch)}</b>: ${isRenDelTrip(t) ? '' : fmt(a.km) + ' كم ← '}<span class="font-bold" style="color:var(--title)">${fmt(a.cost)}</span></div>`).join('')}${t.notes ? `<div class="text-stone-400 mt-1">📝 ${esc(t.notes)}</div>` : ''}</td>
+                    <td class="p-2.5 font-bold">${isRenDelTrip(t) ? '—' : fmt(t.totalKm)}</td>
                     <td class="p-2.5 font-extrabold">${fmt(t.totalCost)} ج.م</td>
                     <td class="p-2.5 whitespace-nowrap">${can('trip:edit') ? `<button onclick="editTripByIndex(${originalIndex})" class="text-blue-700 hover:text-blue-900 font-bold ml-2" title="تعديل">✏️</button>` : ''}${can('trip:delete') ? `<button onclick="deleteTripByIndex(${originalIndex})" class="text-red-600 hover:text-red-800 font-bold" title="حذف">🗑️</button>` : ''}</td>
                 </tr>`;
@@ -2508,7 +3847,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function askClear() {
             if (!(can('data:manage') || can('trip:delete') || can('trip:create'))) { showToast('غير مصرح بمسح الرحلات', 'error'); return; }
             openConfirm('مسح الرحلات', 'هل أنت متأكد من مسح جميع الرحلات المسجلة؟ لا يمكن التراجع.', () => {
-                trips = []; persist(); refreshCurrent(); showToast('تم مسح جميع الرحلات بنجاح', 'info');
+                trips = []; userCleared = true; persist({ explicitClear: true }); refreshCurrent(); showToast('تم مسح جميع الرحلات بنجاح', 'info');
             });
         }
 
@@ -2516,8 +3855,31 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function exportExcel() {
             if (!can('report:export')) { showToast('غير مصرح بالتصدير', 'error'); return; }
             if (typeof XLSX === 'undefined') { showToast('مكتبة Excel لم تُحمّل. تأكد من الاتصال بالإنترنت', 'error'); return; }
-            const list = reportTrips();
-            if (!list.length) { showToast('لا توجد بيانات للتصدير', 'warn'); return; }
+            let list = [];
+            let fileLabel = todayStr();
+            if (state.tab === 'dash') {
+                const ref = $('d_date').value || todayStr();
+                list = scoped(modeFilter(trips, state.dayMode, ref))
+                    .slice()
+                    .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+                fileLabel = state.dayMode === 'day' ? ref : (state.dayMode === 'month' ? ref.slice(0, 7) : 'ALL');
+            } else if (state.tab === 'branchrpt') {
+                const from = $('b_from').value || todayStr(), to = $('b_to').value || from;
+                const fBranch = ($('b_branch') && $('b_branch').value) || state.hub || '';
+                const fVehicle = ($('b_vehicle') && $('b_vehicle').value) || '';
+                const fDriver = ($('b_driver') && $('b_driver').value) || '';
+                list = trips.filter((t) => {
+                    if (t.date < from || t.date > to) return false;
+                    if (fVehicle && t.plate !== fVehicle) return false;
+                    if (fDriver && t.driverName !== fDriver) return false;
+                    if (fBranch && !(t.allocations || []).some((a) => a.branch === fBranch)) return false;
+                    return true;
+                }).sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+                fileLabel = from === to ? from : `${from}_to_${to}`;
+            } else {
+                list = reportTrips();
+            }
+            if (!list.length) { showToast('لا توجد بيانات للتصدير في الفترة المحددة', 'warn'); return; }
             const own = (t) => t.ownership === 'Fleet' ? 'أسطول' : 'إيجار';
 
             const byBranch = {};
@@ -2532,13 +3894,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             ws1['!cols'] = [{ wch: 36 }, { wch: 20 }, { wch: 22 }, { wch: 22 }, { wch: 22 }];
 
             const ws2 = XLSX.utils.aoa_to_sheet([
-                ['التاريخ', 'نوع التشغيل', 'المنطقة', 'رقم السيارة', 'نوع السيارة', 'كود السيارة', 'ملكية', 'كود السائق', 'السائق', 'المصدر', 'وقت الانطلاق', 'وقت الانتهاء', 'مدة الرحلة', 'عدد النقاط', 'الوجهات', 'إجمالي كم', 'التكلفة (ج.م)', 'المشرف المسجل', 'ملاحظات'],
-                ...list.map((t) => [t.date, t.opType, t.region || '', t.plate, t.vehicleType, t.vehicleCode, own(t), t.driverCode, t.driverName, t.source, t.startTime || '', t.endTime || '', t.durationMin == null ? '' : fmtDur(t.durationMin), t.pointsCount, t.points.map((p) => p.branch).join(' ← '), t.totalKm, t.totalCost, t.createdBy || '', t.notes || ''])
+                ['التاريخ', 'نوع التشغيل', 'المنطقة', 'رقم السيارة', 'نوع السيارة', 'كود السيارة', 'ملكية', 'كود السائق', 'السائق', 'المصدر', 'وقت الانطلاق', 'وقت الانتهاء', 'مدة الرحلة', 'عدد النقاط', 'الوجهات', 'إجمالي كم', 'التكلفة (ج.م)', 'المشرف المسجل', 'ملاحظات', 'عداد بداية', 'عداد نهاية'],
+                ...list.map((t) => [t.date, t.opType, t.region || '', t.plate, t.vehicleType, t.vehicleCode, own(t), t.driverCode, t.driverName, t.source, t.startTime || '', t.endTime || '', t.durationMin == null ? '' : fmtDur(t.durationMin), t.pointsCount, t.points.map((p) => p.branch).join(' ← '), isRenDelTrip(t) ? '' : t.totalKm, t.totalCost, t.createdBy || '', t.notes || '', isRenDelTrip(t) ? '' : (t.odoStart ?? ''), isRenDelTrip(t) ? '' : (t.odoEnd ?? '')])
             ]);
-            ws2['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 8 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 50 }, { wch: 12 }, { wch: 14 }, { wch: 24 }];
+            ws2['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 8 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 50 }, { wch: 12 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 12 }, { wch: 12 }];
 
             const det = [];
-            list.forEach((t) => t.allocations.forEach((a) => det.push([t.date, t.plate, own(t), t.driverName, a.branch, a.km, t.totalKm, round2(t.totalKm ? a.km / t.totalKm * 100 : 0), t.totalCost, a.cost])));
+            list.forEach((t) => t.allocations.forEach((a) => det.push([t.date, t.plate, own(t), t.driverName, a.branch, isRenDelTrip(t) ? '' : a.km, isRenDelTrip(t) ? '' : t.totalKm, isRenDelTrip(t) ? round2(t.allocations.length ? 100 / t.allocations.length : 0) : round2(t.totalKm ? a.km / t.totalKm * 100 : 0), t.totalCost, a.cost])));
             const ws3 = XLSX.utils.aoa_to_sheet([['التاريخ', 'السيارة', 'ملكية', 'السائق', 'الفرع', 'كم الفرع', 'إجمالي كم الرحلة', 'نسبة الفرع %', 'تكلفة الرحلة', 'نصيب الفرع (ج.م)'], ...det]);
             ws3['!cols'] = [{ wch: 12 }, { wch: 14 }, { wch: 8 }, { wch: 28 }, { wch: 36 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 16 }];
 
@@ -2547,24 +3909,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             XLSX.utils.book_append_sheet(wb, ws1, 'ملخص الفروع');
             XLSX.utils.book_append_sheet(wb, ws2, 'سجل الرحلات');
             XLSX.utils.book_append_sheet(wb, ws3, 'تفاصيل التوزيع');
-            XLSX.writeFile(wb, 'ElAbd_Fleet_Report_' + todayStr() + '.xlsx');
-            showToast('تم تصدير التقرير', 'success');
+            XLSX.writeFile(wb, 'ElAbd_Fleet_Report_' + fileLabel + '.xlsx');
+            showToast(`تم تصدير التقرير (${list.length} رحلة)`, 'success');
         }
 
         // ==================== التشغيل ====================
         function init() {
-            if (!userCleared) {
-                if (!DEFAULT_3_12_TRIPS) DEFAULT_3_12_TRIPS = buildDefaultDec3Trips();
-                const dec3Map = new Map(DEFAULT_3_12_TRIPS.map(t => [t.id, t]));
-                const existingIds = new Set(trips.map(t => t.id));
-                trips = trips.map(t => dec3Map.has(t.id) ? dec3Map.get(t.id) : t);
-                DEFAULT_3_12_TRIPS.forEach(t => { if (!existingIds.has(t.id)) trips.push(t); });
-            }
             trips = trips.map((t) => computeTrip(t));
-            persist();
+            persist({ skipCloud: true });
             $('login-role').innerHTML = Object.entries(CONFIG.roles).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join('');
             onLoginRoleChange();
             initForm();
+            pullFromCloud({ silent: true });
             let saved = null, savedUser = '', savedSup = '';
             try {
                 saved = sessionStorage.getItem(CONFIG.roleKey);
@@ -2592,69 +3948,5 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
         window.addEventListener('DOMContentLoaded', init);
     </script>
-
-<!-- مكتبات Firebase والربط السحابي (Firestore) -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyAY5AH5wV7ZFTvPegMTcVAxqE_msah-axc",
-    authDomain: "dispatch-management-ce887.firebaseapp.com",
-    projectId: "dispatch-management-ce887",
-    storageBucket: "dispatch-management-ce887.firebasestorage.app",
-    messagingSenderId: "1050014735850",
-    appId: "1:1050014735850:web:f141c2165f0412f5e3e693",
-    measurementId: "G-WL2CQCRDNS"
-  };
-
-  // تشغيل Firebase وقاعدة البيانات Firestore
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-  window.firebaseDB = db;
-
-  // دالة حفظ الرحلات في السحابة تلقائياً
-  window.syncTripsToCloud = async (tripsList) => {
-    try {
-      await setDoc(doc(db, "dispatch_data", "trips_v3"), {
-        trips: tripsList,
-        updatedAt: new Date().toISOString()
-      });
-      console.log("تمت مزامنة الرحلات مع Firebase بنجاح");
-    } catch (e) {
-      console.error("خطأ في المزامنة مع Firebase:", e);
-    }
-  };
-
-  // جلب الرحلات من السحابة عند فتح البرنامج
-  window.loadTripsFromCloud = async () => {
-    try {
-      const snap = await getDoc(doc(db, "dispatch_data", "trips_v3"));
-      if (snap.exists() && Array.isArray(snap.data().trips)) {
-        return snap.data().trips;
-      }
-    } catch (e) {
-      console.error("خطأ في جلب البيانات من Firebase:", e);
-    }
-    return null;
-  };
-
-  // تفعيل السحب التلقائي من السحابة أول ما الصفحة تفتح
-  (async () => {
-    const cloudTrips = await window.loadTripsFromCloud();
-    if (cloudTrips && cloudTrips.length > 0 && typeof normalizeTrips === 'function') {
-      const normalized = normalizeTrips(cloudTrips);
-      if (normalized) {
-        trips = normalized.map(t => computeTrip(t));
-        try {
-          localStorage.setItem(CONFIG.storageKey, JSON.stringify(compactTripsForStorage(trips)));
-        } catch (e) {}
-        if (typeof updateSavedBadge === 'function') updateSavedBadge();
-        if (typeof refreshCurrent === 'function') refreshCurrent();
-        console.log("تم تحديث البيانات تلقائياً من Firebase:", trips.length, "رحلة");
-      }
-    }
-  })();
-</script>
 </body>
 </html>
