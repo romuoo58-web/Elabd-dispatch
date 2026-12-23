@@ -132,6 +132,41 @@
             body { background: #fff; }
             .panel, .kpi { box-shadow: none; }
         }
+
+        /* ===== القوائم المنسدلة للبحث (خانة واحدة) ===== */
+        .combo-wrap { position: relative; }
+        .combo-input-wrap { position: relative; display: flex; align-items: center; }
+        .combo-input { padding-left: 3.1rem !important; }
+        .combo-clear { position: absolute; left: 1.85rem; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: #9a7480; font-size: .72rem; font-weight: 800; cursor: pointer; padding: .15rem .3rem; border-radius: 999px; line-height: 1; }
+        .combo-clear:hover { background: var(--rose-head); color: var(--title); }
+        .combo-arrow { position: absolute; left: .65rem; top: 50%; transform: translateY(-50%); color: #9a7480; font-size: .8rem; cursor: pointer; user-select: none; line-height: 1; padding: .15rem; }
+        .combo-dd { position: absolute; top: calc(100% + 4px); right: 0; left: 0; background: #fff; border: 1px solid #e7cdd2; border-radius: 14px; box-shadow: 0 10px 28px rgba(74, 31, 43, .14); max-height: 240px; overflow-y: auto; z-index: 65; padding: .3rem; }
+        .combo-group { font-size: .66rem; font-weight: 800; color: #9a7480; padding: .3rem .65rem .15rem; letter-spacing: .01em; }
+        .combo-item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; text-align: right; padding: .48rem .7rem; border-radius: 10px; font-size: .8rem; font-weight: 700; color: var(--maroon); cursor: pointer; transition: background .12s; background: transparent; border: 0; font-family: inherit; }
+        .combo-item:hover, .combo-item.active { background: var(--rose-head); color: var(--maroon); }
+        .combo-item.selected { background: #fbe0e6; color: var(--title); }
+        .combo-item .sub { font-size: .68rem; font-weight: 700; color: #9a7480; white-space: nowrap; }
+        .combo-empty { padding: .75rem; text-align: center; font-size: .78rem; font-weight: 700; color: #9a7480; }
+
+        /* ===== تبويبات الصفحة الرئيسية لمدير الأسطول ===== */
+        .dtabs { display: flex; flex-wrap: wrap; gap: .45rem; }
+        .dtab { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: 999px; border: 1px solid var(--rose-line); background: #fff; color: var(--maroon-soft); font-size: .8rem; font-weight: 800; cursor: pointer; transition: .15s; white-space: nowrap; }
+        .dtab:hover { background: var(--rose-head); color: var(--maroon); transform: translateY(-1px); }
+        .dtab.on { background: var(--maroon); color: #fff; border-color: var(--maroon); box-shadow: 0 3px 10px rgba(74, 31, 43, .18); }
+        .sum-card { background: #fff; border: 1px solid var(--rose-line); border-radius: 20px; padding: 1rem 1.15rem; text-align: right; width: 100%; cursor: pointer; transition: .16s ease; box-shadow: 0 2px 10px rgba(74, 31, 43, .04); display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; font-family: inherit; }
+        .sum-card:hover { border-color: var(--title); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(74, 31, 43, .09); }
+        .sum-card .sc-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+        .sum-card .sc-title { font-size: .92rem; font-weight: 800; color: var(--maroon); }
+        .sum-card .sc-val { font-size: 1.25rem; font-weight: 800; color: var(--title); }
+        .sum-card .sc-desc { font-size: .75rem; font-weight: 700; color: var(--maroon-soft); line-height: 1.5; }
+        .sum-card .sc-link { font-size: .72rem; font-weight: 800; color: var(--title); display: inline-flex; align-items: center; gap: .25rem; }
+        .kpi.clickable { cursor: pointer; transition: .15s ease; }
+        .kpi.clickable:hover { transform: translateY(-2px); border-color: var(--title); box-shadow: 0 6px 18px rgba(74, 31, 43, .09); }
+        @media (max-width: 640px) {
+            .dtabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; }
+            .dtab { padding: .45rem .8rem; font-size: .74rem; flex: none; }
+        }
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -319,6 +354,19 @@
                                 <span class="text-[11px] font-extrabold text-sky-900">☁️ المزامنة السحابية (Firebase)</span>
                             </div>
                             <div id="cloud-status-badge" class="text-[10.5px] font-bold text-sky-800">⏳ جاري التحقق من الاتصال...</div>
+                        <div class="rounded-xl border border-red-200 bg-red-50/80 p-2.5 text-[10.5px] font-bold text-red-800">
+                            ⚠️ تحذير أمني: قاعدة البيانات السحابية مفتوحة حاليًا. يُفضل تفعيل قواعد الأمان في Firebase فورًا.
+                        </div>
+                            <div id="cloud-storage-meter" class="rounded-lg bg-white/90 border border-sky-100 p-2 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-sky-900">
+                                    <span>مساحة السحابة</span>
+                                    <span id="cloud-storage-pct">0%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-sky-100 rounded-full overflow-hidden">
+                                    <div id="cloud-storage-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:1%"></div>
+                                </div>
+                                <div id="cloud-storage-text" class="text-[10px] font-bold text-stone-600">—</div>
+                            </div>
                             <div class="grid grid-cols-2 gap-1.5">
                                 <button type="button" onclick="pullFromCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100 text-sky-900 text-[11px] font-extrabold transition">⬇️ سحب الآن</button>
                                 <button type="button" onclick="pushToCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-900 text-[11px] font-extrabold transition">⬆️ رفع الآن</button>
@@ -328,12 +376,14 @@
                             <span class="block text-[11px] font-bold text-[#7a4452]">الفرع الحالي</span>
                             <select id="hubsel" class="field !py-1.5 !text-xs" onchange="onHubChange(this.value)"></select>
                         </div>
-                        <div id="hdr-search-wrap" class="space-y-1">
+                        <div id="hdr-search-wrap" class="space-y-1 combo-wrap">
                             <span class="block text-[11px] font-bold text-[#7a4452]">بحث سريع</span>
-                            <label class="searchbox !min-w-0 !py-1.5 !px-3 border border-[#e7cdd2] !rounded-xl">
+                            <div class="searchbox !min-w-0 !py-1.5 !px-3 border border-[#e7cdd2] !rounded-xl">
                                 <span class="text-xs">🔍</span>
-                                <input id="h_search" type="text" class="!text-xs" placeholder="رقم السيارة أو السائق..." oninput="onHeaderSearch(this.value)">
-                            </label>
+                                <input id="h_search" type="text" autocomplete="off" class="!text-xs" placeholder="رقم السيارة أو السائق أو الفرع..." oninput="onHeaderSearchInput(this.value)" onfocus="onHeaderSearchInput(this.value)" onkeydown="comboKeydown(event, 'h_search_dd')">
+                                <button type="button" id="h_search_clear" class="hidden text-stone-400 hover:text-[#b5385a] text-[11px] font-extrabold px-1" onclick="clearHeaderSearch()">✖</button>
+                            </div>
+                            <div id="h_search_dd" class="combo-dd hidden !max-h-56"></div>
                         </div>
                         <button id="btn-change-pin" type="button" onclick="closeSettingsMenu();openPinModal()" class="hidden w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition">🔑 تغيير رمز الدخول</button>
                     </div>
@@ -372,12 +422,24 @@
                         <div><label class="lbl">التاريخ</label><input id="f_date" type="date" class="field"></div>
                         <div><label class="lbl">نوع السيارة</label><select id="f_ownership" class="field" onchange="onOwnershipChange()"><option value="Fleet">أسطول الشركة</option><option value="Rental">إيجار</option></select></div>
                         <div><label class="lbl">نوع التشغيل</label><select id="f_op" class="field" onchange="onOpChange()"></select></div>
-                        <div id="fleet-vehicle-box"><label class="lbl">السيارة</label>
-                            <input id="f_vsearch" type="search" class="field !py-1.5 mb-1.5" placeholder="بحث عن سيارة" oninput="filterVehicles()">
-                            <select id="f_vehicle" class="field" onchange="onVehicleChange()"></select></div>
-                        <div id="fleet-driver-box"><label class="lbl">السائق</label>
-                            <input id="f_dsearch" type="search" class="field !py-1.5 mb-1.5" placeholder="بحث عن سائق" oninput="filterDrivers()">
-                            <select id="f_driver" class="field" onchange="onDriverChange()"></select></div>
+                        <div id="fleet-vehicle-box" class="combo-wrap"><label class="lbl">السيارة</label>
+                            <input id="f_vehicle" type="hidden" value="">
+                            <div class="combo-input-wrap">
+                                <input id="f_vsearch" type="text" autocomplete="off" class="field combo-input" placeholder="ابحث أو اختر السيارة (اللوحة / الكود / النوع)..." oninput="onVehicleSearchInput()" onfocus="openCombo('f_vehicle_dd', true)" onkeydown="comboKeydown(event, 'f_vehicle_dd')">
+                                <button type="button" id="f_vsearch_clear" class="combo-clear hidden" onclick="clearVehicleCombo()" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('f_vehicle_dd')">▾</span>
+                            </div>
+                            <div id="f_vehicle_dd" class="combo-dd hidden"></div>
+                        </div>
+                        <div id="fleet-driver-box" class="combo-wrap"><label class="lbl">السائق</label>
+                            <input id="f_driver" type="hidden" value="">
+                            <div class="combo-input-wrap">
+                                <input id="f_dsearch" type="text" autocomplete="off" class="field combo-input" placeholder="ابحث أو اختر السائق (الكود / الاسم)..." oninput="onDriverSearchInput()" onfocus="openCombo('f_driver_dd', true)" onkeydown="comboKeydown(event, 'f_driver_dd')">
+                                <button type="button" id="f_dsearch_clear" class="combo-clear hidden" onclick="clearDriverCombo()" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('f_driver_dd')">▾</span>
+                            </div>
+                            <div id="f_driver_dd" class="combo-dd hidden"></div>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
@@ -385,7 +447,7 @@
                         <div id="rental-plate-box" class="hidden"><label class="lbl">رقم السيارة المؤجرة</label><input id="f_rentalPlate" type="text" class="field" placeholder="رقم اللوحة"></div>
                         <div id="driver-manual-box" class="hidden"><label class="lbl">اسم السائق</label><input id="f_driverManual" type="text" class="field" placeholder="اسم السائق"></div>
                         <div><label class="lbl">المصدر</label><select id="f_source" class="field" onchange="onSourceChange()"></select></div>
-                        <div id="fleet-cost-box"><label class="lbl">تكلفة الكيلومتر (ج.م)</label><input id="f_costPerKm" type="number" step="0.1" min="0.1" class="field" oninput="updateSummary()"></div>
+                        <div id="fleet-cost-box" class="hidden"><label class="lbl">تكلفة الكيلومتر (ج.م)</label><input id="f_costPerKm" type="number" step="0.01" min="0.01" class="field !bg-stone-100 text-stone-600 cursor-not-allowed" readonly tabindex="-1"></div>
                         <div id="rental-rate-box" class="hidden"><label class="lbl">سعر الرحلة اليومية (ج.م)</label><input id="f_dailyRate" type="number" min="1" class="field" oninput="updateSummary()"></div>
                         <div id="rental-days-box" class="hidden"><label class="lbl">عدد الأيام</label><input id="f_days" type="number" min="1" value="1" class="field" oninput="updateSummary()"></div>
                     </div>
@@ -446,6 +508,7 @@
                             <div id="s_km_box"><p class="text-[11px] text-stone-500 font-bold">إجمالي الكيلومترات</p><p id="s_km" class="text-xl font-extrabold">0.00</p></div>
                             <div><p class="text-[11px] text-stone-500 font-bold">تكلفة الرحلة (ج.م)</p><p id="s_cost" class="text-xl font-extrabold" style="color: var(--title)">0.00</p></div>
                         </div>
+                        <div id="s_mode_note" class="hidden text-[11px] font-extrabold text-amber-900 bg-amber-100 border border-amber-200 rounded-xl px-3 py-1.5 mb-2 text-center"></div>
                         <div id="s_alloc" class="text-xs space-y-1"></div>
                     </div>
 
@@ -472,9 +535,14 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="sec-title"><span class="ic-sq">🗃️</span>إدارة قواعد البيانات والنسخ الاحتياطي</div>
                         <div class="flex flex-wrap gap-2">
-                            <button onclick="exportBackup()" class="pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">💾 تحميل نسخة احتياطية (JSON)</button>
+                            <label class="pill excel !py-1.5 !text-xs cursor-pointer" title="استيراد بيانات للجدول النشط (سيارات / سائقين / فروع / مشرفين)">
+                                📤 استيراد Excel / CSV
+                                <input id="db-import-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importMasterExcel(event)">
+                            </label>
+                            <button type="button" onclick="downloadMasterTemplate()" class="pill !py-1.5 !text-xs bg-amber-50 text-amber-900 border border-amber-200">📄 نموذج Excel</button>
+                            <button type="button" onclick="exportBackup()" class="pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">💾 نسخة احتياطية (JSON)</button>
                             <label class="pill !py-1.5 !text-xs bg-blue-50 text-blue-800 border border-blue-200 cursor-pointer">
-                                📂 استعادة نسخة احتياطية
+                                📂 استعادة نسخة
                                 <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
                             </label>
                         </div>
@@ -490,8 +558,9 @@
             </section>
 
             <!-- ============ لوحة الإدارة (الإدارة فقط) ============ -->
-            <section id="view-dash" class="hidden space-y-5">
+            <section id="view-dash" class="hidden space-y-4">
 
+                <!-- شريط مؤشرات الأداء السريعة -->
                 <div class="panel no-print flex flex-wrap items-center justify-between gap-3">
                     <div class="sec-title"><span class="ic-sq">📈</span>مؤشرات الأداء</div>
                     <div class="seg" id="seg-kpi">
@@ -502,31 +571,143 @@
                 </div>
                 <div id="kpiA" class="no-print grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
+                <!-- شريط الإجراءات السريعة -->
                 <div class="flex flex-wrap gap-2 no-print">
                     <button onclick="setTab('branchrpt')" class="pill dark">🧾 تقرير الفروع</button>
+                    <button type="button" onclick="setDashTab('driverkm')" class="pill" style="background:#0f766e;color:#fff">⏱️ تقرير كم السائقين</button>
                     <button onclick="exportExcel()" class="pill">📥 تصدير Excel</button>
                     <button type="button" onclick="triggerExcelImport('runsheet')" class="pill excel">📤 استيراد ران شيت</button>
                     <button type="button" onclick="triggerExcelImport('gps')" class="pill" style="background:#1d4ed8;color:#fff">🛰️ مطابقة GPS</button>
                     <button type="button" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح الرحلات</button>
                 </div>
 
-                <div class="panel flex flex-wrap items-center justify-between gap-3">
-                    <div class="sec-title"><span class="ic-sq">📈</span>داش بورد تحليل الحركة والتكلفة</div>
-                    <div class="flex flex-wrap items-center gap-2 no-print">
-                        <div class="flex items-center gap-2 border border-[#e7cdd2] rounded-full px-3 py-1.5 text-xs font-bold">
-                            <span class="text-stone-500">تاريخ التقرير:</span>
-                            <input id="d_date" type="date" class="bg-transparent outline-none font-bold" onchange="renderDash()">
-                        </div>
-                        <div class="seg" id="seg-day">
-                            <button data-m="all" onclick="setDayMode('all')">الكل</button>
-                            <button data-m="month" onclick="setDayMode('month')">شهري</button>
-                            <button data-m="day" class="on" onclick="setDayMode('day')">يومي</button>
+                <!-- شريط التحكم بالفترة + تبويبات الصفحة الرئيسية -->
+                <div class="panel space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="sec-title"><span class="ic-sq">📊</span>داش بورد تحليل الحركة والتكلفة</div>
+                        <div class="flex flex-wrap items-center gap-2 no-print">
+                            <div class="flex items-center gap-2 border border-[#e7cdd2] rounded-full px-3 py-1.5 text-xs font-bold">
+                                <span class="text-stone-500">تاريخ التقرير:</span>
+                                <input id="d_date" type="date" class="bg-transparent outline-none font-bold" onchange="renderDash()">
+                            </div>
+                            <div class="seg" id="seg-day">
+                                <button data-m="all" onclick="setDayMode('all')">الكل</button>
+                                <button data-m="month" onclick="setDayMode('month')">شهري</button>
+                                <button data-m="day" class="on" onclick="setDayMode('day')">يومي</button>
+                            </div>
                         </div>
                     </div>
+                    <div id="dash-tabs" class="dtabs no-print pt-1 border-t border-[#f3d9de]">
+                        <button type="button" class="dtab on" data-dtab="overview" onclick="setDashTab('overview')">📌 نظرة عامة</button>
+                        <button type="button" class="dtab" data-dtab="sources" onclick="setDashTab('sources')">📍 مواقع الخروج</button>
+                        <button type="button" class="dtab" data-dtab="ranking" onclick="setDashTab('ranking')">🏆 أعلى وأقل الفروع</button>
+                        <button type="button" class="dtab" data-dtab="buckets" onclick="setDashTab('buckets')">🗂️ تصنيف الفروع</button>
+                        <button type="button" class="dtab" data-dtab="costs" onclick="setDashTab('costs')">💰 تكلفة الفروع</button>
+                        <button type="button" class="dtab" data-dtab="vehicles" onclick="setDashTab('vehicles')">🚚 أداء السيارات</button>
+                        <button type="button" class="dtab" data-dtab="driverkm" onclick="setDashTab('driverkm')">⏱️ كم السائقين</button>
+                        <button type="button" class="dtab" data-dtab="settings" onclick="setDashTab('settings')">⚙️ الإعدادات والسحابة</button>
+                    </div>
                 </div>
+
+                <!-- مؤشرات الفترة (تظهر في نظرة عامة) -->
                 <div id="kpiB" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-                <div id="analysis" class="space-y-5"></div>
+                <!-- تبويب الإعدادات والسحابة (مخفي افتراضياً ويفتح عند الضغط على تبويب الإعدادات) -->
+                <div id="dash-settings-panel" class="hidden no-print grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="panel space-y-3 border-r-4 !border-r-[#b5385a]">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="sec-title"><span class="ic-sq">⛽</span>تكلفة الكيلومتر (تُطبَّق على كل رحلات الأسطول)</div>
+                            <span id="mgr-cost-badge" class="px-2.5 py-1 rounded-full bg-[#fbe8ec] text-[#4a1f2b] text-xs font-extrabold whitespace-nowrap">—</span>
+                        </div>
+                        <div class="flex flex-wrap items-end gap-2">
+                            <div class="flex-1 min-w-[140px]">
+                                <label class="lbl">سعر الكيلومتر الجديد (ج.م)</label>
+                                <input id="mgr_costPerKm" type="number" step="0.01" min="0.01" class="field" placeholder="مثال: 6.50" onkeydown="if(event.key==='Enter')applyManagerCostPerKm()">
+                            </div>
+                            <button type="button" onclick="applyManagerCostPerKm()" class="btn-brand px-5 py-2.5 rounded-full text-xs font-extrabold whitespace-nowrap">💾 تحديث وتطبيق على الكل</button>
+                        </div>
+                        <p id="mgr-cost-meta" class="text-[11px] text-stone-500 font-bold">يتم التعديل من صلاحية مدير الأسطول فقط (كل آخر شهر) ويُحدّث تلقائياً تكلفة كل الرحلات.</p>
+                    </div>
+
+                    <div class="panel space-y-3 border-r-4 !border-r-sky-500">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="sec-title"><span class="ic-sq">☁️</span>مؤشر تخزين البيانات على السحابة</div>
+                            <span id="dash-cloud-pct" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold whitespace-nowrap">0%</span>
+                        </div>
+                        <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden">
+                            <div id="dash-cloud-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:1%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="rounded-xl bg-[#fdf6f7] border border-[#f3d9de] p-2">
+                                <div class="text-[10px] text-stone-500 font-bold">المستخدم</div>
+                                <div id="dash-cloud-used" class="font-extrabold text-[#4a1f2b]">—</div>
+                            </div>
+                            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2">
+                                <div class="text-[10px] text-emerald-700 font-bold">المتبقي</div>
+                                <div id="dash-cloud-rem" class="font-extrabold text-emerald-900">—</div>
+                            </div>
+                            <div class="rounded-xl bg-sky-50 border border-sky-200 p-2">
+                                <div class="text-[10px] text-sky-700 font-bold">الحد الكلي</div>
+                                <div class="font-extrabold text-sky-900">1.00 GB</div>
+                            </div>
+                        </div>
+                        <p id="dash-cloud-local" class="text-[11px] text-stone-500 font-bold">—</p>
+                    </div>
+                </div>
+
+                <!-- تبويب تقرير الكيلومتر الشهري للسائقين -->
+                <div id="dash-driverkm-panel" class="hidden space-y-4">
+                    <div class="panel space-y-3">
+                        <div class="flex flex-wrap items-end justify-between gap-3">
+                            <div class="flex flex-wrap items-end gap-3">
+                                <div>
+                                    <label class="lbl">الشهر</label>
+                                    <input id="drvkm_month" type="month" class="field !py-2 !text-sm" value="2026-12" onchange="renderDriverKmTab()">
+                                </div>
+                                <div>
+                                    <label class="lbl">المستهدف (كم/ساعة)</label>
+                                    <input id="drvkm_target" type="number" step="0.5" min="1" class="field !py-2 !w-28 !text-sm" value="12" oninput="renderDriverKmTab()">
+                                </div>
+                                <div class="combo-wrap min-w-[200px]">
+                                    <label class="lbl">بحث سائق</label>
+                                    <div class="combo-input-wrap">
+                                        <input id="drvkm_search" type="text" autocomplete="off" class="field combo-input !py-2 !text-sm" placeholder="كود أو اسم السائق..." oninput="onDrvKmSearch(this.value)" onfocus="onDrvKmSearch(this.value)" onkeydown="comboKeydown(event, 'drvkm_search_dd')">
+                                        <button type="button" id="drvkm_search_clear" class="combo-clear hidden" onclick="clearDrvKmSearch()">✖</button>
+                                        <span class="combo-arrow" onclick="toggleCombo('drvkm_search_dd')">▾</span>
+                                    </div>
+                                    <div id="drvkm_search_dd" class="combo-dd hidden"></div>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2 no-print">
+                                <label class="pill !py-2 !text-xs bg-blue-50 text-blue-800 border border-blue-200 cursor-pointer">
+                                    📤 استيراد ساعات العمل (Excel)
+                                    <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importDriverHoursExcel(event)">
+                                </label>
+                                <button type="button" onclick="exportDriverKmExcel()" class="pill excel !py-2 !text-xs shadow-sm">📥 تصدير Excel (نفس شكل التقرير)</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="drvkm_kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+                    <div class="panel overflow-x-auto">
+                        <div class="sec-title mb-3"><span class="ic-sq">⏱️</span><span id="drvkm_title">شيت الكيلومتر الشهري — بند 2</span></div>
+                        <table class="tbl w-full text-right text-xs min-w-[680px]">
+                            <thead>
+                                <tr>
+                                    <th class="p-2.5 rounded-tr-xl text-center">م</th>
+                                    <th class="p-2.5">الكود</th>
+                                    <th class="p-2.5">الاسم</th>
+                                    <th class="p-2.5 text-center">عدد ساعات العمل</th>
+                                    <th class="p-2.5 text-center">الكيلومتر</th>
+                                    <th class="p-2.5 rounded-tl-xl text-center">المعدل (كم/ساعة)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="drvkm_body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- محتوى التبويب النشط -->
+                <div id="analysis" class="space-y-4"></div>
             </section>
 
             <!-- ============ سجل الرحلات / التقارير ============ -->
@@ -538,7 +719,14 @@
                             <div><label class="lbl">إلى تاريخ</label><input id="r_to" type="date" class="field" onchange="renderReports()"></div>
                             <div><label class="lbl">نوع السيارة</label>
                                 <select id="r_own" class="field" onchange="renderReports()"><option value="">الكل</option><option value="Fleet">أسطول</option><option value="Rental">إيجار</option></select></div>
-                            <div><label class="lbl">بحث</label><input id="r_q" type="text" class="field" oninput="renderReports()" placeholder="ابحث..."></div>
+                            <div class="combo-wrap"><label class="lbl">بحث</label>
+                                <div class="combo-input-wrap">
+                                    <input id="r_q" type="text" autocomplete="off" class="field combo-input" oninput="onReportsSearchInput(this.value)" onfocus="onReportsSearchInput(this.value)" onkeydown="comboKeydown(event, 'r_q_dd')" placeholder="سيارة / سائق / فرع...">
+                                    <button type="button" id="r_q_clear" class="combo-clear hidden" onclick="clearReportsSearch()" title="مسح">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('r_q_dd')">▾</span>
+                                </div>
+                                <div id="r_q_dd" class="combo-dd hidden"></div>
+                            </div>
                         </div>
                         <div id="reports-actions" class="flex flex-wrap gap-2 no-print">
                             <button id="excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel shadow-sm">
@@ -571,20 +759,32 @@
                                     <option value="driver">حسب السائق</option>
                                 </select>
                             </div>
-                            <div><label class="lbl">فلتر الفرع</label>
-                                <select id="b_branch" class="field" onchange="renderBranchReport()">
-                                    <option value="">كل الفروع</option>
-                                </select>
+                            <div class="combo-wrap"><label class="lbl">فلتر الفرع</label>
+                                <input id="b_branch" type="hidden" value="">
+                                <div class="combo-input-wrap">
+                                    <input id="b_branch_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل الفروع..." oninput="renderBrFilterDD('branch')" onfocus="openCombo('b_branch_dd', true)" onkeydown="comboKeydown(event, 'b_branch_dd')">
+                                    <button type="button" id="b_branch_clear" class="combo-clear hidden" onclick="clearBrFilter('branch')" title="مسح">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('b_branch_dd')">▾</span>
+                                </div>
+                                <div id="b_branch_dd" class="combo-dd hidden"></div>
                             </div>
-                            <div><label class="lbl">فلتر السيارة</label>
-                                <select id="b_vehicle" class="field" onchange="renderBranchReport()">
-                                    <option value="">كل السيارات</option>
-                                </select>
+                            <div class="combo-wrap"><label class="lbl">فلتر السيارة</label>
+                                <input id="b_vehicle" type="hidden" value="">
+                                <div class="combo-input-wrap">
+                                    <input id="b_vehicle_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل السيارات..." oninput="renderBrFilterDD('vehicle')" onfocus="openCombo('b_vehicle_dd', true)" onkeydown="comboKeydown(event, 'b_vehicle_dd')">
+                                    <button type="button" id="b_vehicle_clear" class="combo-clear hidden" onclick="clearBrFilter('vehicle')" title="مسح">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('b_vehicle_dd')">▾</span>
+                                </div>
+                                <div id="b_vehicle_dd" class="combo-dd hidden"></div>
                             </div>
-                            <div><label class="lbl">فلتر السائق</label>
-                                <select id="b_driver" class="field" onchange="renderBranchReport()">
-                                    <option value="">كل السائقين</option>
-                                </select>
+                            <div class="combo-wrap"><label class="lbl">فلتر السائق</label>
+                                <input id="b_driver" type="hidden" value="">
+                                <div class="combo-input-wrap">
+                                    <input id="b_driver_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل السائقين..." oninput="renderBrFilterDD('driver')" onfocus="openCombo('b_driver_dd', true)" onkeydown="comboKeydown(event, 'b_driver_dd')">
+                                    <button type="button" id="b_driver_clear" class="combo-clear hidden" onclick="clearBrFilter('driver')" title="مسح">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('b_driver_dd')">▾</span>
+                                </div>
+                                <div id="b_driver_dd" class="combo-dd hidden"></div>
                             </div>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 flex-none">
@@ -603,7 +803,8 @@
     </div>
 
     <script>
-const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo 7000", "model": 2017, "code": null}, {"id": "V01", "plate": "و ب د 243", "type": "Jumbo 5000", "model": 2016, "code": 32}, {"id": "V02", "plate": "م ل ب 239", "type": "Jumbo 7000", "model": 2017, "code": 54}, {"id": "V03", "plate": "و ب د215", "type": "Jumbo 7000", "model": 2014, "code": 58}, {"id": "V04", "plate": "ج ب ن 214", "type": "Jumbo 7000", "model": 2013, "code": 57}, {"id": "V05", "plate": "و م ط 213", "type": "Jumbo 7000", "model": 2017, "code": 56}, {"id": "V06", "plate": "ج ب ن 213", "type": "Jumbo 7000", "model": 2013, "code": 55}, {"id": "V07", "plate": "و م ص 579", "type": "Jumbo 8000", "model": 2012, "code": 75}, {"id": "V08", "plate": "م ج د 513", "type": "Jumbo 7000", "model": 2000, "code": null}, {"id": "V09", "plate": "ع م ص 827", "type": "Jumbo 8000", "model": 2011, "code": 74}, {"id": "V10", "plate": "ا ق ب 6874", "type": "Jumbo 7000", "model": 2017, "code": 59}, {"id": "V11", "plate": "ا ق ب 6875", "type": "Jumbo 7000", "model": 2016, "code": 64}, {"id": "V12", "plate": "أ ل ص 5271", "type": "Jumbo 5000", "model": 2020, "code": 35}, {"id": "V13", "plate": "أ ل ص 5273", "type": "Jumbo 5000", "model": 2020, "code": 34}, {"id": "V14", "plate": "أ ل ص 5218", "type": "Jumbo 7000", "model": 2020, "code": 62}, {"id": "V15", "plate": "أ ل ص 5219", "type": "Jumbo 7000", "model": 2020, "code": 63}, {"id": "V16", "plate": "أ ل ص 5397", "type": "Jumbo 8000", "model": 2020, "code": 77}, {"id": "V17", "plate": "أ ل ص 5396", "type": "Jumbo 8000", "model": 2020, "code": 76}, {"id": "V18", "plate": "أ ى ل 3276", "type": "Jumbo 8000", "model": 2021, "code": 78}, {"id": "V19", "plate": "أ ل ص 7312", "type": "Jumbo 7000", "model": 2020, "code": 60}, {"id": "V20", "plate": "أ ل ص 7314", "type": "Jumbo 7000", "model": 2020, "code": 61}, {"id": "V21", "plate": "أ ى ل 2561", "type": "Jumbo 5000", "model": 2021, "code": 40}, {"id": "V22", "plate": "أ ى ل 2563", "type": "Jumbo 5000", "model": 2021, "code": 41}, {"id": "V23", "plate": "أ ى ل 2548", "type": "Jumbo 5000", "model": 2021, "code": 33}, {"id": "V24", "plate": "أ ى ل 2549", "type": "Jumbo 5000", "model": 2021, "code": 36}, {"id": "V25", "plate": "أ ى ل 2785", "type": "Jumbo 5000", "model": 2021, "code": 37}, {"id": "V26", "plate": "أ ى ل 2786", "type": "Jumbo 5000", "model": 2021, "code": 38}, {"id": "V27", "plate": "أ ى ل 2973", "type": "Jumbo 5000", "model": 2021, "code": 42}, {"id": "V28", "plate": "أ ى ل 2971", "type": "Jumbo 5000", "model": 2021, "code": 39}, {"id": "V29", "plate": "أ هـ ف 6392", "type": "Jumbo 5200", "model": 2023, "code": 46}, {"id": "V30", "plate": "أ هـ ف 6391", "type": "Jumbo 5200", "model": 2023, "code": 44}, {"id": "V31", "plate": "أ هـ ف 6524", "type": "Jumbo 5200", "model": 2023, "code": 45}, {"id": "V32", "plate": "أ هـ ف 6523", "type": "Jumbo 5200", "model": 2023, "code": 47}, {"id": "V33", "plate": "أ ف ق 4851", "type": "Jumbo 5200", "model": 2024, "code": 43}, {"id": "V34", "plate": "أ ف ق 4852", "type": "Jumbo 5200", "model": 2024, "code": 48}, {"id": "V35", "plate": "أ ج ف 5351", "type": "Jumbo 7000", "model": 2023, "code": 65}, {"id": "V36", "plate": "أ ج ف 5352", "type": "Jumbo 7000", "model": 2023, "code": 66}, {"id": "V37", "plate": "أ ج ف 5354", "type": "Jumbo 7000", "model": 2023, "code": 67}, {"id": "V38", "plate": "أ ج ف 5356", "type": "Jumbo 7000", "model": 2023, "code": 68}, {"id": "V39", "plate": "أ ف ق 2758", "type": "Jumbo 7000", "model": 2024, "code": 70}, {"id": "V40", "plate": "أ ف ق 3271", "type": "Jumbo 7000", "model": 2024, "code": 69}, {"id": "V41", "plate": "أ ف ق 4853", "type": "Jumbo 7000", "model": 2024, "code": 71}, {"id": "V42", "plate": "أ ف ق 4856", "type": "Jumbo 7000", "model": 2024, "code": 72}, {"id": "V43", "plate": "ف ا ف 286", "type": "TFR", "model": 2014, "code": 28}, {"id": "V44", "plate": "ا ق ب 7318", "type": "TFR", "model": 2016, "code": 31}, {"id": "V45", "plate": "ا ق ب 7316", "type": "TFR", "model": 2016, "code": 30}, {"id": "V46", "plate": "ا ق ب 7315", "type": "TFR", "model": 2016, "code": 29}, {"id": "V47", "plate": "ف ج د 631", "type": "TFR", "model": 2015, "code": 14}, {"id": "V48", "plate": "ج ر د 179", "type": "TFR", "model": 2015, "code": 10}, {"id": "V49", "plate": "ا ف ه 895", "type": "TFR", "model": 2013, "code": 17}, {"id": "V50", "plate": "ا ج ف 7424", "type": "TFR", "model": 2013, "code": 16}, {"id": "V51", "plate": "ف ج د 638", "type": "TFR", "model": 2015, "code": 15}, {"id": "V52", "plate": "ع م ط 314", "type": "TFR", "model": 2012, "code": 13}, {"id": "V53", "plate": "ع م ط 312", "type": "TFR", "model": 2012, "code": 12}, {"id": "V54", "plate": "و ل ب 167", "type": "TFR", "model": 2014, "code": 9}, {"id": "V55", "plate": "و ل ب 165", "type": "TFR", "model": 2014, "code": 8}, {"id": "V56", "plate": "ج ر د 239", "type": "TFR", "model": 2015, "code": 11}, {"id": "V57", "plate": "أ ف و 1624", "type": "TFR", "model": 2020, "code": 18}, {"id": "V58", "plate": "أ ف و 1625", "type": "TFR", "model": 2020, "code": 19}, {"id": "V59", "plate": "أ ف و 1627", "type": "TFR", "model": 2020, "code": 20}, {"id": "V60", "plate": "أ ى ل 3142", "type": "TFR", "model": 2021, "code": 21}, {"id": "V61", "plate": "أ ه ف 5946", "type": "TFR", "model": 2023, "code": 22}, {"id": "V62", "plate": "أ ه ف 5947", "type": "TFR", "model": 2023, "code": 23}, {"id": "V63", "plate": "و م د 946", "type": "Toyota", "model": 2008, "code": 7}, {"id": "V64", "plate": "م ا ر 918", "type": "Toyota", "model": 2009, "code": 3}, {"id": "V65", "plate": "م ا ر 917", "type": "Toyota", "model": 2009, "code": 5}, {"id": "V66", "plate": "ع ي د 685", "type": "Toyota", "model": 2008, "code": 4}, {"id": "V67", "plate": "ق ي د 618", "type": "Toyota", "model": 2009, "code": 6}, {"id": "V68", "plate": "ق ي د 516", "type": "Toyota", "model": 2008, "code": 2}, {"id": "V69", "plate": "ق ي د 513", "type": "Toyota", "model": 2009, "code": 1}, {"id": "V70", "plate": "ط س س 824", "type": "N300", "model": 2017, "code": null}, {"id": "V71", "plate": "م ر ه 375", "type": "N300", "model": 2017, "code": null}, {"id": "V72", "plate": "ا ج ص 125", "type": "N300", "model": 2019, "code": null}, {"id": "V73", "plate": "ه ق ق 451", "type": "N300", "model": 2019, "code": null}, {"id": "V74", "plate": "ب م ل 189", "type": "N300", "model": 2019, "code": null}, {"id": "V75", "plate": "أ هـ ل 6138", "type": "N300", "model": 2020, "code": null}, {"id": "V76", "plate": "هـ س ع 782", "type": "N300", "model": 2021, "code": null}, {"id": "V77", "plate": "ن هـ ط 673", "type": "N300", "model": 2021, "code": null}, {"id": "V78", "plate": "ن و ق 659", "type": "N300", "model": 2022, "code": null}, {"id": "V79", "plate": "ا ص ف 983", "type": "Suzuki", "model": 2013, "code": 83}, {"id": "V80", "plate": "ا ى ل 2457", "type": "Suzuki", "model": 2021, "code": 80}, {"id": "V81", "plate": "ا ف ق 9574", "type": "Suzuki", "model": 2021, "code": 79}, {"id": "V82", "plate": "أ هـ ف 4729", "type": "Suzuki", "model": 2023, "code": 81}, {"id": "V83", "plate": "أ هـ ف 4731", "type": "Suzuki", "model": 2023, "code": 82}], "drivers": [{"code": 504, "name": "ماهر سيد احمد شاهين"}, {"code": 506, "name": "محمد عبدالفتاح حسانين عبدالعال"}, {"code": 507, "name": "مجدى محمد شافعى سيد"}, {"code": 508, "name": "محمد فتحى محمد عثمان"}, {"code": 882, "name": "محمد ابراهيم محمد جمال الدين"}, {"code": 1183, "name": "محمد مهدى سيد موسى"}, {"code": 1339, "name": "ابراهيم محمود عبدالتواب فرج"}, {"code": 1401, "name": "احمد سعيد عبدالتواب ابراهيم"}, {"code": 1427, "name": "محمد محمود سيد صالح"}, {"code": 1466, "name": "احمد محمد حسن محمد عمر"}, {"code": 1655, "name": "محمد محمود مبروك دغيدى"}, {"code": 2029, "name": "ياسر ابوسريع احمد حسن الفقى"}, {"code": 2043, "name": "محمد عبدالحميد عبدالفتاح امبابى"}, {"code": 2054, "name": "تامر ابراهيم محمد عبدالجيد ابراهيم"}, {"code": 2157, "name": "محمود ربيع يونس محمد"}, {"code": 2200, "name": "رضا عبدالرحيم ياسين عبدالرحيم"}, {"code": 2249, "name": "وليد محمد جادالكريم عبداللطيف"}, {"code": 2278, "name": "ايهاب جمال محمد عبدالرحمن"}, {"code": 2408, "name": "محمد صالح رفاعى امام"}, {"code": 2414, "name": "احمد ثابت السيد مرسى"}, {"code": 2509, "name": "سيد فتحى عبدالحميد منصور"}, {"code": 2524, "name": "احمد عبدالستار محمد ابوالعلا"}, {"code": 2715, "name": "سامح رمضان منصور على"}, {"code": 2742, "name": "محمد سعيد شحاته مرسى"}, {"code": 2743, "name": "محمد عبدالحاكم مصطفى مرغنى"}, {"code": 2744, "name": "محمد محمود محمد احمد شعراوى"}, {"code": 2747, "name": "عرفة زينهم محمود عبدالرحيم"}, {"code": 2754, "name": "احمد محمد حسن محمد عناية"}, {"code": 2852, "name": "اسماعيل حسنى اسماعيل على"}, {"code": 2967, "name": "رزق حسن صالح عبدالعزيز"}, {"code": 3061, "name": "علاء سيد عبدالرحمن محمود"}, {"code": 3092, "name": "محروس رسمى داود هرمينا"}, {"code": 3132, "name": "وليد محمد عباس ابراهيم"}, {"code": 3222, "name": "السيد محمد السيد عيسى"}, {"code": 3226, "name": "محمد احمد على هارون"}, {"code": 3228, "name": "ابراهيم رمضان ابراهيم حسن"}, {"code": 3235, "name": "وليد بدر عبدالدايم بدر حسين"}, {"code": 3253, "name": "محمد اشرف احمد نور الدين"}, {"code": 3257, "name": "على عبدالمجيد على الشهاوى"}, {"code": 3264, "name": "عرفه محمود عرفه بيومى الزغبى"}, {"code": 3276, "name": "علام حامد حامد امين علام"}, {"code": 3281, "name": "محمد محمد محمد احمد"}, {"code": 3282, "name": "شريف محمد التهامى السيد"}, {"code": 3335, "name": "اشرف محمد شحاته عبدالله"}, {"code": 3339, "name": "محمد عبدالمغنى محمد عبدالرازق"}, {"code": 3344, "name": "هشام ابوالسعود عبدالمطلب مصطفى"}, {"code": 3362, "name": "فهمى حسين فهمى ابراهيم"}, {"code": 3363, "name": "احمد عبدالعزيز عوض محمد عيد"}, {"code": 3385, "name": "صبحى محمد زكى محمد"}, {"code": 3412, "name": "عمرو محمدين احمد عبدالغنى"}, {"code": 3417, "name": "محمود عبدالواحد حسين عبدالواحد"}, {"code": 3435, "name": "محمد ابراهيم بدوى عبدالرحيم"}, {"code": 3451, "name": "محمد ثابت يزيد خليل"}, {"code": 3482, "name": "عصام ناصر سعيد فرج"}, {"code": 3570, "name": "فهمى محمد فهمى محمد"}, {"code": 3573, "name": "ماهر سيد احمد عامر"}, {"code": 3574, "name": "رضا غنيمى عبدالعزيز غنيمى"}, {"code": 3615, "name": "وائل فرج محمد محمد بدوى"}, {"code": 3619, "name": "احمد عبدالظاهر احمد محمد"}, {"code": 3694, "name": "محمد احمد شحاته احمد"}, {"code": 3835, "name": "مصطفى محمد رجب محرم"}, {"code": 3851, "name": "احمد عاطف عبدالحميد محمود"}, {"code": 3960, "name": "احمد عبدالمنعم عكاشه عبدالمنعم"}, {"code": 3983, "name": "عماد جابر صدقى عبدالرحمن"}, {"code": 3994, "name": "اشرف حسن السيد حسن"}, {"code": 3995, "name": "عصام سيد سيد حسين"}, {"code": 4010, "name": "محمد فكرى مرسى عبدالحميد"}, {"code": 4082, "name": "محمد بلال مهنى السيد"}, {"code": 4139, "name": "شعبان سيد عبد الغفار عبد العظيم"}, {"code": 4149, "name": "اسماعيل عبد العزيز رمضان عفيفي"}, {"code": 4166, "name": "عبد المنعم رضا عبد المنعم"}, {"code": 4182, "name": "محمد حسين محمود حسين"}, {"code": 4186, "name": "محمد ابراهيم عبد الغفار"}, {"code": 8981, "name": "ابراهيم عاطف ابراهيم مصلحى"}], "branches": [{"name": "فرع طلعت حرب - وسط البلد", "addr": "25 Talaat Harb St, Downtown", "region": "القاهرة", "lat": 30.049756, "lng": 31.239962}, {"name": "فرع ٢٦ يوليو - وسط البلد", "addr": "26 July St, Sheriff St corner, Downtown", "region": "القاهرة", "lat": 30.052529, "lng": 31.242334}, {"name": "فرع مول العرب", "addr": "Mall of Arabia, Gate 3, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.007375, "lng": 30.974537}, {"name": "فرع الحصري", "addr": "Diamond Mall, Hosary Square, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.976404, "lng": 30.944747}, {"name": "فرع سيتي ستارز", "addr": "CityStars Mall (phase one, level one), Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.07287287, "lng": 31.34573221}, {"name": "فرع جامعة الدول", "addr": "Gameat el Dewal St., next to Zamalek Club Gate 1", "region": "القاهرة/الجيزة", "lat": 30.05843076, "lng": 31.20582283}, {"name": "فرع شبرا", "addr": "136 Shobra, Elsahel", "region": "القاهرة", "lat": 30.08698061, "lng": 31.2450681}, {"name": "فرع المعادي هب 50", "addr": "Hub 50 Mall, Zahraa El Maadi, El Khamseen St", "region": "القاهرة (المعادي)", "lat": 29.966237, "lng": 31.316035}, {"name": "فرع فيصل", "addr": "141 El Malek Faisal St", "region": "الجيزة", "lat": 29.99612, "lng": 31.1539}, {"name": "فرع كونكورد بلازا", "addr": "Concord Plaza, 90th Street", "region": "القاهرة", "lat": 30.025068, "lng": 31.482525}, {"name": "سيتي سنتر ألماظة", "addr": "City Centre Almaza, Gate A1", "region": "القاهرة", "lat": 30.081312, "lng": 31.363563}, {"name": "فرع الرحاب", "addr": "The Yard Mall, Gate 6, New Cairo 1", "region": "القاهرة (التجمع/الرحاب)", "lat": 30.05402, "lng": 31.491335}, {"name": "فرع شبرا الخيمة", "addr": "City Mall, Shobra El Kheima 1, front of Oraby Bridge", "region": "القليوبية", "lat": 30.122193, "lng": 31.250709}, {"name": "El Abd To Go MOE", "addr": "Mall of Egypt, front of Carrefour Market", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}, {"name": "El Abd To Go Maadi City Center", "addr": "Maadi City Center, front of Carrefour Market", "region": "القاهرة (المعادي)", "lat": 29.983358, "lng": 31.316342}, {"name": "El Abd To Go Alexandria", "addr": "City Center Alexandria", "region": "الإسكندرية", "lat": 31.166605, "lng": 29.93333}, {"name": "فرع ألف مسكن - جسر السويس", "addr": "18 Gesr El Suez, Alf Maskan Square, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.120155, "lng": 31.341473}, {"name": "فرع المنيل", "addr": "El-Basha Square, Al Manyal", "region": "القاهرة", "lat": 30.021046, "lng": 31.225295}, {"name": "El Abd To Go Hyper 1", "addr": "Hyper 1, Al Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.029949, "lng": 31.021574}, {"name": "فرع كايرو فيستفال مول", "addr": "Cairo Festival Mall", "region": "القاهرة", "lat": 30.028557, "lng": 31.406784}, {"name": "فرع ميدان لبنان", "addr": "Lebanon Square", "region": "الجيزة", "lat": 30.060061, "lng": 31.193321}, {"name": "فرع حدائق الأهرام", "addr": "Chill Out Gas Station, Hadayek Al Ahram, Pyramids Avenue Mall, Al Wahat Road", "region": "الجيزة", "lat": 29.953259, "lng": 31.085252}, {"name": "El Abd To Go Al Abbaseyah", "addr": "Abbasiya Square, Khan Mall, next to Sun Mall", "region": "القاهرة (العباسية)", "lat": 30.072805, "lng": 31.284889}, {"name": "فرع العبور", "addr": "The Hub Mall, Al Obour", "region": "القليوبية (العبور)", "lat": 30.178412, "lng": 31.470526}, {"name": "El Abd To Go Marsa Matrouh (موسمي)", "addr": "Corniche Street, El Bouset Square", "region": "مطروح", "lat": 31.359306, "lng": 27.223899}, {"name": "(موسمي) فرع الساحل - زهران مول", "addr": "Zahran Mall, next to Badr Village", "region": "الساحل الشمالي", "lat": 30.822746, "lng": 29.171852}, {"name": "(موسمي) فرع الساحل - سكاي كورت مول", "addr": "El Sahel Store, Sky Court Mall", "region": "الساحل الشمالي", "lat": 30.848111, "lng": 28.916863}, {"name": "فرع حدائق القبة", "addr": "Masr We Al Sodan, Al Khassah, Hada'iq El Qobbah", "region": "القاهرة", "lat": 30.084255, "lng": 31.282149}, {"name": "El Abd To Go Marsa Matrouh 2 (موسمي)", "addr": "Corniche Al Beau Site, in front of Al-Forsan Hotel", "region": "مطروح", "lat": 31.359306, "lng": 27.224519}, {"name": "فرع محطة الرمل - الإسكندرية", "addr": "Heikal Building, Raml Station", "region": "الإسكندرية", "lat": 31.202488, "lng": 29.902954}, {"name": "فرع الدقي", "addr": "41 Dokki St, Dokki Square", "region": "الجيزة", "lat": 30.037452, "lng": 31.211561}, {"name": "فرع فيصل - المطبعة", "addr": "268 King Faisal St", "region": "الجيزة", "lat": 30.001079, "lng": 31.165937}, {"name": "فرع ميامي - الإسكندرية", "addr": "642 El Geish St, Amon Towers, Miami, Montazah", "region": "الإسكندرية", "lat": 31.269388, "lng": 29.991252}, {"name": "El Abd - Ain Shams University - Booth", "addr": "Faculty of Al Alsun, Ain Shams University", "region": "القاهرة", "lat": 30.074278, "lng": 31.288318}, {"name": "El Abd - Ain Shams University - Booth 2", "addr": "Faculty of Arts, Ain Shams University", "region": "القاهرة", "lat": 30.076934, "lng": 31.286493}, {"name": "El Abd - Cairo University - Booth", "addr": "Cairo University, next to Faculty of Commerce", "region": "الجيزة (جامعة القاهرة)", "lat": 30.02772, "lng": 31.206534}, {"name": "El Abd - Heliopolis Club El Shorouk City - Booth", "addr": "Heliopolis Club, Shorouk City, El Nady District", "region": "القاهرة (الشروق)", "lat": 30.13134, "lng": 31.614571}, {"name": "El Abd - Helwan University - Booth", "addr": "Helwan University", "region": "القاهرة (حلوان)", "lat": 29.851321, "lng": 31.340628}, {"name": "فرع المندرة - الإسكندرية", "addr": "Gamal Abdel Nasser St, Mandara Bahri, Montazah 2", "region": "الإسكندرية", "lat": 31.27785, "lng": 30.009332}, {"name": "فرع رمسيس", "addr": "37 Emad El Din St, Azbakeya", "region": "القاهرة", "lat": 30.059198, "lng": 31.244683}, {"name": "فرع المعادي اللاسلكي", "addr": "Al Nasr St intersection with Al Lasilki St", "region": "القاهرة (المعادي)", "lat": 29.975343, "lng": 31.281138}, {"name": "فرع مساكن شيراتون", "addr": "Unit 12, Moon Valley, Ankara St, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.108658, "lng": 31.381609}, {"name": "فرع روكسي - مصر الجديدة", "addr": "Property 47, Al-Khalifa Al-Maamoun St, Roxy, Heliopolis", "region": "القاهرة (مصر الجديدة)", "lat": 30.092144, "lng": 31.314308}, {"name": "فرع مكرم عبيد - مدينة نصر", "addr": "Omar Effendi Building, Eighth District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.050618, "lng": 31.346981}, {"name": "فرع مراد - الجيزة", "addr": "3 Mourad, Giza", "region": "الجيزة", "lat": 30.016156, "lng": 31.212794}, {"name": "فرع ستريب مول - مدينتي", "addr": "Strip Mall, Madinaty", "region": "القاهرة (مدينتي)", "lat": 30.072544, "lng": 31.644598}, {"name": "فرع جيت واي مول - الرحاب", "addr": "Gateway Mall, El Rehab", "region": "القاهرة (الرحاب)", "lat": 30.064747, "lng": 31.478251}, {"name": "فرع إكسيت 14 مول - الشيخ زايد", "addr": "Exit 14 Mall, Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.030927, "lng": 30.99393}, {"name": "فرع مول ديستريكت 5", "addr": "District 5 Mall, Ain Sokhna Road", "region": "القاهرة (التجمع)", "lat": 29.954606, "lng": 31.45199}, {"name": "فرع ويست يارد - وصلة دهشور", "addr": "West Yard, Waslet Dahshur Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.014083, "lng": 30.976446}, {"name": "فرع سيدي جابر", "addr": "35 Marshal Ahmed Ismail St, Sidi Gaber", "region": "الإسكندرية", "lat": 31.222536, "lng": 29.941845}, {"name": "فرع العاشر من رمضان - الشرقية", "addr": "Omar ibn el khattab St, Chill Out Gas Station", "region": "الشرقية", "lat": 30.304249, "lng": 31.74322}, {"name": "فرع سموحة - الإسكندرية", "addr": "90 Fawzi Moaz St, Horreya Towers, Smouha", "region": "الإسكندرية", "lat": 31.212518, "lng": 29.941389}, {"name": "فرع حدائق أكتوبر - زويل - الجيزة", "addr": "Ahmed Zewail St, WOAX Strip, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.934441, "lng": 31.045223}, {"name": "فرع القرية الذكية - الطريق الصحراوي", "addr": "Smart Village Store, Desert Road", "region": "الجيزة", "lat": 30.080434, "lng": 31.015744}, {"name": "El Abd - Golf Corner - Booth", "addr": "Golf Corner, Beta Gardens St, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.892505, "lng": 31.065015}, {"name": "فرع العجوزة", "addr": "3 Shaheen St, Naguib Mahfouz Square, Agouza", "region": "الجيزة", "lat": 30.051462, "lng": 31.213663}, {"name": "فرع مجمع البنوك - التجمع الخامس", "addr": "114 Banks Center St, Fifth Settlement", "region": "القاهرة (التجمع)", "lat": 30.018768, "lng": 31.421733}, {"name": "فرع الحي العاشر - مدينة نصر", "addr": "Rahana Plaza Hotel, 10th District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.048194, "lng": 31.379667}, {"name": "فرع بنها", "addr": "Al Hezb Al Watani intersection with Al Shobban Al Moslemeen St, Qism Banha", "region": "القليوبية", "lat": 30.466677, "lng": 31.179807}, {"name": "فرع مول مصر - 6 أكتوبر", "addr": "Mall of Egypt, El Wahat Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}]};
+"use strict";
+const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo 7000", "model": 2017, "code": null}, {"id": "V01", "plate": "و ب د 243", "type": "Jumbo 5000", "model": 2016, "code": 32}, {"id": "V02", "plate": "م ل ب 239", "type": "Jumbo 7000", "model": 2017, "code": 54}, {"id": "V03", "plate": "و ب د215", "type": "Jumbo 7000", "model": 2014, "code": 58}, {"id": "V04", "plate": "ج ب ن 214", "type": "Jumbo 7000", "model": 2013, "code": 57}, {"id": "V05", "plate": "و م ط 213", "type": "Jumbo 7000", "model": 2017, "code": 56}, {"id": "V06", "plate": "ج ب ن 213", "type": "Jumbo 7000", "model": 2013, "code": 55}, {"id": "V07", "plate": "و م ص 579", "type": "Jumbo 8000", "model": 2012, "code": 75}, {"id": "V08", "plate": "م ج د 513", "type": "Jumbo 7000", "model": 2000, "code": null}, {"id": "V09", "plate": "ع م ص 827", "type": "Jumbo 8000", "model": 2011, "code": 74}, {"id": "V10", "plate": "ا ق ب 6874", "type": "Jumbo 7000", "model": 2017, "code": 59}, {"id": "V11", "plate": "ا ق ب 6875", "type": "Jumbo 7000", "model": 2016, "code": 64}, {"id": "V12", "plate": "أ ل ص 5271", "type": "Jumbo 5000", "model": 2020, "code": 35}, {"id": "V13", "plate": "أ ل ص 5273", "type": "Jumbo 5000", "model": 2020, "code": 34}, {"id": "V14", "plate": "أ ل ص 5218", "type": "Jumbo 7000", "model": 2020, "code": 62}, {"id": "V15", "plate": "أ ل ص 5219", "type": "Jumbo 7000", "model": 2020, "code": 63}, {"id": "V16", "plate": "أ ل ص 5397", "type": "Jumbo 8000", "model": 2020, "code": 77}, {"id": "V17", "plate": "أ ل ص 5396", "type": "Jumbo 8000", "model": 2020, "code": 76}, {"id": "V18", "plate": "أ ى ل 3276", "type": "Jumbo 8000", "model": 2021, "code": 78}, {"id": "V19", "plate": "أ ل ص 7312", "type": "Jumbo 7000", "model": 2020, "code": 60}, {"id": "V20", "plate": "أ ل ص 7314", "type": "Jumbo 7000", "model": 2020, "code": 61}, {"id": "V21", "plate": "أ ى ل 2561", "type": "Jumbo 5000", "model": 2021, "code": 40}, {"id": "V22", "plate": "أ ى ل 2563", "type": "Jumbo 5000", "model": 2021, "code": 41}, {"id": "V23", "plate": "أ ى ل 2548", "type": "Jumbo 5000", "model": 2021, "code": 33}, {"id": "V24", "plate": "أ ى ل 2549", "type": "Jumbo 5000", "model": 2021, "code": 36}, {"id": "V25", "plate": "أ ى ل 2785", "type": "Jumbo 5000", "model": 2021, "code": 37}, {"id": "V26", "plate": "أ ى ل 2786", "type": "Jumbo 5000", "model": 2021, "code": 38}, {"id": "V27", "plate": "أ ى ل 2973", "type": "Jumbo 5000", "model": 2021, "code": 42}, {"id": "V28", "plate": "أ ى ل 2971", "type": "Jumbo 5000", "model": 2021, "code": 39}, {"id": "V29", "plate": "أ هـ ف 6392", "type": "Jumbo 5200", "model": 2023, "code": 46}, {"id": "V30", "plate": "أ هـ ف 6391", "type": "Jumbo 5200", "model": 2023, "code": 44}, {"id": "V31", "plate": "أ هـ ف 6524", "type": "Jumbo 5200", "model": 2023, "code": 45}, {"id": "V32", "plate": "أ هـ ف 6523", "type": "Jumbo 5200", "model": 2023, "code": 47}, {"id": "V33", "plate": "أ ف ق 4851", "type": "Jumbo 5200", "model": 2024, "code": 43}, {"id": "V34", "plate": "أ ف ق 4852", "type": "Jumbo 5200", "model": 2024, "code": 48}, {"id": "V35", "plate": "أ ج ف 5351", "type": "Jumbo 7000", "model": 2023, "code": 65}, {"id": "V36", "plate": "أ ج ف 5352", "type": "Jumbo 7000", "model": 2023, "code": 66}, {"id": "V37", "plate": "أ ج ف 5354", "type": "Jumbo 7000", "model": 2023, "code": 67}, {"id": "V38", "plate": "أ ج ف 5356", "type": "Jumbo 7000", "model": 2023, "code": 68}, {"id": "V39", "plate": "أ ف ق 2758", "type": "Jumbo 7000", "model": 2024, "code": 70}, {"id": "V40", "plate": "أ ف ق 3271", "type": "Jumbo 7000", "model": 2024, "code": 69}, {"id": "V41", "plate": "أ ف ق 4853", "type": "Jumbo 7000", "model": 2024, "code": 71}, {"id": "V42", "plate": "أ ف ق 4856", "type": "Jumbo 7000", "model": 2024, "code": 72}, {"id": "V43", "plate": "ف ا ف 286", "type": "TFR", "model": 2014, "code": 28}, {"id": "V44", "plate": "ا ق ب 7318", "type": "TFR", "model": 2016, "code": 31}, {"id": "V45", "plate": "ا ق ب 7316", "type": "TFR", "model": 2016, "code": 30}, {"id": "V46", "plate": "ا ق ب 7315", "type": "TFR", "model": 2016, "code": 29}, {"id": "V47", "plate": "ف ج د 631", "type": "TFR", "model": 2015, "code": 14}, {"id": "V48", "plate": "ج ر د 179", "type": "TFR", "model": 2015, "code": 10}, {"id": "V49", "plate": "ا ف ه 895", "type": "TFR", "model": 2013, "code": 17}, {"id": "V50", "plate": "ا ج ف 7424", "type": "TFR", "model": 2013, "code": 16}, {"id": "V51", "plate": "ف ج د 638", "type": "TFR", "model": 2015, "code": 15}, {"id": "V52", "plate": "ع م ط 314", "type": "TFR", "model": 2012, "code": 13}, {"id": "V53", "plate": "ع م ط 312", "type": "TFR", "model": 2012, "code": 12}, {"id": "V54", "plate": "و ل ب 167", "type": "TFR", "model": 2014, "code": 9}, {"id": "V55", "plate": "و ل ب 165", "type": "TFR", "model": 2014, "code": 8}, {"id": "V56", "plate": "ج ر د 239", "type": "TFR", "model": 2015, "code": 11}, {"id": "V57", "plate": "أ ف و 1624", "type": "TFR", "model": 2020, "code": 18}, {"id": "V58", "plate": "أ ف و 1625", "type": "TFR", "model": 2020, "code": 19}, {"id": "V59", "plate": "أ ف و 1627", "type": "TFR", "model": 2020, "code": 20}, {"id": "V60", "plate": "أ ى ل 3142", "type": "TFR", "model": 2021, "code": 21}, {"id": "V61", "plate": "أ ه ف 5946", "type": "TFR", "model": 2023, "code": 22}, {"id": "V62", "plate": "أ ه ف 5947", "type": "TFR", "model": 2023, "code": 23}, {"id": "V63", "plate": "و م د 946", "type": "Toyota", "model": 2008, "code": 7}, {"id": "V64", "plate": "م ا ر 918", "type": "Toyota", "model": 2009, "code": 3}, {"id": "V65", "plate": "م ا ر 917", "type": "Toyota", "model": 2009, "code": 5}, {"id": "V66", "plate": "ع ي د 685", "type": "Toyota", "model": 2008, "code": 4}, {"id": "V67", "plate": "ق ي د 618", "type": "Toyota", "model": 2009, "code": 6}, {"id": "V68", "plate": "ق ي د 516", "type": "Toyota", "model": 2008, "code": 2}, {"id": "V69", "plate": "ق ي د 513", "type": "Toyota", "model": 2009, "code": 1}, {"id": "V70", "plate": "ط س س 824", "type": "N300", "model": 2017, "code": null}, {"id": "V71", "plate": "م ر ه 375", "type": "N300", "model": 2017, "code": null}, {"id": "V72", "plate": "ا ج ص 125", "type": "N300", "model": 2019, "code": null}, {"id": "V73", "plate": "ه ق ق 451", "type": "N300", "model": 2019, "code": null}, {"id": "V74", "plate": "ب م ل 189", "type": "N300", "model": 2019, "code": null}, {"id": "V75", "plate": "أ هـ ل 6138", "type": "N300", "model": 2020, "code": null}, {"id": "V76", "plate": "هـ س ع 782", "type": "N300", "model": 2021, "code": null}, {"id": "V77", "plate": "ن هـ ط 673", "type": "N300", "model": 2021, "code": null}, {"id": "V78", "plate": "ن و ق 659", "type": "N300", "model": 2022, "code": null}, {"id": "V79", "plate": "ا ص ف 983", "type": "Suzuki", "model": 2013, "code": 83}, {"id": "V80", "plate": "ا ى ل 2457", "type": "Suzuki", "model": 2021, "code": 80}, {"id": "V81", "plate": "ا ف ق 9574", "type": "Suzuki", "model": 2021, "code": 79}, {"id": "V82", "plate": "أ هـ ف 4729", "type": "Suzuki", "model": 2023, "code": 81}, {"id": "V83", "plate": "أ هـ ف 4731", "type": "Suzuki", "model": 2023, "code": 82}], "drivers": [{"code": 504, "name": "ماهر سيد احمد شاهين"}, {"code": 506, "name": "محمد عبدالفتاح حسانين عبدالعال"}, {"code": 507, "name": "مجدى محمد شافعى سيد"}, {"code": 508, "name": "محمد فتحى محمد عثمان"}, {"code": 882, "name": "محمد ابراهيم محمد جمال الدين"}, {"code": 1183, "name": "محمد مهدى سيد موسى"}, {"code": 1339, "name": "ابراهيم محمود عبدالتواب فرج"}, {"code": 1401, "name": "احمد سعيد عبدالتواب ابراهيم"}, {"code": 1427, "name": "محمد محمود سيد صالح"}, {"code": 1466, "name": "احمد محمد حسن محمد عمر"}, {"code": 1655, "name": "محمد محمود مبروك دغيدى"}, {"code": 2029, "name": "ياسر ابوسريع احمد حسن الفقى"}, {"code": 2043, "name": "محمد عبدالحميد عبدالفتاح امبابى"}, {"code": 2054, "name": "تامر ابراهيم محمد عبدالجيد ابراهيم"}, {"code": 2157, "name": "محمود ربيع يونس محمد"}, {"code": 2200, "name": "رضا عبدالرحيم ياسين عبدالرحيم"}, {"code": 2249, "name": "وليد محمد جادالكريم عبداللطيف"}, {"code": 2278, "name": "ايهاب جمال محمد عبدالرحمن"}, {"code": 2408, "name": "محمد صالح رفاعى امام"}, {"code": 2414, "name": "احمد ثابت السيد مرسى"}, {"code": 2509, "name": "سيد فتحى عبدالحميد منصور"}, {"code": 2524, "name": "احمد عبدالستار محمد ابوالعلا"}, {"code": 2715, "name": "سامح رمضان منصور على"}, {"code": 2742, "name": "محمد سعيد شحاته مرسى"}, {"code": 2743, "name": "محمد عبدالحاكم مصطفى مرغنى"}, {"code": 2744, "name": "محمد محمود محمد احمد شعراوى"}, {"code": 2747, "name": "عرفة زينهم محمود عبدالرحيم"}, {"code": 2754, "name": "احمد محمد حسن محمد عناية"}, {"code": 2852, "name": "اسماعيل حسنى اسماعيل على"}, {"code": 2967, "name": "رزق حسن صالح عبدالعزيز"}, {"code": 3061, "name": "علاء سيد عبدالرحمن محمود"}, {"code": 3092, "name": "محروس رسمى داود هرمينا"}, {"code": 3132, "name": "وليد محمد عباس ابراهيم"}, {"code": 3222, "name": "السيد محمد السيد عيسى"}, {"code": 3226, "name": "محمد احمد على هارون"}, {"code": 3228, "name": "ابراهيم رمضان ابراهيم حسن"}, {"code": 3235, "name": "وليد بدر عبدالدايم بدر حسين"}, {"code": 3253, "name": "محمد اشرف احمد نور الدين"}, {"code": 3257, "name": "على عبدالمجيد على الشهاوى"}, {"code": 3264, "name": "عرفه محمود عرفه بيومى الزغبى"}, {"code": 3276, "name": "علام حامد حامد امين علام"}, {"code": 3281, "name": "محمد محمد محمد احمد"}, {"code": 3282, "name": "شريف محمد التهامى السيد"}, {"code": 3335, "name": "اشرف محمد شحاته عبدالله"}, {"code": 3339, "name": "محمد عبدالمغنى محمد عبدالرازق"}, {"code": 3344, "name": "هشام ابوالسعود عبدالمطلب مصطفى"}, {"code": 3362, "name": "فهمى حسين فهمى ابراهيم"}, {"code": 3363, "name": "احمد عبدالعزيز عوض محمد عيد"}, {"code": 3385, "name": "صبحى محمد زكى محمد"}, {"code": 3412, "name": "عمرو محمدين احمد عبدالغنى"}, {"code": 3417, "name": "محمود عبدالواحد حسين عبدالواحد"}, {"code": 3435, "name": "محمد ابراهيم بدوى عبدالرحيم"}, {"code": 3451, "name": "محمد ثابت يزيد خليل"}, {"code": 3482, "name": "عصام ناصر سعيد فرج"}, {"code": 3570, "name": "فهمى محمد فهمى محمد"}, {"code": 3573, "name": "ماهر سيد احمد عامر"}, {"code": 3574, "name": "رضا غنيمى عبدالعزيز غنيمى"}, {"code": 3615, "name": "وائل فرج محمد محمد بدوى"}, {"code": 3619, "name": "احمد عبدالظاهر احمد محمد"}, {"code": 3694, "name": "محمد احمد شحاته احمد"}, {"code": 3835, "name": "مصطفى محمد رجب محرم"}, {"code": 3851, "name": "احمد عاطف عبدالحميد محمود"}, {"code": 3960, "name": "احمد عبدالمنعم عكاشه عبدالمنعم"}, {"code": 3983, "name": "عماد جابر صدقى عبدالرحمن"}, {"code": 3994, "name": "اشرف حسن السيد حسن"}, {"code": 3995, "name": "عصام سيد سيد حسين"}, {"code": 4010, "name": "محمد فكرى مرسى عبدالحميد"}, {"code": 4082, "name": "محمد بلال مهنى السيد"}, {"code": 4139, "name": "شعبان سيد عبد الغفار عبد العظيم"}, {"code": 4149, "name": "اسماعيل عبد العزيز رمضان عفيفي"}, {"code": 4166, "name": "عبد المنعم رضا عبد المنعم"}, {"code": 4182, "name": "محمد حسين محمود حسين"}, {"code": 4186, "name": "محمد ابراهيم عبد الغفار"}, {"code": 4189, "name": "محمود ميسر حسين"}, {"code": 4191, "name": "بلال يحي عبد العليم"}, {"code": 4192, "name": "فتحي سيد محمد"}, {"code": 4194, "name": "احمد جمال فرغلي"}, {"code": 4199, "name": "اسلام سعد محمد هاشم"}, {"code": 4200, "name": "محمد حسني احمد ابراهيم"}, {"code": 4202, "name": "محمد محمدي سعد محمدي"}, {"code": 4203, "name": "احمد عبد الصبور عبد الله حسين"}, {"code": 8981, "name": "ابراهيم عاطف ابراهيم مصلحى"}], "branches": [{"name": "فرع طلعت حرب - وسط البلد", "addr": "25 Talaat Harb St, Downtown", "region": "القاهرة", "lat": 30.049756, "lng": 31.239962}, {"name": "فرع ٢٦ يوليو - وسط البلد", "addr": "26 July St, Sheriff St corner, Downtown", "region": "القاهرة", "lat": 30.052529, "lng": 31.242334}, {"name": "فرع مول العرب", "addr": "Mall of Arabia, Gate 3, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.007375, "lng": 30.974537}, {"name": "فرع الحصري", "addr": "Diamond Mall, Hosary Square, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.976404, "lng": 30.944747}, {"name": "فرع سيتي ستارز", "addr": "CityStars Mall (phase one, level one), Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.07287287, "lng": 31.34573221}, {"name": "فرع جامعة الدول", "addr": "Gameat el Dewal St., next to Zamalek Club Gate 1", "region": "القاهرة/الجيزة", "lat": 30.05843076, "lng": 31.20582283}, {"name": "فرع شبرا", "addr": "136 Shobra, Elsahel", "region": "القاهرة", "lat": 30.08698061, "lng": 31.2450681}, {"name": "فرع المعادي هب 50", "addr": "Hub 50 Mall, Zahraa El Maadi, El Khamseen St", "region": "القاهرة (المعادي)", "lat": 29.966237, "lng": 31.316035}, {"name": "فرع فيصل", "addr": "141 El Malek Faisal St", "region": "الجيزة", "lat": 29.99612, "lng": 31.1539}, {"name": "فرع كونكورد بلازا", "addr": "Concord Plaza, 90th Street", "region": "القاهرة", "lat": 30.025068, "lng": 31.482525}, {"name": "سيتي سنتر ألماظة", "addr": "City Centre Almaza, Gate A1", "region": "القاهرة", "lat": 30.081312, "lng": 31.363563}, {"name": "فرع الرحاب", "addr": "The Yard Mall, Gate 6, New Cairo 1", "region": "القاهرة (التجمع/الرحاب)", "lat": 30.05402, "lng": 31.491335}, {"name": "فرع شبرا الخيمة", "addr": "City Mall, Shobra El Kheima 1, front of Oraby Bridge", "region": "القليوبية", "lat": 30.122193, "lng": 31.250709}, {"name": "El Abd To Go MOE", "addr": "Mall of Egypt, front of Carrefour Market", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}, {"name": "El Abd To Go Maadi City Center", "addr": "Maadi City Center, front of Carrefour Market", "region": "القاهرة (المعادي)", "lat": 29.983358, "lng": 31.316342}, {"name": "El Abd To Go Alexandria", "addr": "City Center Alexandria", "region": "الإسكندرية", "lat": 31.166605, "lng": 29.93333}, {"name": "فرع ألف مسكن - جسر السويس", "addr": "18 Gesr El Suez, Alf Maskan Square, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.120155, "lng": 31.341473}, {"name": "فرع المنيل", "addr": "El-Basha Square, Al Manyal", "region": "القاهرة", "lat": 30.021046, "lng": 31.225295}, {"name": "El Abd To Go Hyper 1", "addr": "Hyper 1, Al Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.029949, "lng": 31.021574}, {"name": "فرع كايرو فيستفال مول", "addr": "Cairo Festival Mall", "region": "القاهرة", "lat": 30.028557, "lng": 31.406784}, {"name": "فرع ميدان لبنان", "addr": "Lebanon Square", "region": "الجيزة", "lat": 30.060061, "lng": 31.193321}, {"name": "فرع حدائق الأهرام", "addr": "Chill Out Gas Station, Hadayek Al Ahram, Pyramids Avenue Mall, Al Wahat Road", "region": "الجيزة", "lat": 29.953259, "lng": 31.085252}, {"name": "El Abd To Go Al Abbaseyah", "addr": "Abbasiya Square, Khan Mall, next to Sun Mall", "region": "القاهرة (العباسية)", "lat": 30.072805, "lng": 31.284889}, {"name": "فرع العبور", "addr": "The Hub Mall, Al Obour", "region": "القليوبية (العبور)", "lat": 30.178412, "lng": 31.470526}, {"name": "El Abd To Go Marsa Matrouh (موسمي)", "addr": "Corniche Street, El Bouset Square", "region": "مطروح", "lat": 31.359306, "lng": 27.223899}, {"name": "(موسمي) فرع الساحل - زهران مول", "addr": "Zahran Mall, next to Badr Village", "region": "الساحل الشمالي", "lat": 30.822746, "lng": 29.171852}, {"name": "(موسمي) فرع الساحل - سكاي كورت مول", "addr": "El Sahel Store, Sky Court Mall", "region": "الساحل الشمالي", "lat": 30.848111, "lng": 28.916863}, {"name": "فرع حدائق القبة", "addr": "Masr We Al Sodan, Al Khassah, Hada'iq El Qobbah", "region": "القاهرة", "lat": 30.084255, "lng": 31.282149}, {"name": "El Abd To Go Marsa Matrouh 2 (موسمي)", "addr": "Corniche Al Beau Site, in front of Al-Forsan Hotel", "region": "مطروح", "lat": 31.359306, "lng": 27.224519}, {"name": "فرع محطة الرمل - الإسكندرية", "addr": "Heikal Building, Raml Station", "region": "الإسكندرية", "lat": 31.202488, "lng": 29.902954}, {"name": "فرع الدقي", "addr": "41 Dokki St, Dokki Square", "region": "الجيزة", "lat": 30.037452, "lng": 31.211561}, {"name": "فرع فيصل - المطبعة", "addr": "268 King Faisal St", "region": "الجيزة", "lat": 30.001079, "lng": 31.165937}, {"name": "فرع ميامي - الإسكندرية", "addr": "642 El Geish St, Amon Towers, Miami, Montazah", "region": "الإسكندرية", "lat": 31.269388, "lng": 29.991252}, {"name": "El Abd - Ain Shams University - Booth", "addr": "Faculty of Al Alsun, Ain Shams University", "region": "القاهرة", "lat": 30.074278, "lng": 31.288318}, {"name": "El Abd - Ain Shams University - Booth 2", "addr": "Faculty of Arts, Ain Shams University", "region": "القاهرة", "lat": 30.076934, "lng": 31.286493}, {"name": "El Abd - Cairo University - Booth", "addr": "Cairo University, next to Faculty of Commerce", "region": "الجيزة (جامعة القاهرة)", "lat": 30.02772, "lng": 31.206534}, {"name": "El Abd - Heliopolis Club El Shorouk City - Booth", "addr": "Heliopolis Club, Shorouk City, El Nady District", "region": "القاهرة (الشروق)", "lat": 30.13134, "lng": 31.614571}, {"name": "El Abd - Helwan University - Booth", "addr": "Helwan University", "region": "القاهرة (حلوان)", "lat": 29.851321, "lng": 31.340628}, {"name": "فرع المندرة - الإسكندرية", "addr": "Gamal Abdel Nasser St, Mandara Bahri, Montazah 2", "region": "الإسكندرية", "lat": 31.27785, "lng": 30.009332}, {"name": "فرع رمسيس", "addr": "37 Emad El Din St, Azbakeya", "region": "القاهرة", "lat": 30.059198, "lng": 31.244683}, {"name": "فرع المعادي اللاسلكي", "addr": "Al Nasr St intersection with Al Lasilki St", "region": "القاهرة (المعادي)", "lat": 29.975343, "lng": 31.281138}, {"name": "فرع مساكن شيراتون", "addr": "Unit 12, Moon Valley, Ankara St, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.108658, "lng": 31.381609}, {"name": "فرع روكسي - مصر الجديدة", "addr": "Property 47, Al-Khalifa Al-Maamoun St, Roxy, Heliopolis", "region": "القاهرة (مصر الجديدة)", "lat": 30.092144, "lng": 31.314308}, {"name": "فرع مكرم عبيد - مدينة نصر", "addr": "Omar Effendi Building, Eighth District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.050618, "lng": 31.346981}, {"name": "فرع مراد - الجيزة", "addr": "3 Mourad, Giza", "region": "الجيزة", "lat": 30.016156, "lng": 31.212794}, {"name": "فرع ستريب مول - مدينتي", "addr": "Strip Mall, Madinaty", "region": "القاهرة (مدينتي)", "lat": 30.072544, "lng": 31.644598}, {"name": "فرع جيت واي مول - الرحاب", "addr": "Gateway Mall, El Rehab", "region": "القاهرة (الرحاب)", "lat": 30.064747, "lng": 31.478251}, {"name": "فرع إكسيت 14 مول - الشيخ زايد", "addr": "Exit 14 Mall, Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.030927, "lng": 30.99393}, {"name": "فرع مول ديستريكت 5", "addr": "District 5 Mall, Ain Sokhna Road", "region": "القاهرة (التجمع)", "lat": 29.954606, "lng": 31.45199}, {"name": "فرع ويست يارد - وصلة دهشور", "addr": "West Yard, Waslet Dahshur Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.014083, "lng": 30.976446}, {"name": "فرع سيدي جابر", "addr": "35 Marshal Ahmed Ismail St, Sidi Gaber", "region": "الإسكندرية", "lat": 31.222536, "lng": 29.941845}, {"name": "فرع العاشر من رمضان - الشرقية", "addr": "Omar ibn el khattab St, Chill Out Gas Station", "region": "الشرقية", "lat": 30.304249, "lng": 31.74322}, {"name": "فرع سموحة - الإسكندرية", "addr": "90 Fawzi Moaz St, Horreya Towers, Smouha", "region": "الإسكندرية", "lat": 31.212518, "lng": 29.941389}, {"name": "فرع حدائق أكتوبر - زويل - الجيزة", "addr": "Ahmed Zewail St, WOAX Strip, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.934441, "lng": 31.045223}, {"name": "فرع القرية الذكية - الطريق الصحراوي", "addr": "Smart Village Store, Desert Road", "region": "الجيزة", "lat": 30.080434, "lng": 31.015744}, {"name": "El Abd - Golf Corner - Booth", "addr": "Golf Corner, Beta Gardens St, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.892505, "lng": 31.065015}, {"name": "فرع العجوزة", "addr": "3 Shaheen St, Naguib Mahfouz Square, Agouza", "region": "الجيزة", "lat": 30.051462, "lng": 31.213663}, {"name": "فرع مجمع البنوك - التجمع الخامس", "addr": "114 Banks Center St, Fifth Settlement", "region": "القاهرة (التجمع)", "lat": 30.018768, "lng": 31.421733}, {"name": "فرع الحي العاشر - مدينة نصر", "addr": "Rahana Plaza Hotel, 10th District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.048194, "lng": 31.379667}, {"name": "فرع بنها", "addr": "Al Hezb Al Watani intersection with Al Shobban Al Moslemeen St, Qism Banha", "region": "القليوبية", "lat": 30.466677, "lng": 31.179807}, {"name": "فرع مول مصر - 6 أكتوبر", "addr": "Mall of Egypt, El Wahat Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}]};
 
         DATA.supervisors = [{"id": "S5330", "name": "احمد على فرحات على", "username": "5330", "pin": "5330"}, {"id": "S1577", "name": "ابراهيم ابراهيم اسماعيل رسلان", "username": "1577", "pin": "1577"}, {"id": "S1931", "name": "احمد لبيب محمد يوسف عبدالجواد", "username": "1931", "pin": "1931"}, {"id": "S2389", "name": "محمود محمد حسين ابوزيد", "username": "2389", "pin": "2389"}, {"id": "S2500", "name": "حسام جمال عبدالحميد حسن", "username": "2500", "pin": "2500"}, {"id": "S2256", "name": "احمد حسان سويلم حسان", "username": "2256", "pin": "2256"}, {"id": "S2416", "name": "هانى فؤاد محمد محمد عامر", "username": "2416", "pin": "2416"}, {"id": "S3186", "name": "بهاء الدين زعفان سالم محمد احمد", "username": "3186", "pin": "3186"}, {"id": "S3714", "name": "محمد عزت احمد علام", "username": "3714", "pin": "3714"}, {"id": "S2131", "name": "محمد فايز محمود عبدالوهاب", "username": "2131", "pin": "2131"}, {"id": "S3855", "name": "محمد محمود عبدالعزيز سعد", "username": "3855", "pin": "3855"}, {"id": "S1732", "name": "احمد مغربي حفني", "username": "1732", "pin": "1732"}, {"id": "S5298", "name": "محمود حسان عبدالجابر مخلوف", "username": "5298", "pin": "5298"}, {"id": "S4125", "name": "وائل عبد المنعم عبد الرحيم عبد الغفار", "username": "4125", "pin": "4125"}];
 
@@ -616,11 +817,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             defaultCostPerKm: 6.5,
             defaultDailyRate: 1200,
             roles: {
-                dispatcher: { label: 'مشرف الحركة', pin: '1111', perms: ['trip:create', 'trip:edit', 'trip:delete', 'report:export', 'data:view'] },
-                manager:    { label: 'مدير الأسطول', pin: '2222', perms: ['trip:create', 'trip:edit', 'trip:delete', 'report:export', 'data:view', 'data:manage', 'dash:view'] }
+                dispatcher: { label: 'مشرف الحركة', pin: 'AbdSup2026', perms: ['trip:create', 'trip:edit', 'report:export', 'data:view'] },
+                manager:    { label: 'مدير الأسطول', pin: '7961', perms: ['trip:create', 'trip:edit', 'trip:delete', 'report:export', 'data:view', 'data:manage', 'dash:view'] }
             },
-            opTypes: ['توزيع على الفروع', 'نقل بين المخازن', 'استلام مرتجعات', 'توصيل طلبات', 'ماركت', 'موزعين', 'معارض', 'شركات', 'أخرى'],
-            regionOps: ['ماركت', 'موزعين', 'معارض', 'شركات'],
+            opTypes: ['توزيع على الفروع', 'نقل بين المخازن', 'توصيل طلبات', 'أخرى'],
+            regionOps: [],
             sources: [
                 { name: 'جديد', lat: 30.0785, lng: 31.2645 },
                 { name: 'قديم', lat: 30.0785, lng: 31.2645 },
@@ -675,11 +876,170 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 }
             }
         } catch (e) {}
+        // دمج السائقين الجدد المستخرجين من شيت Monthly_Km_2026-12 تلقائياً حتى لو وُجدت بيانات محفوظة محلياً
+        const DEFAULT_ADDED_DRIVERS = [{"code": 4189, "name": "محمود ميسر حسين"}, {"code": 4191, "name": "بلال يحي عبد العليم"}, {"code": 4192, "name": "فتحي سيد محمد"}, {"code": 4194, "name": "احمد جمال فرغلي"}, {"code": 4199, "name": "اسلام سعد محمد هاشم"}, {"code": 4200, "name": "محمد حسني احمد ابراهيم"}, {"code": 4202, "name": "محمد محمدي سعد محمدي"}, {"code": 4203, "name": "احمد عبد الصبور عبد الله حسين"}];
+        DEFAULT_ADDED_DRIVERS.forEach((nd) => {
+            if (!DATA.drivers.some((x) => String(x.code).trim() === String(nd.code).trim())) {
+                DATA.drivers.push({ ...nd });
+            }
+        });
+        DATA.drivers.sort((a, b) => {
+            const ac = String(a.code || '').trim(), bc = String(b.code || '').trim();
+            const an = /^\d+$/.test(ac), bn = /^\d+$/.test(bc);
+            if (an && bn) return parseInt(ac, 10) - parseInt(bc, 10);
+            if (an) return -1; if (bn) return 1;
+            return ac.localeCompare(bc, 'ar');
+        });
+        // ساعات العمل الشهرية للسائقين (لتقرير الكيلومتر الشهري — بند 2)
+        const DRIVER_HOURS_KEY = 'elabd_driver_hours_v1';
+        const DEFAULT_DRIVER_HOURS = {"2026-12": {"504": 183.5, "506": 157.5, "507": 48, "508": 167.5, "882": 150, "1183": 148.5, "1339": 189.5, "1401": 153.5, "1427": 198.8, "1466": 166.5, "1655": 129.5, "2029": 210, "2043": 189.5, "2054": 205.5, "2157": 184.3, "2200": 178.4, "2249": 196.8, "2278": 168, "2408": 202, "2414": 176.5, "2509": 182.5, "2524": 170, "2715": 185.5, "2742": 218, "2743": 208, "2744": 187, "2747": 175.6, "2754": 164.3, "2852": 142, "2967": 206, "3061": 191, "3092": 215.5, "3132": 151.8, "3222": 232.5, "3226": 202, "3228": 152.5, "3235": 181.3, "3253": 198.8, "3257": 195, "3264": 163, "3276": 206.5, "3281": 165.5, "3282": 174, "3335": 198, "3339": 237.7, "3344": 209, "3362": 241.5, "3363": 215.5, "3385": 228, "3412": 199, "3417": 221.8, "3435": 183.4, "3451": 203.5, "3482": 193, "3570": 188.3, "3573": 220.3, "3574": 217.5, "3615": 206.5, "3619": 168.3, "3694": 197.5, "3835": 173.5, "3851": 205.7, "3960": 195.5, "3983": 140.5, "3994": 202, "3995": 187.8, "4082": 188, "4139": 213.8, "4149": 216, "4166": 212, "4182": 203.5, "4189": 139, "4191": 126.5, "4192": 90.3, "4194": 80, "4199": 40, "4200": 40, "4202": 32, "4203": 0, "8981": 233.5}};
+        let driverHours = JSON.parse(JSON.stringify(DEFAULT_DRIVER_HOURS));
+        try {
+            const savedHours = JSON.parse(localStorage.getItem(DRIVER_HOURS_KEY) || 'null');
+            if (savedHours && typeof savedHours === 'object') {
+                Object.keys(savedHours).forEach((mk) => {
+                    driverHours[mk] = { ...(driverHours[mk] || {}), ...(savedHours[mk] || {}) };
+                });
+            }
+        } catch (e) {}
+        function persistDriverHours(opts = {}) {
+            try { localStorage.setItem(DRIVER_HOURS_KEY, JSON.stringify(driverHours)); } catch (e) {}
+            if (!opts.skipCloud) scheduleCloudPush();
+        }
         function persistMaster(opts = {}) {
             try {
                 localStorage.setItem(MASTER_KEY, JSON.stringify({ vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors }));
             } catch (e) {}
             if (!opts.skipCloud) scheduleCloudPush();
+        }
+
+        const SETTINGS_KEY = 'elabd_settings_v1';
+        const WAREHOUSE_COST_CENTER = 'إنتاج ومخازن';
+        const CLOUD_QUOTA_BYTES = 1024 * 1024 * 1024; // 1 GB Firebase RTDB Spark limit
+        let appSettings = {
+            costPerKm: CONFIG.defaultCostPerKm,
+            costPerKmUpdatedAt: '',
+            managerPin: CONFIG.roles.manager.pin
+        };
+        try {
+            const savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+            if (savedSettings && typeof savedSettings === 'object') {
+                if (Number(savedSettings.costPerKm) > 0) {
+                    appSettings.costPerKm = round2(Number(savedSettings.costPerKm));
+                    CONFIG.defaultCostPerKm = appSettings.costPerKm;
+                }
+                if (typeof savedSettings.costPerKmUpdatedAt === 'string') {
+                    appSettings.costPerKmUpdatedAt = savedSettings.costPerKmUpdatedAt;
+                }
+                if (savedSettings.managerPin && String(savedSettings.managerPin).trim().length >= 4) {
+                    const loadedMgrPin = String(savedSettings.managerPin).trim();
+                    appSettings.managerPin = (loadedMgrPin === 'AbdMgr2026') ? '7961' : loadedMgrPin;
+                    CONFIG.roles.manager.pin = appSettings.managerPin;
+                }
+            }
+        } catch (e) {}
+        function persistSettings(opts = {}) {
+            appSettings.costPerKm = round2(Number(CONFIG.defaultCostPerKm) || 6.5);
+            appSettings.managerPin = String(CONFIG.roles.manager.pin || '7961');
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+            } catch (e) {}
+            if (!opts.skipCloud) scheduleCloudPush();
+        }
+        function isWarehouseTransfer(opType) {
+            return String(opType || '').trim() === 'نقل بين المخازن';
+        }
+        function formatBytesAr(bytes) {
+            const b = Math.max(0, Number(bytes) || 0);
+            if (b < 1024) return b + ' بايت';
+            if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+            if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(2) + ' MB';
+            return (b / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+        }
+        function updateCloudStorageMeter() {
+            let cloudBytes = 0;
+            try {
+                const payloadStr = JSON.stringify(buildCloudPayload(false));
+                cloudBytes = new Blob([payloadStr]).size;
+            } catch (e) { cloudBytes = 0; }
+            const remBytes = Math.max(0, CLOUD_QUOTA_BYTES - cloudBytes);
+            const rawPct = (cloudBytes / CLOUD_QUOTA_BYTES) * 100;
+            const pctLabel = rawPct > 0 && rawPct < 0.01 ? '< 0.01%' : rawPct.toFixed(rawPct < 1 ? 2 : 1) + '%';
+            const barWidth = Math.max(1, Math.min(100, rawPct));
+            const barColor = rawPct >= 85 ? 'bg-red-500' : (rawPct >= 60 ? 'bg-amber-500' : 'bg-emerald-500');
+
+            // LocalStorage usage estimate
+            let localBytes = 0;
+            try {
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    localBytes += (k.length + (localStorage.getItem(k) || '').length) * 2;
+                }
+            } catch (e) {}
+
+            const setCls = (el, width, cls) => {
+                if (!el) return;
+                el.style.width = width + '%';
+                el.className = `h-full ${cls} rounded-full transition-all duration-300`;
+            };
+            if ($('cloud-storage-pct')) $('cloud-storage-pct').textContent = pctLabel;
+            if ($('cloud-storage-text')) $('cloud-storage-text').textContent = `مستخدم: ${formatBytesAr(cloudBytes)} · متبقي: ${formatBytesAr(remBytes)} من 1 GB`;
+            setCls($('cloud-storage-bar'), barWidth, barColor);
+
+            if ($('dash-cloud-pct')) $('dash-cloud-pct').textContent = pctLabel;
+            if ($('dash-cloud-used')) $('dash-cloud-used').textContent = formatBytesAr(cloudBytes);
+            if ($('dash-cloud-rem')) $('dash-cloud-rem').textContent = formatBytesAr(remBytes);
+            if ($('dash-cloud-local')) $('dash-cloud-local').textContent = `التخزين المحلي على المتصفح: ${formatBytesAr(localBytes)} (حجم السحابة يشمل ${trips.length} رحلة)`;
+            setCls($('dash-cloud-bar'), barWidth, barColor);
+        }
+        function renderManagerCostCard() {
+            const badge = $('mgr-cost-badge');
+            const inp = $('mgr_costPerKm');
+            const meta = $('mgr-cost-meta');
+            const rate = round2(Number(CONFIG.defaultCostPerKm) || 6.5);
+            if (badge) badge.textContent = `الحالي: ${fmt(rate, 2)} ج.م/كم`;
+            if (inp && document.activeElement !== inp) inp.value = rate;
+            if (meta) {
+                const fleetCount = trips.filter((t) => t.ownership === 'Fleet').length;
+                const ts = appSettings.costPerKmUpdatedAt ? ` · آخر تحديث: ${formatClockAr(appSettings.costPerKmUpdatedAt)} (${appSettings.costPerKmUpdatedAt.slice(0, 10)})` : '';
+                meta.textContent = `خاص بمدير الأسطول فقط · يُطبّق عند الحفظ على ${fleetCount} رحلة أسطول مسجلة${ts}`;
+            }
+        }
+        function applyManagerCostPerKm() {
+            if (!can('data:manage')) {
+                showToast('تعديل تكلفة الكيلومتر متاح لمدير الأسطول فقط', 'error');
+                return;
+            }
+            const inp = $('mgr_costPerKm');
+            const newRate = round2(parseFloat(inp?.value));
+            if (!(newRate > 0) || !Number.isFinite(newRate)) {
+                showToast('أدخل قيمة صحيحة لتكلفة الكيلومتر (أكبر من 0)', 'error');
+                return;
+            }
+            const fleetTrips = trips.filter((t) => t.ownership === 'Fleet');
+            openConfirm(
+                'تحديث تكلفة الكيلومتر لكل الرحلات',
+                `سيتم اعتماد ${fmt(newRate, 2)} ج.م/كم وتطبيقه فوراً على جميع رحلات الأسطول المسجلة (${fleetTrips.length} رحلة) وعلى الرحلات الجديدة. هل تريد المتابعة؟`,
+                () => {
+                    CONFIG.defaultCostPerKm = newRate;
+                    appSettings.costPerKm = newRate;
+                    appSettings.costPerKmUpdatedAt = new Date().toISOString();
+                    persistSettings({ skipCloud: true });
+                    if ($('f_costPerKm')) $('f_costPerKm').value = newRate;
+                    trips = trips.map((t) => {
+                        if (t.ownership === 'Fleet') {
+                            t.costPerKm = newRate;
+                        }
+                        return computeTrip(t);
+                    });
+                    persist();
+                    updateSummary();
+                    renderManagerCostCard();
+                    updateCloudStorageMeter();
+                    refreshCurrent();
+                    showToast(`✅ تم تحديث تكلفة الكيلومتر إلى ${fmt(newRate, 2)} ج.م وتطبيقها على ${fleetTrips.length} رحلة`, 'success');
+                }
+            );
         }
 
         const TABS = [
@@ -731,7 +1091,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             scheduleCloudPush();
         }
 
-        let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, adminEntity: 'vehicles' };
+        let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', dashTab: 'overview', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, adminEntity: 'vehicles' };
 
         // ==================== رصد الـ 120 رحلة المستخرجة من شيت الإكسيل (1-12.xlsx) بتاريخ 2026-12-01 ====================
         const DEFAULT_DATE_1_12 = '2026-12-01';
@@ -1044,6 +1404,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             } else {
                 setSaveIndicator('saved', `تم الحفظ (${trips.length})`);
             }
+            updateCloudStorageMeter();
         }
         function compactTripsForStorage(list) {
             return list.map((t) => {
@@ -1099,7 +1460,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     supervisors: DATA.supervisors
                 },
                 legs,
-                sources: CONFIG.sources
+                driverHours,
+                sources: CONFIG.sources,
+                settings: {
+                    costPerKm: CONFIG.defaultCostPerKm,
+                    costPerKmUpdatedAt: appSettings.costPerKmUpdatedAt || '',
+                    managerPin: CONFIG.roles.manager.pin
+                }
             };
         }
 
@@ -1219,10 +1586,50 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 }
             }
 
-            if (data.legs && typeof data.legs === 'object') {
-                legs = { ...legs, ...data.legs };
-                try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
+            if (data.driverHours && typeof data.driverHours === 'object') {
+                Object.keys(data.driverHours).forEach((mk) => {
+                    driverHours[mk] = { ...(driverHours[mk] || {}), ...(data.driverHours[mk] || {}) };
+                });
+                persistDriverHours({ skipCloud: true });
                 changed = true;
+            }
+            if (data.legs && typeof data.legs === 'object') {
+                let legsUpdated = false;
+                Object.keys(data.legs).forEach((k) => {
+                    if (legs[k] !== data.legs[k]) {
+                        legs[k] = data.legs[k];
+                        legsUpdated = true;
+                    }
+                });
+                if (legsUpdated) {
+                    try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
+                    changed = true;
+                }
+            }
+
+            if (data.settings && typeof data.settings === 'object') {
+                const takeSettings = manual || !localStorage.getItem(SETTINGS_KEY) || cloudIsNewer;
+                if (takeSettings) {
+                    const cs = data.settings;
+                    if (Number(cs.costPerKm) > 0) {
+                        CONFIG.defaultCostPerKm = round2(Number(cs.costPerKm));
+                        appSettings.costPerKm = CONFIG.defaultCostPerKm;
+                        if ($('f_costPerKm')) $('f_costPerKm').value = CONFIG.defaultCostPerKm;
+                        changed = true;
+                    }
+                    if (typeof cs.costPerKmUpdatedAt === 'string') {
+                        appSettings.costPerKmUpdatedAt = cs.costPerKmUpdatedAt;
+                    }
+                    if (cs.managerPin && String(cs.managerPin).trim().length >= 4) {
+                        const cloudMgrPin = String(cs.managerPin).trim();
+                        if (cloudMgrPin !== 'AbdMgr2026') {
+                            CONFIG.roles.manager.pin = cloudMgrPin;
+                            appSettings.managerPin = cloudMgrPin;
+                            changed = true;
+                        }
+                    }
+                    persistSettings({ skipCloud: true });
+                }
             }
 
             if (Array.isArray(data.sources) && data.sources.length) {
@@ -1536,7 +1943,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
                         // توزيع مسافة الرحلة على نقاطها مع تحميل العودة/الفارق على آخر فرع واستبعاد نقاط التسليم الثلاثة
                         const pts = t.points || [];
-                        const allocPts = pts.filter(p => !isExitPoint(p.branch));
+                        const allocPts = isWarehouseTransfer(t.opType) ? pts : pts.filter(p => !isExitPoint(p.branch));
                         const ptWeightSum = pts.reduce((s, p) => s + (p.km > 0 ? p.km : 1), 0);
                         let ptAcc = 0;
 
@@ -1980,7 +2387,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         driverCode: matchedDrv ? matchedDrv.code : '',
                         driverName: finalDriver,
                         source: srcStr,
-                        costPerKm: parseFloat(r.costPerKmRaw) || CONFIG.defaultCostPerKm,
+                        costPerKm: CONFIG.defaultCostPerKm,
                         dailyRate: 0,
                         days: 0,
                         points,
@@ -2155,17 +2562,25 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('login-username').value = '';
             state.userName = userName;
             state.supervisorUsername = supUsername;
+            // تحذير عند استخدام الرمز الافتراضي الضعيف
+            if (pin === 'AbdSup2026' || pin === 'AbdMgr2026' || pin === '1111' || pin === '2222') {
+                setTimeout(() => showToast('⚠️ الرمز المستخدم ضعيف أو افتراضي. يُفضل تغييره فورًا من الإعدادات.', 'warn'), 800);
+            }
+
             enterApp(role);
         }
 
         function openPinModal() {
-            if (state.role !== 'dispatcher' || !state.supervisorUsername) {
-                showToast('تغيير رمز الدخول متاح للمشرف من حسابه فقط', 'error');
+            if (state.role === 'manager') {
+                $('pin-modal-user').textContent = 'الحساب: مدير الأسطول';
+            } else if (state.role === 'dispatcher' && state.supervisorUsername) {
+                const sup = DATA.supervisors.find((x) => String(x.username) === String(state.supervisorUsername));
+                if (!sup) return;
+                $('pin-modal-user').textContent = `المشرف: ${sup.name} — كود المستخدم: ${sup.username}`;
+            } else {
+                showToast('تغيير رمز الدخول غير متاح لهذا الحساب', 'error');
                 return;
             }
-            const sup = DATA.supervisors.find((x) => String(x.username) === String(state.supervisorUsername));
-            if (!sup) return;
-            $('pin-modal-user').textContent = `المشرف: ${sup.name} — كود المستخدم: ${sup.username}`;
             $('pin-old').value = '';
             $('pin-new').value = '';
             $('pin-confirm').value = '';
@@ -2177,21 +2592,33 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('pin-modal').classList.remove('flex');
         }
         function saveSupervisorPin() {
-            const sup = DATA.supervisors.find((x) => String(x.username) === String(state.supervisorUsername));
-            if (!sup) return;
             const oldPin = $('pin-old').value.trim();
             const newPin = $('pin-new').value.trim();
             const confirmPin = $('pin-confirm').value.trim();
-            if (String(sup.pin) !== oldPin) {
-                showToast('رمز الدخول الحالي غير صحيح', 'error');
-                return;
-            }
             if (!newPin || newPin.length < 4) {
                 showToast('أدخل رمز دخول جديد لا يقل عن 4 أرقام أو حروف', 'error');
                 return;
             }
             if (newPin !== confirmPin) {
                 showToast('رمز الدخول الجديد وتأكيده غير متطابقين', 'error');
+                return;
+            }
+            if (state.role === 'manager') {
+                if (String(CONFIG.roles.manager.pin) !== oldPin) {
+                    showToast('رمز الدخول الحالي غير صحيح', 'error');
+                    return;
+                }
+                CONFIG.roles.manager.pin = newPin;
+                appSettings.managerPin = newPin;
+                persistSettings();
+                closePinModal();
+                showToast('✅ تم تغيير كلمة مرور مدير الأسطول وحفظها بنجاح', 'success');
+                return;
+            }
+            const sup = DATA.supervisors.find((x) => String(x.username) === String(state.supervisorUsername));
+            if (!sup) return;
+            if (String(sup.pin) !== oldPin) {
+                showToast('رمز الدخول الحالي غير صحيح', 'error');
                 return;
             }
             sup.pin = newPin;
@@ -2257,7 +2684,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('role-badge').textContent = (isDispatcher ? '👤 ' : '👑 ') + (state.userName || CONFIG.roles[role].label);
 
             const pwdBtn = $('btn-change-pin');
-            if (pwdBtn) pwdBtn.classList.toggle('hidden', !(isDispatcher && state.supervisorUsername));
+            if (pwdBtn) pwdBtn.classList.toggle('hidden', !((isDispatcher && state.supervisorUsername) || role === 'manager'));
 
             const searchWrap = $('hdr-search-wrap');
             if (searchWrap) searchWrap.classList.toggle('hidden', isDispatcher);
@@ -2266,7 +2693,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
             const demoBtn = $('btn-demo'); if (demoBtn) demoBtn.classList.toggle('hidden', !can('trip:create'));
             const importBtn = $('excel-import-btn'); if (importBtn) importBtn.classList.toggle('hidden', isDispatcher || !can('trip:create'));
-            const clearBtn = $('btn-clear'); if (clearBtn) clearBtn.classList.toggle('hidden', isDispatcher || !(can('data:manage') || can('trip:delete') || can('trip:create')));
+            const clearBtn = $('btn-clear'); if (clearBtn) clearBtn.classList.toggle('hidden', !can('trip:delete'));
             const exportRepBtn = $('btn-export-reports'); if (exportRepBtn) exportRepBtn.classList.toggle('hidden', isDispatcher || !can('report:export'));
             const repActions = $('reports-actions'); if (repActions) repActions.classList.toggle('hidden', isDispatcher);
             const rCountEl = $('r_count'); if (rCountEl) rCountEl.classList.toggle('hidden', isDispatcher);
@@ -2344,6 +2771,113 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             else renderTripsView();
         }
 
+        function closeAllCombos(exceptId) {
+            document.querySelectorAll('.combo-dd').forEach((dd) => {
+                if (dd.id !== exceptId) dd.classList.add('hidden');
+            });
+        }
+        function openCombo(ddId, rerender) {
+            closeAllCombos(ddId);
+            const dd = $(ddId);
+            if (!dd) return;
+            if (rerender) {
+                if (ddId === 'f_vehicle_dd') filterVehicles(true);
+                else if (ddId === 'f_driver_dd') filterDrivers(true);
+                else if (ddId === 'b_branch_dd') renderBrFilterDD('branch', true);
+                else if (ddId === 'b_vehicle_dd') renderBrFilterDD('vehicle', true);
+                else if (ddId === 'b_driver_dd') renderBrFilterDD('driver', true);
+                else if (ddId === 'r_q_dd') renderReportsSearchDD();
+                else if (ddId === 'h_search_dd') renderHeaderSearchDD($('h_search')?.value || '');
+                else if (ddId.startsWith('pt-branch-dd-')) renderPointBranchDD(parseInt(ddId.replace('pt-branch-dd-', ''), 10));
+            }
+            dd.classList.remove('hidden');
+        }
+        function toggleCombo(ddId) {
+            const dd = $(ddId);
+            if (!dd) return;
+            if (dd.classList.contains('hidden')) openCombo(ddId, true);
+            else dd.classList.add('hidden');
+        }
+        function comboKeydown(e, ddId) {
+            const dd = $(ddId);
+            if (!dd) return;
+            if (e.key === 'Escape') { dd.classList.add('hidden'); return; }
+            const items = Array.from(dd.querySelectorAll('.combo-item'));
+            if (!items.length) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (dd.classList.contains('hidden')) openCombo(ddId, true);
+                let idx = items.findIndex((el) => el.classList.contains('active'));
+                if (e.key === 'ArrowDown') idx = (idx + 1) % items.length;
+                else idx = (idx - 1 + items.length) % items.length;
+                items.forEach((el, i) => el.classList.toggle('active', i === idx));
+                items[idx].scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter' && !dd.classList.contains('hidden')) {
+                const active = dd.querySelector('.combo-item.active') || items[0];
+                if (active) { e.preventDefault(); active.click(); }
+            }
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.combo-wrap')) closeAllCombos();
+        });
+
+        function onHeaderSearchInput(v) {
+            const clr = $('h_search_clear');
+            if (clr) clr.classList.toggle('hidden', !String(v || '').trim());
+            renderHeaderSearchDD(v);
+            openCombo('h_search_dd', false);
+        }
+        function clearHeaderSearch() {
+            if ($('h_search')) $('h_search').value = '';
+            if ($('h_search_clear')) $('h_search_clear').classList.add('hidden');
+            closeAllCombos();
+        }
+        function renderHeaderSearchDD(v) {
+            const dd = $('h_search_dd');
+            if (!dd) return;
+            const q = normQ(v);
+            const vehs = DATA.vehicles.filter((x) => !q || normQ(x.plate).includes(q) || normQ(x.code).includes(q) || normQ(x.type).includes(q)).slice(0, 8);
+            const drvs = DATA.drivers.filter((x) => !q || normQ(x.name).includes(q) || normQ(x.code).includes(q)).slice(0, 8);
+            const brs = DATA.branches.filter((x) => !isExitPoint(x.name) && (!q || normQ(x.name).includes(q) || normQ(x.region).includes(q))).slice(0, 6);
+            let h = '';
+            if (vehs.length) {
+                h += `<div class="combo-group">🚚 السيارات</div>` + vehs.map((x) => `<button type="button" class="combo-item" onclick="onHeaderSearchSelect('vehicle', '${esc(x.plate).replace(/'/g, "\'")}')"><span>${esc(x.plate)}</span><span class="sub">${esc(x.type)}${x.code ? ' · كود ' + esc(x.code) : ''}</span></button>`).join('');
+            }
+            if (drvs.length) {
+                h += `<div class="combo-group">👤 السائقون</div>` + drvs.map((x) => `<button type="button" class="combo-item" onclick="onHeaderSearchSelect('driver', '${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span><span class="sub">${x.code ? 'كود ' + esc(x.code) : ''}</span></button>`).join('');
+            }
+            if (brs.length) {
+                h += `<div class="combo-group">🏪 الفروع</div>` + brs.map((x) => `<button type="button" class="combo-item" onclick="onHeaderSearchSelect('branch', '${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span><span class="sub">${esc(x.region || '')}</span></button>`).join('');
+            }
+            dd.innerHTML = h || '<div class="combo-empty">لا توجد نتائج مطابقة</div>';
+        }
+        function onHeaderSearchSelect(type, value) {
+            if ($('h_search')) $('h_search').value = value;
+            if ($('h_search_clear')) $('h_search_clear').classList.remove('hidden');
+            closeAllCombos();
+            closeSettingsMenu();
+            if (state.role === 'manager') {
+                if (state.tab !== 'branchrpt') setTab('branchrpt');
+                populateBranchReportFilters();
+                if ($('b_branch')) $('b_branch').value = '';
+                if ($('b_vehicle')) $('b_vehicle').value = '';
+                if ($('b_driver')) $('b_driver').value = '';
+                if (type === 'vehicle' && $('b_vehicle')) {
+                    $('b_vehicle').value = value;
+                    if ($('b_group')) $('b_group').value = 'vehicle';
+                } else if (type === 'driver' && $('b_driver')) {
+                    $('b_driver').value = value;
+                    if ($('b_group')) $('b_group').value = 'driver';
+                } else if (type === 'branch' && $('b_branch')) {
+                    $('b_branch').value = value;
+                    if ($('b_group')) $('b_group').value = 'branch';
+                }
+                syncBrFilterDisplays();
+                renderBranchReport();
+                return;
+            }
+            onHeaderSearch(value);
+        }
         function onHeaderSearch(v) {
             if (state.role === 'manager') {
                 const q = normQ(v);
@@ -2363,10 +2897,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     $('b_driver').value = matchDrv.name;
                     if ($('b_group')) $('b_group').value = 'driver';
                 }
+                syncBrFilterDisplays();
                 renderBranchReport();
                 return;
             }
             $('r_q').value = v;
+            if ($('r_q_clear')) $('r_q_clear').classList.toggle('hidden', !String(v || '').trim());
             if (v.trim()) {
                 $('r_from').value = '';
                 $('r_to').value = '';
@@ -2400,7 +2936,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             return 2 * R * Math.asin(Math.sqrt(h));
         }
 
-        function calculateReturnKm(sourceName, points) {
+        function calculateReturnKm(sourceName, points, opType) {
+            if (isWarehouseTransfer(opType)) return 0;
             const valid = (points || []).filter((p) => p && p.branch);
             if (!valid.length || valid.every((p) => p.km === 0)) return 0;
             const source = sourceByName(sourceName);
@@ -2428,19 +2965,30 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
         }
         function computeTrip(t) {
+            const isTransfer = isWarehouseTransfer(t.opType);
             const isDeliveryOp = t.opType === 'توصيل طلبات';
             const isRentalDelivery = isDeliveryOp && t.ownership === 'Rental';
             const rawPoints = (t.points || []).filter((p) => p.branch && (isRentalDelivery ? true : (typeof p.km === 'number' && p.km >= 0)));
-            const allocPoints = rawPoints.filter((p) => !isExitPoint(p.branch));
-            const excludedKm = isRentalDelivery ? 0 : rawPoints.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
+            const allocPoints = isTransfer ? rawPoints : rawPoints.filter((p) => !isExitPoint(p.branch));
+            const excludedKm = (isRentalDelivery || isTransfer) ? 0 : rawPoints.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
             const outboundKm = isRentalDelivery ? 0 : rawPoints.reduce((s, p) => s + p.km, 0);
 
             const lastBranchPts = allocPoints.length ? allocPoints : rawPoints;
             const odoS = Number(t.odoStart), odoE = Number(t.odoEnd);
             const isOdoDelivery = isDeliveryOp && !isRentalDelivery && t.odoStart !== '' && t.odoEnd !== '' && t.odoStart != null && t.odoEnd != null && !isNaN(odoS) && !isNaN(odoE) && odoE >= odoS;
-            let returnKm = (t.gpsSynced || isOdoDelivery || isRentalDelivery) ? 0 : calculateReturnKm(t.source, lastBranchPts);
-            const totalKm = isRentalDelivery ? 0 : (isOdoDelivery ? round2(odoE - odoS) : (t.gpsSynced ? round2(outboundKm) : round2(outboundKm + returnKm)));
-            const totalCost = round2(t.ownership === 'Fleet' ? totalKm * t.costPerKm : t.dailyRate * t.days);
+            let returnKm = (t.gpsSynced || isOdoDelivery || isRentalDelivery || isTransfer) ? 0 : calculateReturnKm(t.source, lastBranchPts, t.opType);
+            const totalKm = isRentalDelivery ? 0 : (isOdoDelivery ? round2(odoE - odoS) : ((t.gpsSynced || isTransfer) ? round2(outboundKm) : round2(outboundKm + returnKm)));
+            const rate = Number(t.costPerKm) > 0 ? Number(t.costPerKm) : CONFIG.defaultCostPerKm;
+            const totalCost = round2(t.ownership === 'Fleet' ? totalKm * rate : (Number(t.dailyRate) || 0) * (Number(t.days) || 0));
+
+            if (isTransfer) {
+                t.pointsCount = rawPoints.length;
+                t.returnKm = 0;
+                t.totalKm = round2(totalKm);
+                t.totalCost = round2(totalCost);
+                t.allocations = rawPoints.length > 0 ? [{ branch: WAREHOUSE_COST_CENTER, km: round2(totalKm), cost: round2(totalCost) }] : [];
+                return t;
+            }
 
             t.pointsCount = allocPoints.length;
             t.returnKm = round2(returnKm);
@@ -2519,23 +3067,123 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         const normQ = (s) => String(s ?? '').toLowerCase().replace(/[\s\u200f\u200e]+/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
-        function filterVehicles() {
-            const sel = $('f_vehicle'), q = normQ($('f_vsearch').value), cur = sel.value;
-            const list = DATA.vehicles.filter((v) => !q || normQ(v.plate).includes(q) || normQ(v.code).includes(q) || normQ(v.type).includes(q));
-            fillSelect(sel, list.map((v) => `<option value="${v.id}">${esc(v.plate)} — ${esc(v.type)}${v.code ? ' (كود ' + v.code + ')' : ''}</option>`).concat(['<option value="RENTAL">➕ سيارة إيجار</option>']),
-                q ? (list.length ? 'نتائج البحث: ' + list.length : 'لا توجد نتيجة') : 'اختر السيارة...');
-            if (cur && (cur === 'RENTAL' || list.some((v) => v.id === cur))) sel.value = cur;
-            else if (q && list.length === 1) sel.value = list[0].id;
+        function vehicleLabel(v) {
+            if (!v) return '';
+            return `${v.plate} — ${v.type}${v.code ? ' (كود ' + v.code + ')' : ''}`;
+        }
+        function driverLabel(d) {
+            if (!d) return '';
+            return `${d.code} — ${d.name}`;
+        }
+        function syncVehicleDisplay() {
+            const val = $('f_vehicle')?.value || '';
+            const inp = $('f_vsearch');
+            const clr = $('f_vsearch_clear');
+            if (!inp) return;
+            if (val === 'RENTAL') inp.value = 'سيارة إيجار';
+            else if (val) {
+                const v = vehicleById(val);
+                inp.value = v ? vehicleLabel(v) : '';
+            }
+            if (clr) clr.classList.toggle('hidden', !inp.value.trim());
+        }
+        function syncDriverDisplay() {
+            const val = $('f_driver')?.value || '';
+            const inp = $('f_dsearch');
+            const clr = $('f_dsearch_clear');
+            if (!inp) return;
+            if (val === 'MANUAL') inp.value = 'سائق آخر';
+            else if (val) {
+                const d = DATA.drivers.find((x) => String(x.code) === String(val));
+                inp.value = d ? driverLabel(d) : '';
+            }
+            if (clr) clr.classList.toggle('hidden', !inp.value.trim());
+        }
+        function onVehicleSearchInput() {
+            const inp = $('f_vsearch');
+            const q = inp ? inp.value : '';
+            const curId = $('f_vehicle')?.value || '';
+            if (curId && curId !== 'RENTAL') {
+                const cv = vehicleById(curId);
+                if (!cv || vehicleLabel(cv) !== q) $('f_vehicle').value = '';
+            } else if (!q.trim()) {
+                $('f_vehicle').value = '';
+            }
+            if ($('f_vsearch_clear')) $('f_vsearch_clear').classList.toggle('hidden', !q.trim());
+            filterVehicles(true);
+            openCombo('f_vehicle_dd', false);
+        }
+        function onDriverSearchInput() {
+            const inp = $('f_dsearch');
+            const q = inp ? inp.value : '';
+            const curCode = $('f_driver')?.value || '';
+            if (curCode && curCode !== 'MANUAL') {
+                const cd = DATA.drivers.find((x) => String(x.code) === String(curCode));
+                if (!cd || driverLabel(cd) !== q) $('f_driver').value = '';
+            } else if (!q.trim()) {
+                $('f_driver').value = '';
+            }
+            if ($('f_dsearch_clear')) $('f_dsearch_clear').classList.toggle('hidden', !q.trim());
+            filterDrivers(true);
+            openCombo('f_driver_dd', false);
+        }
+        function selectVehicle(id) {
+            if ($('f_vehicle')) $('f_vehicle').value = id || '';
+            syncVehicleDisplay();
+            closeAllCombos();
             onVehicleChange();
         }
-        function filterDrivers() {
-            const sel = $('f_driver'), q = normQ($('f_dsearch').value), cur = sel.value;
-            const list = DATA.drivers.filter((d) => !q || normQ(d.code).includes(q) || normQ(d.name).includes(q));
-            fillSelect(sel, list.map((d) => `<option value="${d.code}">${d.code} — ${esc(d.name)}</option>`).concat(['<option value="MANUAL">➕ سائق آخر</option>']),
-                q ? (list.length ? 'نتائج البحث: ' + list.length : 'لا توجد نتيجة') : 'اختر السائق...');
-            if (cur && (cur === 'MANUAL' || list.some((d) => String(d.code) === cur))) sel.value = cur;
-            else if (q && list.length === 1) sel.value = String(list[0].code);
+        function selectDriver(code) {
+            if ($('f_driver')) $('f_driver').value = code != null ? String(code) : '';
+            syncDriverDisplay();
+            closeAllCombos();
             onDriverChange();
+        }
+        function clearVehicleCombo() {
+            if ($('f_vehicle')) $('f_vehicle').value = '';
+            if ($('f_vsearch')) { $('f_vsearch').value = ''; $('f_vsearch').focus(); }
+            if ($('f_vsearch_clear')) $('f_vsearch_clear').classList.add('hidden');
+            filterVehicles(true);
+            openCombo('f_vehicle_dd', false);
+            onVehicleChange();
+        }
+        function clearDriverCombo() {
+            if ($('f_driver')) $('f_driver').value = '';
+            if ($('f_dsearch')) { $('f_dsearch').value = ''; $('f_dsearch').focus(); }
+            if ($('f_dsearch_clear')) $('f_dsearch_clear').classList.add('hidden');
+            filterDrivers(true);
+            openCombo('f_driver_dd', false);
+            onDriverChange();
+        }
+        function filterVehicles(skipChange) {
+            const dd = $('f_vehicle_dd');
+            const cur = $('f_vehicle')?.value || '';
+            const rawQ = $('f_vsearch')?.value || '';
+            const curV = cur && cur !== 'RENTAL' ? vehicleById(cur) : null;
+            const isExactCur = curV && vehicleLabel(curV) === rawQ;
+            const q = isExactCur ? '' : normQ(rawQ);
+            const list = DATA.vehicles.filter((v) => !q || normQ(v.plate).includes(q) || normQ(v.code).includes(q) || normQ(v.type).includes(q));
+            if (dd) {
+                const itemsHtml = list.map((v) => `<button type="button" class="combo-item${cur === v.id ? ' selected' : ''}" onclick="selectVehicle('${esc(v.id)}')"><span>${esc(v.plate)}</span><span class="sub">${esc(v.type)}${v.code ? ' · كود ' + esc(v.code) : ''}</span></button>`).join('');
+                const rentalHtml = `<button type="button" class="combo-item${cur === 'RENTAL' ? ' selected' : ''}" onclick="selectVehicle('RENTAL')"><span>➕ سيارة إيجار</span><span class="sub">إدخال يدوي</span></button>`;
+                dd.innerHTML = (list.length ? itemsHtml : '<div class="combo-empty">لا توجد سيارة مطابقة</div>') + `<div class="border-t border-[#f3d9de] mt-1 pt-1">${rentalHtml}</div>`;
+            }
+            if (!skipChange) onVehicleChange();
+        }
+        function filterDrivers(skipChange) {
+            const dd = $('f_driver_dd');
+            const cur = $('f_driver')?.value || '';
+            const rawQ = $('f_dsearch')?.value || '';
+            const curD = cur && cur !== 'MANUAL' ? DATA.drivers.find((x) => String(x.code) === String(cur)) : null;
+            const isExactCur = curD && driverLabel(curD) === rawQ;
+            const q = isExactCur ? '' : normQ(rawQ);
+            const list = DATA.drivers.filter((d) => !q || normQ(d.code).includes(q) || normQ(d.name).includes(q));
+            if (dd) {
+                const itemsHtml = list.map((d) => `<button type="button" class="combo-item${String(cur) === String(d.code) ? ' selected' : ''}" onclick="selectDriver('${esc(String(d.code))}')"><span>${esc(d.name)}</span><span class="sub">كود ${esc(d.code)}</span></button>`).join('');
+                const manualHtml = `<button type="button" class="combo-item${cur === 'MANUAL' ? ' selected' : ''}" onclick="selectDriver('MANUAL')"><span>➕ سائق آخر</span><span class="sub">إدخال يدوي</span></button>`;
+                dd.innerHTML = (list.length ? itemsHtml : '<div class="combo-empty">لا يوجد سائق مطابق</div>') + `<div class="border-t border-[#f3d9de] mt-1 pt-1">${manualHtml}</div>`;
+            }
+            if (!skipChange) onDriverChange();
         }
 
         function isRental() { return $('f_ownership').value === 'Rental' || $('f_vehicle').value === 'RENTAL'; }
@@ -2564,7 +3212,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('rental-plate-box').classList.toggle('hidden', !r);
             $('rental-rate-box').classList.toggle('hidden', !r);
             $('rental-days-box').classList.toggle('hidden', !r);
-            $('fleet-cost-box').classList.toggle('hidden', r);
+            $('fleet-cost-box').classList.add('hidden');
             syncDeliveryUi();
             const curRenDel = isRentalDeliveryActive();
             if (prevRenDel !== curRenDel) {
@@ -2742,6 +3390,57 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function branchDatalist() {
             return DATA.branches.map((b) => `<option value="${esc(b.name)}">`).join('');
         }
+        function onPointBranchComboInput(i, value) {
+            const clr = $('pt-branch-clr-' + i);
+            if (clr) clr.classList.toggle('hidden', !String(value || '').trim());
+            onPointBranchInput(i, value);
+            renderPointBranchDD(i, value);
+            openCombo('pt-branch-dd-' + i, false);
+        }
+        function renderPointBranchDD(i, rawQ) {
+            const dd = $('pt-branch-dd-' + i);
+            if (!dd) return;
+            const inpVal = rawQ !== undefined ? rawQ : ($('pt-branch-inp-' + i)?.value || '');
+            const isExact = state.points[i] && state.points[i].branch === inpVal && DATA.branches.some((b) => b.name === inpVal);
+            const q = isExact ? '' : normQ(inpVal);
+            const list = DATA.branches.filter((b) => !q || normQ(b.name).includes(q) || normQ(b.region).includes(q) || normQ(b.addr).includes(q));
+            if (!list.length) {
+                dd.innerHTML = allowCustomBranch() && inpVal.trim()
+                    ? `<button type="button" class="combo-item" onclick="selectPointBranch(${i}, '${esc(inpVal.trim()).replace(/'/g, "\'")}')"><span>استخدام: ${esc(inpVal.trim())}</span><span class="sub">وجهة مخصصة</span></button>`
+                    : '<div class="combo-empty">لا يوجد فرع مطابق</div>';
+                return;
+            }
+            const groups = {};
+            list.forEach((b) => { (groups[b.region || 'أخرى'] = groups[b.region || 'أخرى'] || []).push(b); });
+            dd.innerHTML = Object.keys(groups).map((r) =>
+                `<div class="combo-group">${esc(r)}</div>` +
+                groups[r].map((b) => `<button type="button" class="combo-item${state.points[i]?.branch === b.name ? ' selected' : ''}" onclick="selectPointBranch(${i}, '${esc(b.name).replace(/'/g, "\'")}')"><span>${esc(b.name)}</span></button>`).join('')
+            ).join('');
+        }
+        function selectPointBranch(i, name) {
+            if (!state.points[i]) return;
+            state.points[i].branch = name;
+            if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
+            else {
+                state.points[i].km = '';
+                state.points[i].est = true;
+                recalcEstimates();
+            }
+            closeAllCombos();
+            renderPoints();
+            updateSummary();
+        }
+        function clearPointBranch(i) {
+            if (!state.points[i]) return;
+            state.points[i].branch = '';
+            state.points[i].km = '';
+            state.points[i].est = true;
+            state.points[i].src = '';
+            renderPoints();
+            updateSummary();
+            const inp = $('pt-branch-inp-' + i);
+            if (inp) { inp.focus(); renderPointBranchDD(i, ''); openCombo('pt-branch-dd-' + i, false); }
+        }
         function onPointBranchInput(i, value) {
             if (!allowCustomBranch()) return;
             const trimmed = String(value || '').trim();
@@ -2788,8 +3487,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 <div class="bg-[#fdf6f7] border border-[#f3d9de] rounded-2xl p-2.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="w-6 h-6 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center" style="background:var(--maroon)">${i + 1}</span>
-                        <input list="branch-list-${i}" value="${esc(p.branch || '')}" placeholder="الفرع أو الوجهة" class="field flex-1 min-w-[180px] !py-2" oninput="onPointBranchInput(${i}, this.value)" onchange="onPointBranchText(${i}, this.value)">
-                        <datalist id="branch-list-${i}">${branchDatalist()}</datalist>
+                        <div class="combo-wrap flex-1 min-w-[180px]">
+                            <div class="combo-input-wrap">
+                                <input id="pt-branch-inp-${i}" type="text" autocomplete="off" value="${esc(p.branch || '')}" placeholder="ابحث أو اختر الفرع / الوجهة..." class="field combo-input !py-2" oninput="onPointBranchComboInput(${i}, this.value)" onfocus="openCombo('pt-branch-dd-${i}', true)" onkeydown="comboKeydown(event, 'pt-branch-dd-${i}')" onchange="onPointBranchText(${i}, this.value)">
+                                <button type="button" class="combo-clear${p.branch ? '' : ' hidden'}" id="pt-branch-clr-${i}" onclick="clearPointBranch(${i})" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('pt-branch-dd-${i}')">▾</span>
+                            </div>
+                            <div id="pt-branch-dd-${i}" class="combo-dd hidden"></div>
+                        </div>
                         ${isRenDel ? '' : `<input type="number" step="0.1" min="0" value="${p.km === '' ? '' : p.km}" placeholder="كم" ${odoActive ? 'readonly' : ''} class="field !w-24 !py-2 ${odoActive ? '!bg-emerald-50/70 text-emerald-900 font-bold' : ''}" oninput="onPointKm(${i}, this.value)" onchange="commitLeg(${i})">
                         <span class="text-[10px] font-bold px-2 py-0.5 rounded ${p.km !== '' && p.src ? badgeCls : 'hidden'}">${badgeTxt}</span>`}
                         ${state.points.length > 1 ? `<button onclick="removePoint(${i})" class="text-red-600 hover:text-red-800 font-extrabold px-1" title="حذف النقطة">✖</button>` : ''}
@@ -2851,19 +3556,20 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         const validPoints = () => isRentalDeliveryActive() ? state.points.filter((p) => p.branch) : state.points.filter((p) => p.branch && typeof p.km === 'number' && p.km >= 0);
-        const costParams = () => ({ rental: isRental(), costPerKm: parseFloat($('f_costPerKm').value), dailyRate: parseFloat($('f_dailyRate').value), days: parseInt($('f_days').value, 10) });
+        const costParams = () => ({ rental: isRental(), costPerKm: Number(CONFIG.defaultCostPerKm) || 6.5, dailyRate: parseFloat($('f_dailyRate').value), days: parseInt($('f_days').value, 10) });
 
         function updateSummary() {
             const pts = validPoints();
-            const allocPts = pts.filter((p) => !isExitPoint(p.branch));
+            const isTransfer = isWarehouseTransfer($('f_op') ? $('f_op').value : '');
+            const allocPts = isTransfer ? pts : pts.filter((p) => !isExitPoint(p.branch));
             const isDel = isDeliveryOrder();
             const isRenDel = isDel && isRental();
             const odoActive = isDeliveryOdoActive();
             syncDeliveryUi();
-            const excludedKm = isRenDel ? 0 : pts.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
+            const excludedKm = (isRenDel || isTransfer) ? 0 : pts.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
             const outboundKm = isRenDel ? 0 : pts.reduce((s, p) => s + p.km, 0);
-            const returnKm = (odoActive || isRenDel) ? 0 : calculateReturnKm($('f_source').value, allocPts.length ? allocPts : pts);
-            const km = isRenDel ? 0 : (odoActive ? getDeliveryTotalKm() : round2(outboundKm + returnKm));
+            const returnKm = (odoActive || isRenDel || isTransfer) ? 0 : calculateReturnKm($('f_source').value, allocPts.length ? allocPts : pts, $('f_op') ? $('f_op').value : '');
+            const km = isRenDel ? 0 : (odoActive ? getDeliveryTotalKm() : (isTransfer ? round2(outboundKm) : round2(outboundKm + returnKm)));
             const c = costParams();
             const cost = round2(c.rental ? ((c.dailyRate > 0 && c.days > 0) ? c.dailyRate * c.days : 0) : ((c.costPerKm > 0) ? km * c.costPerKm : 0));
             const count = allocPts.length;
@@ -2871,6 +3577,19 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('s_points').textContent = count;
             $('s_km').textContent = fmt(km);
             $('s_cost').textContent = fmt(cost);
+            const modeNote = $('s_mode_note');
+            if (modeNote) {
+                if (isTransfer) {
+                    modeNote.textContent = `🏭 نقل بين المخازن — ذهاب فقط (بدون عودة) · تُحمّل المسافة والتكلفة على: ${WAREHOUSE_COST_CENTER}`;
+                    modeNote.classList.remove('hidden');
+                } else {
+                    modeNote.classList.add('hidden');
+                }
+            }
+            if (isTransfer && pts.length > 0) {
+                $('s_alloc').innerHTML = `<div class="flex justify-between"><span class="font-bold">🏭 ${esc(WAREHOUSE_COST_CENTER)}</span><span>${fmt(km)} كم (ذهاب فقط) ← <b>${fmt(cost)} ج.م</b></span></div>`;
+                return;
+            }
             if (isRenDel && count > 0) {
                 let accCost = 0;
                 $('s_alloc').innerHTML = allocPts.map((p, idx) => {
@@ -2922,12 +3641,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('trip-submit-btn').textContent = '✅ حفظ الرحلة';
             $('cancel-edit-btn').classList.add('hidden');
             $('cancel-edit-btn2').classList.add('hidden');
-            $('f_vsearch').value = '';
-            $('f_dsearch').value = '';
-            filterVehicles();
-            filterDrivers();
             $('f_vehicle').value = '';
             $('f_driver').value = '';
+            $('f_vsearch').value = '';
+            $('f_dsearch').value = '';
+            if ($('f_vsearch_clear')) $('f_vsearch_clear').classList.add('hidden');
+            if ($('f_dsearch_clear')) $('f_dsearch_clear').classList.add('hidden');
+            filterVehicles(true);
+            filterDrivers(true);
             onVehicleChange();
             onDriverChange();
             $('f_notes').value = '';
@@ -3066,12 +3787,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 $('f_days').value = t.days || 1;
             } else {
                 $('f_vehicle').value = t.vehicleId;
-                $('f_costPerKm').value = t.costPerKm || CONFIG.defaultCostPerKm;
+                $('f_costPerKm').value = CONFIG.defaultCostPerKm;
             }
+            syncVehicleDisplay();
             onVehicleChange();
 
             $('f_dsearch').value = '';
-            filterDrivers();
+            filterDrivers(true);
             const drvExists = t.driverCode && DATA.drivers.some((d) => String(d.code) === String(t.driverCode));
             if (drvExists) {
                 $('f_driver').value = String(t.driverCode);
@@ -3079,6 +3801,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 $('f_driver').value = 'MANUAL';
                 $('f_driverManual').value = t.driverName || '';
             }
+            syncDriverDisplay();
             onDriverChange();
 
             const editIsRenDel = t.opType === 'توصيل طلبات' && (t.vehicleId === 'RENTAL' || t.ownership === 'Rental');
@@ -3095,7 +3818,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function deleteTrip(id) {
-            if (!can('trip:delete')) { showToast('غير مصرح بحذف الرحلات', 'error'); return; }
+            if (!can('trip:delete')) { showToast('حذف الرحلة متاح لمدير الأسطول فقط', 'error'); return; }
             openConfirm('حذف الرحلة', 'هل تريد حذف هذه الرحلة نهائياً؟', () => {
                 trips = trips.filter((t) => t.id !== id); persist(); refreshCurrent(); showToast('تم حذف الرحلة', 'info');
             });
@@ -3118,7 +3841,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 trips,
                 master: { vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors },
                 legs,
-                sources: CONFIG.sources
+                driverHours,
+                sources: CONFIG.sources,
+                settings: {
+                    costPerKm: CONFIG.defaultCostPerKm,
+                    costPerKmUpdatedAt: appSettings.costPerKmUpdatedAt || '',
+                    managerPin: CONFIG.roles.manager.pin
+                }
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -3169,6 +3898,20 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                                 }
                             });
                             try { localStorage.setItem(SRC_KEY, JSON.stringify(sc)); } catch (e) {}
+                        }
+                        if (data.settings && typeof data.settings === 'object') {
+                            if (Number(data.settings.costPerKm) > 0) {
+                                CONFIG.defaultCostPerKm = round2(Number(data.settings.costPerKm));
+                                appSettings.costPerKm = CONFIG.defaultCostPerKm;
+                            }
+                            if (typeof data.settings.costPerKmUpdatedAt === 'string') {
+                                appSettings.costPerKmUpdatedAt = data.settings.costPerKmUpdatedAt;
+                            }
+                            if (data.settings.managerPin && String(data.settings.managerPin).trim().length >= 4) {
+                                CONFIG.roles.manager.pin = String(data.settings.managerPin).trim();
+                                appSettings.managerPin = CONFIG.roles.manager.pin;
+                            }
+                            persistSettings({ skipCloud: true });
                         }
                         scheduleCloudPush({ explicitClear: trips.length === 0 });
                         initForm();
@@ -3393,36 +4136,51 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         // ==================== لوحة الإدارة ====================
         function setKpiMode(m) { state.kpiMode = m; document.querySelectorAll('#seg-kpi button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderDash(); }
         function setDayMode(m) { state.dayMode = m; document.querySelectorAll('#seg-day button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderDash(); }
+        function setDashTab(t) {
+            state.dashTab = t || 'overview';
+            document.querySelectorAll('#dash-tabs .dtab').forEach((b) => b.classList.toggle('on', b.dataset.dtab === state.dashTab));
+            renderDash();
+        }
+        function kpiClick(label, icon, valueHtml, sub, dark, subColor, dtab) {
+            return `<div class="kpi clickable ${dark ? 'dark' : ''}" onclick="setDashTab('${dtab}')" title="اضغط لعرض التفاصيل"><div class="kpi-top"><span class="kpi-l">${label}</span><span class="kpi-ic">${icon}</span></div><div class="kpi-v">${valueHtml}</div>${sub ? `<div class="kpi-s" ${subColor ? `style="color:${subColor}"` : ''}>${sub}</div>` : ''}</div>`;
+        }
 
         function renderDash() {
             if (!can('dash:view')) return;
+            renderManagerCostCard();
+            updateCloudStorageMeter();
+
+            const dtab = state.dashTab || 'overview';
+            document.querySelectorAll('#dash-tabs .dtab').forEach((b) => b.classList.toggle('on', b.dataset.dtab === dtab));
+            if ($('dash-settings-panel')) $('dash-settings-panel').classList.toggle('hidden', dtab !== 'settings');
+            if ($('dash-driverkm-panel')) $('dash-driverkm-panel').classList.toggle('hidden', dtab !== 'driverkm');
+            if ($('kpiB')) $('kpiB').classList.toggle('hidden', dtab !== 'overview');
 
             const ref = $('d_date').value || todayStr();
             const A = scoped(modeFilter(trips, state.kpiMode, ref));
             const aFleet = A.filter((t) => t.ownership === 'Fleet').reduce((s, t) => s + t.totalCost, 0);
             const aRent = A.filter((t) => t.ownership === 'Rental').reduce((s, t) => s + t.totalCost, 0);
-            const aKm = A.reduce((s, t) => s + t.totalKm, 0), aPts = A.reduce((s, t) => s + t.pointsCount, 0);
             $('kpiA').innerHTML =
-                kpi('إجمالي الرحلات', '🚚', fmt0(A.length), '', false, '#059669') +
-                kpi('تكلفة سيارات الأسطول', '⛽', money(aFleet, '#be123c'), '', false, '#be123c') +
-                kpi('تكلفة سيارات الإيجار', '🚛', money(aRent, '#b45309'), '', false, '#b45309') +
-                kpi('إجمالي تكلفة النقل', '⚖️', money(aFleet + aRent), '', true);
+                kpiClick('إجمالي الرحلات', '🚚', fmt0(A.length), '', false, '#059669', 'overview') +
+                kpiClick('تكلفة سيارات الأسطول', '⛽', money(aFleet, '#be123c'), '', false, '#be123c', 'costs') +
+                kpiClick('تكلفة سيارات الإيجار', '🚛', money(aRent, '#b45309'), '', false, '#b45309', 'costs') +
+                kpiClick('إجمالي تكلفة النقل', '⚖️', money(aFleet + aRent), '', true, '', 'costs');
 
             const B = scoped(modeFilter(trips, state.dayMode, ref));
             const modeLbl = { day: 'اليوم', month: 'الشهر', all: 'الفترة' }[state.dayMode];
-            const bKm = B.reduce((s, t) => s + t.totalKm, 0), bCost = B.reduce((s, t) => s + t.totalCost, 0), bPts = B.reduce((s, t) => s + t.pointsCount, 0);
+            const bKm = B.reduce((s, t) => s + t.totalKm, 0), bCost = B.reduce((s, t) => s + t.totalCost, 0);
 
             const activeBranches = DATA.branches.filter((b) => !isExitPoint(b.name));
             const visits = {};
             activeBranches.forEach((b) => { visits[b.name] = 0; });
-            B.forEach((t) => t.points.filter((p) => !isExitPoint(p.branch)).forEach((p) => { visits[p.branch] = (visits[p.branch] || 0) + 1; }));
+            B.forEach((t) => (t.allocations || []).forEach((a) => { if (a.branch) visits[a.branch] = (visits[a.branch] || 0) + 1; }));
             const served = Object.entries(visits).filter(([, v]) => v > 0);
 
             $('kpiB').innerHTML =
-                kpi('إجمالي رحلات ' + modeLbl, '🛣️', fmt0(B.length), '', false, '#059669') +
-                kpi('التكلفة ' + (state.dayMode === 'day' ? 'اليومية' : '') + ' للنقل', '💵', money(bCost, '#be123c'), '', false, '#be123c') +
-                kpi('إجمالي الكيلومترات', '📏', fmt(bKm, 1) + ' <small>كم</small>', '', false) +
-                kpi('الفروع المخدومة ' + modeLbl, '🏪', fmt0(served.length), '', true);
+                kpiClick('إجمالي رحلات ' + modeLbl, '🛣️', fmt0(B.length), '', false, '#059669', 'sources') +
+                kpiClick('التكلفة ' + (state.dayMode === 'day' ? 'اليومية' : '') + ' للنقل', '💵', money(bCost, '#be123c'), '', false, '#be123c', 'costs') +
+                kpiClick('إجمالي الكيلومترات', '📏', fmt(bKm, 1) + ' <small>كم</small>', '', false, '', 'vehicles') +
+                kpiClick('الفروع المخدومة ' + modeLbl, '🏪', fmt0(served.length), '', true, '', 'ranking');
 
             const bySrc = {};
             B.forEach((t) => { const o = bySrc[t.source] = bySrc[t.source] || { trips: 0, cost: 0 }; o.trips++; o.cost += t.totalCost; });
@@ -3471,17 +4229,81 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const vrows = Object.entries(byVeh).sort((a, b) => b[1].km - a[1].km);
 
             const dayName = new Date(ref + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long' });
-            const title = state.dayMode === 'day' ? `تقرير الرحلات والفروع — يوم ${ref} (${dayName})` : state.dayMode === 'month' ? `تقرير الرحلات والفروع — شهر ${ref.slice(0, 7)}` : 'تقرير الرحلات والفروع — كل الفترات';
+            const title = state.dayMode === 'day' ? `يوم ${ref} (${dayName})` : state.dayMode === 'month' ? `شهر ${ref.slice(0, 7)}` : 'كل الفترات';
             const hubNote = state.hub ? ` · الفرع: ${esc(state.hub)}` : '';
 
-            $('analysis').innerHTML = `
-                <div class="panel">
-                    <h3 class="text-lg font-extrabold mb-1">${title}${hubNote}</h3>
-                    
-                </div>
+            if (dtab === 'settings') {
+                $('analysis').innerHTML = '';
+                return;
+            }
+            if (dtab === 'driverkm') {
+                $('analysis').innerHTML = '';
+                renderDriverKmTab();
+                return;
+            }
 
+            if (dtab === 'overview') {
+                const topBranch = prow[0];
+                const topVeh = vrows[0];
+                const zeroCount = allV.filter(([, v]) => v === 0).length;
+                const rateNow = fmt(Number(CONFIG.defaultCostPerKm) || 6.5, 2);
+                const cloudPct = $('dash-cloud-pct')?.textContent || '0%';
+                $('analysis').innerHTML = `
+                    <div class="panel !py-3 !px-4 flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-sm font-extrabold">📌 ملخص تقرير الرحلات والفروع — ${title}${hubNote}</div>
+                        <span class="text-[11px] font-bold text-stone-500">اضغط على أي بطاقة أو تبويب لفتح التفاصيل</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <button type="button" class="sum-card" onclick="setDashTab('sources')">
+                            <div class="sc-head"><span class="sc-title">📍 مواقع الخروج</span><span class="ic-sq">1</span></div>
+                            <div class="sc-val">${topSrc ? esc(topSrc[0]) : '—'}</div>
+                            <div class="sc-desc">${topSrc ? `الأعلى خروجاً بـ ${topSrc[1].trips} رحلة من إجمالي ${srcRows.length} موقع خروج` : 'لا توجد رحلات في هذه الفترة'}</div>
+                            <span class="sc-link">فتح التفاصيل ←</span>
+                        </button>
+                        <button type="button" class="sum-card" onclick="setDashTab('ranking')">
+                            <div class="sc-head"><span class="sc-title">🏆 أعلى وأقل الفروع</span><span class="ic-sq">2</span></div>
+                            <div class="sc-val">${top5.length ? esc(top5[0][0]) : '—'}</div>
+                            <div class="sc-desc">${served.length ? `الأعلى: ${top5[0][1]} رحلة · إجمالي المخدوم: ${served.length} فرع` : 'لا توجد بيانات فروع حالياً'}</div>
+                            <span class="sc-link">فتح التفاصيل ←</span>
+                        </button>
+                        <button type="button" class="sum-card" onclick="setDashTab('buckets')">
+                            <div class="sc-head"><span class="sc-title">🗂️ تصنيف الفروع</span><span class="ic-sq">3</span></div>
+                            <div class="sc-val">${fmt0(activeBranches.length)} فرع</div>
+                            <div class="sc-desc">موزعة على 4 فئات · فروع بدون رحلات: ${zeroCount} فرع</div>
+                            <span class="sc-link">فتح التفاصيل ←</span>
+                        </button>
+                        <button type="button" class="sum-card" onclick="setDashTab('costs')">
+                            <div class="sc-head"><span class="sc-title">💰 تكلفة الفروع</span><span class="ic-sq">4</span></div>
+                            <div class="sc-val">${fmt(bCost)} ج.م</div>
+                            <div class="sc-desc">${topBranch ? `الأعلى تكلفة: ${esc(topBranch.b)} (${fmt(topBranch.total)} ج.م)` : 'لا توجد تكاليف مسجلة في هذه الفترة'}</div>
+                            <span class="sc-link">فتح التفاصيل ←</span>
+                        </button>
+                        <button type="button" class="sum-card" onclick="setDashTab('vehicles')">
+                            <div class="sc-head"><span class="sc-title">🚚 أداء السيارات</span><span class="ic-sq">5</span></div>
+                            <div class="sc-val">${vrows.length} سيارة عاملة</div>
+                            <div class="sc-desc">${topVeh ? `الأعلى مسافة: ${esc(topVeh[0])} (${fmt(topVeh[1].km)} كم)` : 'لا توجد حركة سيارات في هذه الفترة'}</div>
+                            <span class="sc-link">فتح التفاصيل ←</span>
+                        </button>
+                        <button type="button" class="sum-card" onclick="setDashTab('driverkm')">
+                            <div class="sc-head"><span class="sc-title">⏱️ كم السائقين الشهري</span><span class="ic-sq">6</span></div>
+                            <div class="sc-val">${DATA.drivers.length} سائق</div>
+                            <div class="sc-desc">تقرير الكيلومتر والساعات والمعدل الشهري (بند 2) · تصدير Excel</div>
+                            <span class="sc-link">فتح التقرير ←</span>
+                        </button>
+                        <button type="button" class="sum-card" onclick="setDashTab('settings')">
+                            <div class="sc-head"><span class="sc-title">⚙️ الإعدادات والسحابة</span><span class="ic-sq">7</span></div>
+                            <div class="sc-val">${rateNow} ج.م/كم</div>
+                            <div class="sc-desc">تعديل سعر الكيلومتر الشهري · استهلاك السحابة: ${esc(cloudPct)}</div>
+                            <span class="sc-link">فتح التفاصيل ←</span>
+                        </button>
+                    </div>`;
+                return;
+            }
+
+            if (dtab === 'sources') {
+                $('analysis').innerHTML = `
                 <div class="panel">
-                    <div class="sec-title mb-3"><span class="ic-sq">1</span>توزيع الرحلات حسب موقع الخروج</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">📍</span>توزيع الرحلات حسب موقع الخروج — ${title}${hubNote}</div>
                     ${totalTrips ? `
                     <div class="flex flex-wrap items-center gap-6">
                         <div class="donut" style="background:${donutBg}"><div class="donut-c"><span class="text-2xl font-extrabold">${totalTrips}</span><span class="text-[11px] text-stone-500">رحلة</span></div></div>
@@ -3494,36 +4316,54 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     </div>
                     <div class="mt-4 text-xs rounded-xl p-3 border-r-4" style="background:#fff8f0;border-color:#d97706">أعلى موقع خروج: <b>${esc(topSrc[0])}</b> (${topSrc[1].trips} رحلة — ${fmt(topSrc[1].trips / totalTrips * 100, 1)}%) · عدد السيارات العاملة: <b>${Object.keys(byVeh).length}</b></div>`
                     : '<p class="text-center text-stone-400 py-6">لا توجد رحلات في هذه الفترة</p>'}
-                </div>
+                </div>`;
+                return;
+            }
 
+            if (dtab === 'ranking') {
+                $('analysis').innerHTML = `
                 <div class="panel">
-                    <div class="sec-title mb-3"><span class="ic-sq">2</span>أعلى 5 فروع وأقل 5 فروع استقبالاً للرحلات</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">🏆</span>أعلى 5 فروع وأقل 5 فروع استقبالاً للرحلات — ${title}${hubNote}</div>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                         <div class="overflow-x-auto"><p class="text-sm font-extrabold text-emerald-700 mb-2">أعلى 5 فروع</p>
                             <table class="tbl w-full text-right text-sm"><thead><tr><th class="p-2">#</th><th class="p-2">اسم الفرع</th><th class="p-2">العدد</th><th class="p-2">النسبة (%)</th></tr></thead><tbody>${rankTbl(top5)}</tbody></table></div>
                         <div class="overflow-x-auto"><p class="text-sm font-extrabold text-red-700 mb-2">أقل 5 فروع${served.length ? ` (من ${minCount} فروع بـ ${minV} رحلة)` : ''}</p>
                             <table class="tbl w-full text-right text-sm"><thead><tr><th class="p-2">#</th><th class="p-2">اسم الفرع</th><th class="p-2">العدد</th><th class="p-2">النسبة (%)</th></tr></thead><tbody>${rankTbl(bottom5)}</tbody></table></div>
                     </div>
-                </div>
+                </div>`;
+                return;
+            }
 
+            if (dtab === 'buckets') {
+                $('analysis').innerHTML = `
                 <div class="panel overflow-x-auto">
-                    <div class="sec-title mb-3"><span class="ic-sq">3</span>تصنيف الفروع حسب فئات عدد الرحلات</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">🗂️</span>تصنيف الفروع حسب فئات عدد الرحلات — ${title}${hubNote}</div>
                     <table class="tbl w-full text-right text-sm min-w-[560px]"><thead><tr><th class="p-2.5 rounded-tr-xl">فئة عدد الرحلات</th><th class="p-2.5">عدد الفروع</th><th class="p-2.5">النسبة (%)</th><th class="p-2.5 rounded-tl-xl">التفصيل</th></tr></thead><tbody>${bucketRows}</tbody></table>
-                </div>
+                </div>`;
+                return;
+            }
 
+            if (dtab === 'costs') {
+                $('analysis').innerHTML = `
                 <div class="panel overflow-x-auto">
-                    <div class="sec-title mb-3"><span class="ic-sq">4</span>تكلفة النقل الموزعة على الفروع</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">💰</span>تكلفة النقل الموزعة على الفروع — ${title}${hubNote}</div>
                     <table class="tbl w-full text-right text-sm min-w-[600px]"><thead><tr><th class="p-2.5 rounded-tr-xl">الفرع</th><th class="p-2.5">كم إضافي</th><th class="p-2.5">أسطول</th><th class="p-2.5">إيجار</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 w-36 rounded-tl-xl"></th></tr></thead><tbody>
                     ${prow.length ? prow.map((r) => `<tr><td class="p-2.5 font-bold">${esc(r.b)}</td><td class="p-2.5">${fmt(r.km)}</td><td class="p-2.5">${fmt(r.fleet)}</td><td class="p-2.5">${fmt(r.rental)}</td><td class="p-2.5 font-extrabold">${fmt(r.total)} ج.م</td><td class="p-2.5"><div class="bar" style="width:${pmax ? Math.max(4, r.total / pmax * 100) : 0}%"></div></td></tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-stone-400">لا توجد بيانات</td></tr>'}
                     </tbody></table>
-                </div>
+                </div>`;
+                return;
+            }
 
+            if (dtab === 'vehicles') {
+                $('analysis').innerHTML = `
                 <div class="panel overflow-x-auto">
-                    <div class="sec-title mb-3"><span class="ic-sq">5</span>أداء السيارات</div>
+                    <div class="sec-title mb-3"><span class="ic-sq">🚚</span>أداء السيارات — ${title}${hubNote}</div>
                     <table class="tbl w-full text-right text-sm min-w-[480px]"><thead><tr><th class="p-2.5 rounded-tr-xl">السيارة</th><th class="p-2.5">النوع</th><th class="p-2.5">الرحلات</th><th class="p-2.5">كم</th><th class="p-2.5 rounded-tl-xl">التكلفة</th></tr></thead><tbody>
                     ${vrows.length ? vrows.map(([pl, v]) => `<tr><td class="p-2.5 font-bold">${esc(pl)}</td><td class="p-2.5">${esc(v.type)}</td><td class="p-2.5">${v.trips}</td><td class="p-2.5">${fmt(v.km)}</td><td class="p-2.5 font-extrabold">${fmt(v.cost)} ج.م</td></tr>`).join('') : '<tr><td colspan="5" class="p-6 text-center text-stone-400">لا توجد بيانات</td></tr>'}
                     </tbody></table>
                 </div>`;
+                return;
+            }
         }
 
         // ==================== مدة الرحلة ====================
@@ -3547,38 +4387,94 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         // ==================== تقرير الفروع ====================
         const REPORT_CREDIT = 'تقرير مستخرج من البرنامج الخاص بحصر حركة الأسطول — إعداد محمد رمضان';
 
-        function populateBranchReportFilters() {
-            const bSel = $('b_branch'), vSel = $('b_vehicle'), dSel = $('b_driver');
-            if (!bSel || !vSel || !dSel) return;
-            const curB = bSel.value, curV = vSel.value, curD = dSel.value;
+        let brFilterOptions = { branch: [], vehicle: [], driver: [] };
 
+        function populateBranchReportFilters() {
             const branchSet = new Set();
             DATA.branches.filter((b) => !isExitPoint(b.name)).forEach((b) => branchSet.add(b.name));
             trips.forEach((t) => (t.allocations || []).forEach((a) => { if (a.branch) branchSet.add(a.branch); }));
-            const branches = Array.from(branchSet).sort((a, b) => a.localeCompare(b, 'ar'));
-            bSel.innerHTML = '<option value="">كل الفروع</option>' + branches.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-            if (curB && branchSet.has(curB)) bSel.value = curB;
+            brFilterOptions.branch = Array.from(branchSet).sort((a, b) => a.localeCompare(b, 'ar'));
 
             const vehSet = new Set();
             DATA.vehicles.forEach((v) => { if (v.plate) vehSet.add(v.plate); });
             trips.forEach((t) => { if (t.plate) vehSet.add(t.plate); });
-            const vehicles = Array.from(vehSet).sort((a, b) => a.localeCompare(b, 'ar'));
-            vSel.innerHTML = '<option value="">كل السيارات</option>' + vehicles.map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
-            if (curV && vehSet.has(curV)) vSel.value = curV;
+            brFilterOptions.vehicle = Array.from(vehSet).sort((a, b) => a.localeCompare(b, 'ar'));
 
             const drvSet = new Set();
             DATA.drivers.forEach((d) => { if (d.name) drvSet.add(d.name); });
             trips.forEach((t) => { if (t.driverName) drvSet.add(t.driverName); });
-            const drivers = Array.from(drvSet).sort((a, b) => a.localeCompare(b, 'ar'));
-            dSel.innerHTML = '<option value="">كل السائقين</option>' + drivers.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
-            if (curD && drvSet.has(curD)) dSel.value = curD;
+            brFilterOptions.driver = Array.from(drvSet).sort((a, b) => a.localeCompare(b, 'ar'));
+
+            syncBrFilterDisplays();
+        }
+        function syncBrFilterDisplays() {
+            ['branch', 'vehicle', 'driver'].forEach((k) => {
+                const hid = $('b_' + k), inp = $('b_' + k + '_search'), clr = $('b_' + k + '_clear');
+                if (!hid || !inp) return;
+                if (document.activeElement !== inp) inp.value = hid.value || '';
+                if (clr) clr.classList.toggle('hidden', !(hid.value || inp.value).trim());
+            });
+        }
+        function renderBrFilterDD(kind, fromFocus) {
+            const hid = $('b_' + kind), inp = $('b_' + kind + '_search'), dd = $('b_' + kind + '_dd'), clr = $('b_' + kind + '_clear');
+            if (!hid || !inp || !dd) return;
+            const rawQ = inp.value || '';
+            if (!fromFocus && hid.value && hid.value !== rawQ) {
+                hid.value = '';
+                renderBranchReport();
+            }
+            if (clr) clr.classList.toggle('hidden', !rawQ.trim());
+            const q = (fromFocus && hid.value && hid.value === rawQ) ? '' : normQ(rawQ);
+            const all = brFilterOptions[kind] || [];
+            const filtered = all.filter((val) => {
+                if (!q) return true;
+                if (normQ(val).includes(q)) return true;
+                if (kind === 'vehicle') {
+                    const v = DATA.vehicles.find((x) => x.plate === val);
+                    return !!(v && (normQ(v.code).includes(q) || normQ(v.type).includes(q)));
+                }
+                if (kind === 'driver') {
+                    const d = DATA.drivers.find((x) => x.name === val);
+                    return !!(d && normQ(d.code).includes(q));
+                }
+                return false;
+            });
+            const allLbl = kind === 'branch' ? 'كل الفروع' : (kind === 'vehicle' ? 'كل السيارات' : 'كل السائقين');
+            const headHtml = `<button type="button" class="combo-item${!hid.value ? ' selected' : ''}" onclick="selectBrFilter('${kind}', '')"><span>${allLbl}</span><span class="sub">عرض الكل</span></button>`;
+            const listHtml = filtered.slice(0, 60).map((val) => {
+                let sub = '';
+                if (kind === 'vehicle') {
+                    const v = DATA.vehicles.find((x) => x.plate === val);
+                    if (v) sub = `${v.type || ''}${v.code ? ' · كود ' + v.code : ''}`;
+                } else if (kind === 'driver') {
+                    const d = DATA.drivers.find((x) => x.name === val);
+                    if (d && d.code) sub = `كود ${d.code}`;
+                }
+                return `<button type="button" class="combo-item${hid.value === val ? ' selected' : ''}" onclick="selectBrFilter('${kind}', '${esc(val).replace(/'/g, "\'")}')"><span>${esc(val)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</button>`;
+            }).join('');
+            dd.innerHTML = headHtml + (listHtml || '<div class="combo-empty">لا توجد نتائج مطابقة</div>');
+            openCombo('b_' + kind + '_dd', false);
+        }
+        function selectBrFilter(kind, value) {
+            const hid = $('b_' + kind), inp = $('b_' + kind + '_search'), clr = $('b_' + kind + '_clear');
+            if (hid) hid.value = value || '';
+            if (inp) inp.value = value || '';
+            if (clr) clr.classList.toggle('hidden', !value);
+            closeAllCombos();
+            renderBranchReport();
+        }
+        function clearBrFilter(kind) {
+            selectBrFilter(kind, '');
         }
 
         function resetBranchReportFilters() {
             if ($('b_group')) $('b_group').value = 'branch';
-            if ($('b_branch')) $('b_branch').value = '';
-            if ($('b_vehicle')) $('b_vehicle').value = '';
-            if ($('b_driver')) $('b_driver').value = '';
+            ['branch', 'vehicle', 'driver'].forEach((k) => {
+                if ($('b_' + k)) $('b_' + k).value = '';
+                if ($('b_' + k + '_search')) $('b_' + k + '_search').value = '';
+                if ($('b_' + k + '_clear')) $('b_' + k + '_clear').classList.add('hidden');
+            });
+            closeAllCombos();
             renderBranchReport();
         }
 
@@ -3694,7 +4590,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         </div>
                     </div>
                     <table>
-                        <thead><tr><th class="num">#</th><th>التاريخ</th>${groupBy === 'driver' ? '<th>الوجهات</th>' : '<th>السائق</th>'}${groupBy === 'vehicle' ? '<th>الوجهات</th>' : '<th>السيارة</th>'}<th>نقطة الانطلاق</th><th>مدة الرحلة</th><th>المسافة</th><th>المشرف المسجل</th><th>التكلفة المحملة</th></tr></thead>
+                        <thead><tr><th class="num">#</th><th>التاريخ</th>${groupBy === 'driver' ? '<th>الوجهات</th>' : '<th>السائق</th>'}${groupBy === 'vehicle' ? '<th>الوجهات</th>' : '<th>السيارة</th>'}<th>نقطة الانطلاق</th><th>مدة الرحلة</th><th>المسافة</th><th>المشرف المسجل</th><th>التكلفة المحملة</th>${can('trip:delete') ? '<th class="no-print">حذف</th>' : ''}</tr></thead>
                         <tbody>${r.rows.map((x, j) => `<tr>
                             <td class="num">${j + 1}</td>
                             <td dir="ltr">${esc(x.t.date)}</td>
@@ -3704,7 +4600,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             <td>${fmtDur(x.t.durationMin)}</td>
                             <td><b>${isRenDelTrip(x.t) ? '—' : c2(x.km) + ' كم'}</b></td>
                             <td>${esc(x.t.createdBy || '—')}</td>
-                            <td>${c2(x.cost)} ج.م</td></tr>`).join('')}</tbody>
+                            <td>${c2(x.cost)} ج.م</td>${can('trip:delete') ? `<td class="no-print"><button type="button" onclick="deleteTripByIndex(${trips.findIndex((z) => z.id === x.t.id)})" class="text-red-600 hover:text-red-800 font-bold" title="حذف الرحلة">🗑️</button></td>` : ''}</tr>`).join('')}</tbody>
                     </table>
                 </div>`).join('');
 
@@ -3763,6 +4659,41 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         // ==================== التقارير ====================
+        function onReportsSearchInput(v) {
+            if ($('r_q_clear')) $('r_q_clear').classList.toggle('hidden', !String(v || '').trim());
+            renderReports();
+            renderReportsSearchDD();
+            openCombo('r_q_dd', false);
+        }
+        function clearReportsSearch() {
+            if ($('r_q')) { $('r_q').value = ''; $('r_q').focus(); }
+            if ($('r_q_clear')) $('r_q_clear').classList.add('hidden');
+            renderReports();
+            renderReportsSearchDD();
+            openCombo('r_q_dd', false);
+        }
+        function renderReportsSearchDD() {
+            const dd = $('r_q_dd');
+            if (!dd) return;
+            const q = normQ($('r_q')?.value || '');
+            const vehs = DATA.vehicles.filter((x) => !q || normQ(x.plate).includes(q) || normQ(x.code).includes(q) || normQ(x.type).includes(q)).slice(0, 8);
+            const drvs = DATA.drivers.filter((x) => !q || normQ(x.name).includes(q) || normQ(x.code).includes(q)).slice(0, 8);
+            const brs = DATA.branches.filter((x) => !isExitPoint(x.name) && (!q || normQ(x.name).includes(q))).slice(0, 6);
+            const ops = CONFIG.opTypes.filter((o) => !q || normQ(o).includes(q));
+            let h = '';
+            if (vehs.length) h += `<div class="combo-group">🚚 السيارات</div>` + vehs.map((x) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(x.plate).replace(/'/g, "\'")}')"><span>${esc(x.plate)}</span><span class="sub">${esc(x.type)}${x.code ? ' · كود ' + esc(x.code) : ''}</span></button>`).join('');
+            if (drvs.length) h += `<div class="combo-group">👤 السائقون</div>` + drvs.map((x) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span><span class="sub">${x.code ? 'كود ' + esc(x.code) : ''}</span></button>`).join('');
+            if (brs.length) h += `<div class="combo-group">🏪 الفروع</div>` + brs.map((x) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span></button>`).join('');
+            if (ops.length) h += `<div class="combo-group">⚙️ نوع التشغيل</div>` + ops.map((o) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(o).replace(/'/g, "\'")}')"><span>${esc(o)}</span></button>`).join('');
+            dd.innerHTML = h || '<div class="combo-empty">لا توجد نتائج مطابقة</div>';
+        }
+        function selectReportsSearch(val) {
+            if ($('r_q')) $('r_q').value = val || '';
+            if ($('r_q_clear')) $('r_q_clear').classList.toggle('hidden', !val);
+            closeAllCombos();
+            renderReports();
+        }
+
         function reportTrips() {
             const from = $('r_from').value, to = $('r_to').value, own = $('r_own').value, q = $('r_q').value.trim().toLowerCase();
             return scoped(trips).filter((t) => {
@@ -3845,7 +4776,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function askClear() {
-            if (!(can('data:manage') || can('trip:delete') || can('trip:create'))) { showToast('غير مصرح بمسح الرحلات', 'error'); return; }
+            if (!can('trip:delete')) { showToast('مسح الرحلات متاح لمدير الأسطول فقط', 'error'); return; }
             openConfirm('مسح الرحلات', 'هل أنت متأكد من مسح جميع الرحلات المسجلة؟ لا يمكن التراجع.', () => {
                 trips = []; userCleared = true; persist({ explicitClear: true }); refreshCurrent(); showToast('تم مسح جميع الرحلات بنجاح', 'info');
             });
@@ -3913,6 +4844,391 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             showToast(`تم تصدير التقرير (${list.length} رحلة)`, 'success');
         }
 
+
+        // ==================== استيراد قواعد البيانات من Excel / CSV ====================
+        function downloadMasterTemplate() {
+            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); return; }
+            const e = state.adminEntity;
+            const templates = {
+                vehicles: { file: 'Template_Vehicles.xlsx', sheet: 'السيارات', rows: [['رقم اللوحة', 'نوع السيارة', 'الموديل', 'الكود'], ['أ ب ج 1234', 'Jumbo 7000', 2024, 90]] },
+                drivers: { file: 'Template_Drivers.xlsx', sheet: 'السائقون', rows: [['الكود', 'الاسم', 'عدد ساعات العمل'], [4210, 'اسم السائق تجريبي', 160]] },
+                branches: { file: 'Template_Branches.xlsx', sheet: 'الفروع', rows: [['اسم الفرع', 'العنوان', 'المنطقة', 'خط العرض', 'خط الطول'], ['فرع تجريبي', 'العنوان هنا', 'القاهرة', 30.05, 31.24]] },
+                supervisors: { file: 'Template_Supervisors.xlsx', sheet: 'المشرفون', rows: [['اسم المشرف', 'اسم المستخدم', 'الرقم السري'], ['اسم المشرف', '9999', '1234']] }
+            };
+            const t = templates[e] || templates.drivers;
+            const ws = XLSX.utils.aoa_to_sheet(t.rows);
+            ws['!cols'] = t.rows[0].map(() => ({ wch: 22 }));
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, ws, t.sheet);
+            XLSX.writeFile(wb, t.file);
+            showToast('تم تحميل نموذج ' + t.sheet, 'success');
+        }
+
+        function importMasterExcel(event) {
+            if (!can('data:manage')) { showToast('غير مصرح بإدارة البيانات', 'error'); return; }
+            const file = event.target.files[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); event.target.value = ''; return; }
+            const e = state.adminEntity;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const wb = XLSX.read(ev.target.result, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    if (!aoa || !aoa.length) { showToast('الملف فارغ', 'warn'); return; }
+
+                    // البحث عن صف العناوين في أول 8 صفوف (لتجاوز العناوين المدمجة مثل الصف 1 في شيت كم السائقين)
+                    const headerKeysMap = {
+                        vehicles: ['رقم اللوحة', 'اللوحة', 'plate', 'نوع السيارة', 'السيارة', 'النوع', 'type'],
+                        drivers: ['الكود', 'كود السائق', 'code', 'الاسم', 'اسم السائق', 'name'],
+                        branches: ['اسم الفرع', 'الفرع', 'branch', 'name', 'العنوان', 'المنطقة'],
+                        supervisors: ['اسم المشرف', 'الاسم', 'name', 'اسم المستخدم', 'username', 'الرقم السري', 'pin']
+                    };
+                    const kw = (headerKeysMap[e] || []).map(normQ);
+                    let headerIdx = 0;
+                    let bestScore = -1;
+                    for (let r = 0; r < Math.min(8, aoa.length); r++) {
+                        const cells = (aoa[r] || []).map((x) => normQ(x));
+                        let sc = 0;
+                        kw.forEach((k) => { if (cells.some((c) => c && (c === k || c.includes(k)))) sc++; });
+                        if (sc > bestScore) { bestScore = sc; headerIdx = r; }
+                    }
+                    const headers = (aoa[headerIdx] || []).map((h) => String(h ?? '').trim());
+                    const colIdx = (aliases) => {
+                        for (const al of aliases) {
+                            const na = normQ(al);
+                            const exact = headers.findIndex((h) => normQ(h) === na);
+                            if (exact >= 0) return exact;
+                        }
+                        for (const al of aliases) {
+                            const na = normQ(al);
+                            const part = headers.findIndex((h) => normQ(h).includes(na));
+                            if (part >= 0) return part;
+                        }
+                        return -1;
+                    };
+
+                    let added = 0, skipped = 0;
+                    const monthKey = $('drvkm_month')?.value || '2026-12';
+                    let hoursUpdated = 0;
+
+                    for (let r = headerIdx + 1; r < aoa.length; r++) {
+                        const row = aoa[r] || [];
+                        const get = (ci) => (ci >= 0 && row[ci] !== undefined && row[ci] !== null ? String(row[ci]).trim() : '');
+                        if (row.every((x) => String(x ?? '').trim() === '')) continue;
+
+                        if (e === 'drivers') {
+                            const iCode = colIdx(['الكود', 'كود السائق', 'كود', 'code']);
+                            const iName = colIdx(['الاسم', 'اسم السائق', 'السائق', 'name']);
+                            const iHrs = colIdx(['عدد ساعات العمل', 'ساعات العمل', 'الساعات', 'hours']);
+                            const codeStr = get(iCode);
+                            const nameStr = get(iName);
+                            if (!nameStr) continue;
+                            if (normQ(nameStr) === normQ('الاجمالي') || normQ(nameStr) === 'total') continue;
+                            const codeVal = codeStr ? (/^\d+$/.test(codeStr) ? parseInt(codeStr, 10) : codeStr) : ('M' + Date.now() + r);
+                            const exists = DATA.drivers.find((d) =>
+                                (codeStr && String(d.code).trim() === codeStr) ||
+                                (!codeStr && normQ(d.name) === normQ(nameStr))
+                            );
+                            if (exists) {
+                                skipped++;
+                            } else {
+                                DATA.drivers.push({ code: codeVal, name: nameStr });
+                                added++;
+                            }
+                            if (iHrs >= 0 && row[iHrs] !== '' && row[iHrs] !== null) {
+                                const hVal = parseFloat(String(row[iHrs]).replace(/[^\d.-]/g, ''));
+                                const targetCode = exists ? String(exists.code) : String(codeVal);
+                                if (!isNaN(hVal) && hVal >= 0 && targetCode) {
+                                    driverHours[monthKey] = driverHours[monthKey] || {};
+                                    driverHours[monthKey][targetCode] = round2(hVal);
+                                    hoursUpdated++;
+                                }
+                            }
+                        } else if (e === 'vehicles') {
+                            const iPlate = colIdx(['رقم اللوحة', 'اللوحة', 'رقم السيارة', 'السيارة', 'plate']);
+                            const iType = colIdx(['نوع السيارة', 'النوع', 'type']);
+                            const iModel = colIdx(['الموديل', 'model']);
+                            const iCode = colIdx(['الكود', 'كود السيارة', 'كود', 'code']);
+                            const plate = get(iPlate);
+                            const type = get(iType) || 'نقل';
+                            if (!plate || normQ(plate) === normQ('الاجمالي')) continue;
+                            if (DATA.vehicles.some((v) => normQ(v.plate) === normQ(plate))) { skipped++; continue; }
+                            const rawModel = get(iModel);
+                            const rawCode = get(iCode);
+                            DATA.vehicles.push({
+                                id: 'V' + Date.now() + r,
+                                plate,
+                                type,
+                                model: rawModel && /^\d+$/.test(rawModel) ? parseInt(rawModel, 10) : '',
+                                code: rawCode ? (/^\d+$/.test(rawCode) ? parseInt(rawCode, 10) : rawCode) : null
+                            });
+                            added++;
+                        } else if (e === 'branches') {
+                            const iName = colIdx(['اسم الفرع', 'الفرع', 'name', 'branch']);
+                            const iAddr = colIdx(['العنوان', 'addr', 'address']);
+                            const iReg = colIdx(['المنطقة', 'region']);
+                            const iLat = colIdx(['خط العرض', 'lat', 'latitude']);
+                            const iLng = colIdx(['خط الطول', 'lng', 'lon', 'longitude']);
+                            const name = get(iName);
+                            if (!name || normQ(name) === normQ('الاجمالي')) continue;
+                            if (DATA.branches.some((b) => normQ(b.name) === normQ(name))) { skipped++; continue; }
+                            DATA.branches.push({
+                                name,
+                                addr: get(iAddr),
+                                region: get(iReg) || 'غير مصنف',
+                                lat: parseFloat(get(iLat)) || null,
+                                lng: parseFloat(get(iLng)) || null
+                            });
+                            added++;
+                        } else if (e === 'supervisors') {
+                            const iName = colIdx(['اسم المشرف', 'الاسم', 'name']);
+                            const iUser = colIdx(['اسم المستخدم', 'الكود', 'username', 'code']);
+                            const iPin = colIdx(['الرقم السري', 'رمز الدخول', 'pin', 'password']);
+                            const name = get(iName);
+                            const username = get(iUser);
+                            const pin = get(iPin) || username || '1234';
+                            if (!name || !username) continue;
+                            if (DATA.supervisors.some((x) => String(x.username).toLowerCase() === username.toLowerCase())) { skipped++; continue; }
+                            DATA.supervisors.push({ id: 'S' + Date.now() + r, name, username, pin });
+                            added++;
+                        }
+                    }
+
+                    if (e === 'drivers') {
+                        DATA.drivers.sort((a, b) => {
+                            const ac = String(a.code || '').trim(), bc = String(b.code || '').trim();
+                            const an = /^\d+$/.test(ac), bn = /^\d+$/.test(bc);
+                            if (an && bn) return parseInt(ac, 10) - parseInt(bc, 10);
+                            if (an) return -1; if (bn) return 1;
+                            return ac.localeCompare(bc, 'ar');
+                        });
+                    }
+                    if (hoursUpdated > 0) persistDriverHours({ skipCloud: true });
+                    persistMaster();
+                    initForm();
+                    renderAdminDB();
+                    const lblMap = { vehicles: 'سيارة', drivers: 'سائق', branches: 'فرع', supervisors: 'مشرف' };
+                    const extra = hoursUpdated ? ` · تحديث ساعات ${hoursUpdated} سائق` : '';
+                    showToast(`✅ تمت إضافة ${added} ${lblMap[e] || 'سجل'} جديد · تخطي ${skipped} مكرر${extra}`, added > 0 || hoursUpdated > 0 ? 'success' : 'warn');
+                } catch (err) {
+                    showToast('تعذر قراءة الملف — تأكد من صيغة Excel/CSV', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // ==================== تقرير الكيلومتر الشهري للسائقين (بند 2) ====================
+        function getDriverKmRows(monthKey) {
+            const mKey = monthKey || ($('drvkm_month')?.value) || '2026-12';
+            const hrsMap = driverHours[mKey] || {};
+            const monthTrips = trips.filter((t) => (t.date || '').slice(0, 7) === mKey);
+
+            // جمع الكيلومترات لكل سائق من رحلات الشهر
+            const kmByCode = {};
+            const kmByName = {};
+            monthTrips.forEach((t) => {
+                const km = Number(t.totalKm) || 0;
+                const c = String(t.driverCode || '').trim();
+                const n = normQ(t.driverName);
+                if (c) kmByCode[c] = round2((kmByCode[c] || 0) + km);
+                else if (n) kmByName[n] = round2((kmByName[n] || 0) + km);
+            });
+
+            return DATA.drivers.slice().sort((a, b) => {
+                const ac = String(a.code || '').trim(), bc = String(b.code || '').trim();
+                const an = /^\d+$/.test(ac), bn = /^\d+$/.test(bc);
+                if (an && bn) return parseInt(ac, 10) - parseInt(bc, 10);
+                if (an) return -1; if (bn) return 1;
+                return ac.localeCompare(bc, 'ar');
+            }).map((d, idx) => {
+                const codeStr = String(d.code || '').trim();
+                const hrs = hrsMap[codeStr] !== undefined ? Number(hrsMap[codeStr]) : '';
+                const tripKm = round2((kmByCode[codeStr] || 0) + (kmByName[normQ(d.name)] || 0));
+                const rate = (hrs !== '' && hrs > 0 && tripKm > 0) ? round2(tripKm / hrs) : null;
+                return { idx: idx + 1, code: codeStr, name: d.name, hrs, km: tripKm, rate };
+            });
+        }
+
+        function onDrvKmSearch(v) {
+            if ($('drvkm_search_clear')) $('drvkm_search_clear').classList.toggle('hidden', !String(v || '').trim());
+            const dd = $('drvkm_search_dd');
+            if (dd) {
+                const q = normQ(v);
+                const list = DATA.drivers.filter((d) => !q || normQ(d.name).includes(q) || normQ(d.code).includes(q)).slice(0, 25);
+                dd.innerHTML = list.length
+                    ? list.map((d) => `<button type="button" class="combo-item" onclick="selectDrvKmSearch('${esc(d.name).replace(/'/g, "\'")}')"><span>${esc(d.name)}</span><span class="sub">كود ${esc(d.code)}</span></button>`).join('')
+                    : '<div class="combo-empty">لا يوجد سائق مطابق</div>';
+                openCombo('drvkm_search_dd', false);
+            }
+            renderDriverKmTab();
+        }
+        function selectDrvKmSearch(val) {
+            if ($('drvkm_search')) $('drvkm_search').value = val;
+            if ($('drvkm_search_clear')) $('drvkm_search_clear').classList.remove('hidden');
+            closeAllCombos();
+            renderDriverKmTab();
+        }
+        function clearDrvKmSearch() {
+            if ($('drvkm_search')) { $('drvkm_search').value = ''; $('drvkm_search').focus(); }
+            if ($('drvkm_search_clear')) $('drvkm_search_clear').classList.add('hidden');
+            renderDriverKmTab();
+        }
+
+        function updateDriverHourInline(codeStr, val) {
+            const mKey = $('drvkm_month')?.value || '2026-12';
+            driverHours[mKey] = driverHours[mKey] || {};
+            if (val === '' || val === null) {
+                delete driverHours[mKey][String(codeStr)];
+            } else {
+                const n = parseFloat(val);
+                if (!isNaN(n) && n >= 0) driverHours[mKey][String(codeStr)] = round2(n);
+            }
+            persistDriverHours();
+            renderDriverKmTab();
+        }
+
+        function renderDriverKmTab() {
+            const body = $('drvkm_body');
+            if (!body) return;
+            const mKey = $('drvkm_month')?.value || '2026-12';
+            const target = parseFloat($('drvkm_target')?.value) || 12;
+            const q = normQ($('drvkm_search')?.value || '');
+            if ($('drvkm_title')) $('drvkm_title').textContent = `شيت الكيلومتر الشهري — بند 2 (الشهر: ${mKey} | المستهدف: ${target} كم/ساعة)`;
+
+            const allRows = getDriverKmRows(mKey);
+            const rows = q ? allRows.filter((r) => normQ(r.name).includes(q) || normQ(r.code).includes(q)) : allRows;
+
+            const totHrs = round2(allRows.reduce((s, r) => s + (Number(r.hrs) || 0), 0));
+            const totKm = round2(allRows.reduce((s, r) => s + (Number(r.km) || 0), 0));
+            const avgRate = (totHrs > 0 && totKm > 0) ? round2(totKm / totHrs) : 0;
+
+            if ($('drvkm_kpis')) {
+                $('drvkm_kpis').innerHTML =
+                    kpi('عدد السائقين', '👤', fmt0(allRows.length), '', false) +
+                    kpi('إجمالي ساعات العمل', '⏱️', fmt(totHrs, 1) + ' <small>ساعة</small>', '', false) +
+                    kpi('إجمالي الكيلومترات', '🛣️', fmt(totKm, 1) + ' <small>كم</small>', '', false) +
+                    kpi('متوسط المعدل', '📊', fmt(avgRate, 2) + ' <small>كم/س</small>', `المستهدف: ${target} كم/ساعة`, true, avgRate >= target ? '#9be3b8' : '#fde68a');
+            }
+
+            body.innerHTML = rows.length ? rows.map((r, i) => {
+                const rateHtml = r.rate !== null
+                    ? `<span class="px-2 py-0.5 rounded-full font-extrabold ${r.rate >= target ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${fmt(r.rate, 2)}</span>`
+                    : '<span class="text-stone-400">—</span>';
+                return `
+                <tr>
+                    <td class="p-2 text-center">${i + 1}</td>
+                    <td class="p-2 font-bold">${esc(r.code)}</td>
+                    <td class="p-2 font-bold">${esc(r.name)}</td>
+                    <td class="p-2 text-center">
+                        <input type="number" step="0.1" min="0" value="${r.hrs === '' ? '' : r.hrs}" class="field !w-24 !py-1 !px-2 text-center inline-block" onchange="updateDriverHourInline('${esc(r.code)}', this.value)" placeholder="0">
+                    </td>
+                    <td class="p-2 text-center font-extrabold">${r.km > 0 ? fmt(r.km, 2) : '—'}</td>
+                    <td class="p-2 text-center">${rateHtml}</td>
+                </tr>`;
+            }).join('') : '<tr><td colspan="6" class="p-6 text-center text-stone-400">لا توجد نتائج مطابقة</td></tr>';
+        }
+
+        function importDriverHoursExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); event.target.value = ''; return; }
+            const mKey = $('drvkm_month')?.value || '2026-12';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const wb = XLSX.read(ev.target.result, { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    let headerIdx = -1;
+                    for (let r = 0; r < Math.min(8, aoa.length); r++) {
+                        const rowStr = (aoa[r] || []).map(normQ);
+                        if (rowStr.some((c) => c.includes(normQ('ساعات'))) && rowStr.some((c) => c.includes(normQ('الكود')) || c.includes(normQ('الاسم')))) {
+                            headerIdx = r; break;
+                        }
+                    }
+                    if (headerIdx === -1) { showToast('لم يتم العثور على أعمدة الكود/الاسم/عدد ساعات العمل', 'warn'); return; }
+                    const headers = (aoa[headerIdx] || []).map((h) => String(h ?? '').trim());
+                    const colIdx = (aliases) => headers.findIndex((h) => aliases.some((a) => normQ(h).includes(normQ(a))));
+                    const iCode = colIdx(['الكود', 'كود', 'code']);
+                    const iName = colIdx(['الاسم', 'سائق', 'name']);
+                    const iHrs = colIdx(['ساعات العمل', 'الساعات', 'ساعات', 'hours']);
+                    driverHours[mKey] = driverHours[mKey] || {};
+                    let updated = 0, addedDrv = 0;
+                    for (let r = headerIdx + 1; r < aoa.length; r++) {
+                        const row = aoa[r] || [];
+                        const codeStr = iCode >= 0 ? String(row[iCode] ?? '').trim() : '';
+                        const nameStr = iName >= 0 ? String(row[iName] ?? '').trim() : '';
+                        const hrsRaw = iHrs >= 0 ? row[iHrs] : '';
+                        if (!codeStr && !nameStr) continue;
+                        if (codeStr && nameStr && !DATA.drivers.some((d) => String(d.code).trim() === codeStr)) {
+                            DATA.drivers.push({ code: /^\d+$/.test(codeStr) ? parseInt(codeStr, 10) : codeStr, name: nameStr });
+                            addedDrv++;
+                        }
+                        const hNum = parseFloat(String(hrsRaw).replace(/[^\d.-]/g, ''));
+                        if (codeStr && !isNaN(hNum) && hNum >= 0) {
+                            driverHours[mKey][codeStr] = round2(hNum);
+                            updated++;
+                        }
+                    }
+                    if (addedDrv > 0) persistMaster({ skipCloud: true });
+                    persistDriverHours();
+                    initForm();
+                    renderDriverKmTab();
+                    showToast(`✅ تم تحديث ساعات العمل لـ ${updated} سائق${addedDrv ? ` وإضافة ${addedDrv} سائق جديد` : ''} لشهر ${mKey}`, 'success');
+                } catch (err) {
+                    showToast('حدث خطأ أثناء قراءة ملف ساعات العمل', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportDriverKmExcel() {
+            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); return; }
+            const mKey = $('drvkm_month')?.value || '2026-12';
+            const target = parseFloat($('drvkm_target')?.value) || 12;
+            const rows = getDriverKmRows(mKey);
+
+            const title = `شيت الكيلومتر الشهري — بند 2 (الشهر: ${mKey} | المستهدف: ${target} كم/ساعة)`;
+            const aoa = [
+                [title, null, null, null, null, null],
+                ['م', 'الكود', 'الاسم', 'عدد ساعات العمل', 'الكيلومتر', 'المعدل']
+            ];
+            rows.forEach((r, i) => {
+                aoa.push([
+                    i + 1,
+                    String(r.code),
+                    r.name,
+                    r.hrs === '' ? null : r.hrs,
+                    r.km > 0 ? r.km : null,
+                    null
+                ]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
+            ws['!cols'] = [{ wch: 6 }, { wch: 10 }, { wch: 36 }, { wch: 18 }, { wch: 14 }, { wch: 12 }];
+
+            // وضع معادلة الإكسيل الأصلية لعمود المعدل (=IF(AND(ISNUMBER(D3),ISNUMBER(E3),D3>0,E3>0),ROUND(E3/D3,2),""))
+            rows.forEach((r, i) => {
+                const excelRow = i + 3;
+                ws['F' + excelRow] = {
+                    t: 'n',
+                    f: `IF(AND(ISNUMBER(D${excelRow}),ISNUMBER(E${excelRow}),D${excelRow}>0,E${excelRow}>0),ROUND(E${excelRow}/D${excelRow},2),"")`
+                };
+            });
+
+            const wb = XLSX.utils.book_new();
+            wb.Workbook = { Views: [{ RTL: true }] };
+            XLSX.utils.book_append_sheet(wb, ws, 'Monthly_Km_' + mKey);
+            XLSX.writeFile(wb, `Monthly_Km_${mKey}.xlsx`);
+            showToast(`✅ تم تصدير شيت الكيلومتر الشهري (Monthly_Km_${mKey}.xlsx)`, 'success');
+        }
+
         // ==================== التشغيل ====================
         function init() {
             trips = trips.map((t) => computeTrip(t));
@@ -3920,6 +5236,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('login-role').innerHTML = Object.entries(CONFIG.roles).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join('');
             onLoginRoleChange();
             initForm();
+            updateCloudStorageMeter();
             pullFromCloud({ silent: true });
             let saved = null, savedUser = '', savedSup = '';
             try {
