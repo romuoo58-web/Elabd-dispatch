@@ -2817,6 +2817,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (active) { e.preventDefault(); active.click(); }
             }
         }
+        document.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.combo-dd .combo-item')) e.preventDefault();
+        });
         document.addEventListener('click', (e) => {
             if (!e.target.closest('.combo-wrap')) closeAllCombos();
         });
@@ -2841,13 +2844,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const brs = DATA.branches.filter((x) => !isExitPoint(x.name) && (!q || normQ(x.name).includes(q) || normQ(x.region).includes(q))).slice(0, 6);
             let h = '';
             if (vehs.length) {
-                h += `<div class="combo-group">🚚 السيارات</div>` + vehs.map((x) => `<button type="button" class="combo-item" onclick="onHeaderSearchSelect('vehicle', '${esc(x.plate).replace(/'/g, "\'")}')"><span>${esc(x.plate)}</span><span class="sub">${esc(x.type)}${x.code ? ' · كود ' + esc(x.code) : ''}</span></button>`).join('');
+                h += `<div class="combo-group">🚚 السيارات</div>` + vehs.map((x) => `<button type="button" class="combo-item" data-val="${esc(x.plate)}" onmousedown="event.preventDefault()" onclick="onHeaderSearchSelect('vehicle', this.dataset.val)"><span>${esc(x.plate)}</span><span class="sub">${esc(x.type)}${x.code ? ' · كود ' + esc(x.code) : ''}</span></button>`).join('');
             }
             if (drvs.length) {
-                h += `<div class="combo-group">👤 السائقون</div>` + drvs.map((x) => `<button type="button" class="combo-item" onclick="onHeaderSearchSelect('driver', '${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span><span class="sub">${x.code ? 'كود ' + esc(x.code) : ''}</span></button>`).join('');
+                h += `<div class="combo-group">👤 السائقون</div>` + drvs.map((x) => `<button type="button" class="combo-item" data-val="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="onHeaderSearchSelect('driver', this.dataset.val)"><span>${esc(x.name)}</span><span class="sub">${x.code ? 'كود ' + esc(x.code) : ''}</span></button>`).join('');
             }
             if (brs.length) {
-                h += `<div class="combo-group">🏪 الفروع</div>` + brs.map((x) => `<button type="button" class="combo-item" onclick="onHeaderSearchSelect('branch', '${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span><span class="sub">${esc(x.region || '')}</span></button>`).join('');
+                h += `<div class="combo-group">🏪 الفروع</div>` + brs.map((x) => `<button type="button" class="combo-item" data-val="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="onHeaderSearchSelect('branch', this.dataset.val)"><span>${esc(x.name)}</span><span class="sub">${esc(x.region || '')}</span></button>`).join('');
             }
             dd.innerHTML = h || '<div class="combo-empty">لا توجد نتائج مطابقة</div>';
         }
@@ -3392,8 +3395,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
         function onPointBranchComboInput(i, value) {
             const clr = $('pt-branch-clr-' + i);
-            if (clr) clr.classList.toggle('hidden', !String(value || '').trim());
-            onPointBranchInput(i, value);
+            const trimmed = String(value || '').trim();
+            if (clr) clr.classList.toggle('hidden', !trimmed);
+            if (!trimmed && state.points[i]) {
+                state.points[i].branch = '';
+                state.points[i].src = '';
+                updateSummary();
+            } else {
+                onPointBranchInput(i, value);
+            }
             renderPointBranchDD(i, value);
             openCombo('pt-branch-dd-' + i, false);
         }
@@ -3406,7 +3416,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const list = DATA.branches.filter((b) => !q || normQ(b.name).includes(q) || normQ(b.region).includes(q) || normQ(b.addr).includes(q));
             if (!list.length) {
                 dd.innerHTML = allowCustomBranch() && inpVal.trim()
-                    ? `<button type="button" class="combo-item" onclick="selectPointBranch(${i}, '${esc(inpVal.trim()).replace(/'/g, "\'")}')"><span>استخدام: ${esc(inpVal.trim())}</span><span class="sub">وجهة مخصصة</span></button>`
+                    ? `<button type="button" class="combo-item" data-val="${esc(inpVal.trim())}" onmousedown="event.preventDefault()" onclick="selectPointBranch(${i}, this.dataset.val)"><span>استخدام: ${esc(inpVal.trim())}</span><span class="sub">وجهة مخصصة</span></button>`
                     : '<div class="combo-empty">لا يوجد فرع مطابق</div>';
                 return;
             }
@@ -3414,12 +3424,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             list.forEach((b) => { (groups[b.region || 'أخرى'] = groups[b.region || 'أخرى'] || []).push(b); });
             dd.innerHTML = Object.keys(groups).map((r) =>
                 `<div class="combo-group">${esc(r)}</div>` +
-                groups[r].map((b) => `<button type="button" class="combo-item${state.points[i]?.branch === b.name ? ' selected' : ''}" onclick="selectPointBranch(${i}, '${esc(b.name).replace(/'/g, "\'")}')"><span>${esc(b.name)}</span></button>`).join('')
+                groups[r].map((b) => `<button type="button" class="combo-item${state.points[i]?.branch === b.name ? ' selected' : ''}" data-val="${esc(b.name)}" onmousedown="event.preventDefault()" onclick="selectPointBranch(${i}, this.dataset.val)"><span>${esc(b.name)}</span></button>`).join('')
             ).join('');
         }
         function selectPointBranch(i, name) {
             if (!state.points[i]) return;
-            state.points[i].branch = name;
+            const chosen = String(name ?? '');
+            state.points[i].branch = chosen;
+            const inp = $('pt-branch-inp-' + i);
+            if (inp) inp.value = chosen;
             if (isDeliveryOdoActive()) applyDeliveryEqualSplit();
             else {
                 state.points[i].km = '';
@@ -3445,13 +3458,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!allowCustomBranch()) return;
             const trimmed = String(value || '').trim();
             state.points[i].branch = trimmed;
-            const match = DATA.branches.find((b) => b.name === trimmed);
+            const match = DATA.branches.find((b) => b.name === trimmed || normQ(b.name) === normQ(trimmed));
             if (!match) state.points[i].src = '';
             updateSummary();
         }
         function onPointBranchText(i, value) {
             const trimmed = String(value || '').trim();
-            const match = DATA.branches.find((b) => b.name === trimmed);
+            const match = DATA.branches.find((b) => b.name === trimmed || normQ(b.name) === normQ(trimmed));
             if (match) {
                 state.points[i].branch = match.name;
             } else if (allowCustomBranch() && trimmed) {
@@ -3489,7 +3502,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         <span class="w-6 h-6 rounded-full text-white text-[11px] font-extrabold flex items-center justify-center" style="background:var(--maroon)">${i + 1}</span>
                         <div class="combo-wrap flex-1 min-w-[180px]">
                             <div class="combo-input-wrap">
-                                <input id="pt-branch-inp-${i}" type="text" autocomplete="off" value="${esc(p.branch || '')}" placeholder="ابحث أو اختر الفرع / الوجهة..." class="field combo-input !py-2" oninput="onPointBranchComboInput(${i}, this.value)" onfocus="openCombo('pt-branch-dd-${i}', true)" onkeydown="comboKeydown(event, 'pt-branch-dd-${i}')" onchange="onPointBranchText(${i}, this.value)">
+                                <input id="pt-branch-inp-${i}" type="text" autocomplete="off" value="${esc(p.branch || '')}" placeholder="ابحث أو اختر الفرع / الوجهة..." class="field combo-input !py-2" oninput="onPointBranchComboInput(${i}, this.value)" onfocus="openCombo('pt-branch-dd-${i}', true)" onkeydown="comboKeydown(event, 'pt-branch-dd-${i}')">
                                 <button type="button" class="combo-clear${p.branch ? '' : ' hidden'}" id="pt-branch-clr-${i}" onclick="clearPointBranch(${i})" title="مسح">✖</button>
                                 <span class="combo-arrow" onclick="toggleCombo('pt-branch-dd-${i}')">▾</span>
                             </div>
@@ -4440,7 +4453,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 return false;
             });
             const allLbl = kind === 'branch' ? 'كل الفروع' : (kind === 'vehicle' ? 'كل السيارات' : 'كل السائقين');
-            const headHtml = `<button type="button" class="combo-item${!hid.value ? ' selected' : ''}" onclick="selectBrFilter('${kind}', '')"><span>${allLbl}</span><span class="sub">عرض الكل</span></button>`;
+            const headHtml = `<button type="button" class="combo-item${!hid.value ? ' selected' : ''}" onmousedown="event.preventDefault()" onclick="selectBrFilter('${kind}', '')"><span>${allLbl}</span><span class="sub">عرض الكل</span></button>`;
             const listHtml = filtered.slice(0, 60).map((val) => {
                 let sub = '';
                 if (kind === 'vehicle') {
@@ -4450,7 +4463,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     const d = DATA.drivers.find((x) => x.name === val);
                     if (d && d.code) sub = `كود ${d.code}`;
                 }
-                return `<button type="button" class="combo-item${hid.value === val ? ' selected' : ''}" onclick="selectBrFilter('${kind}', '${esc(val).replace(/'/g, "\'")}')"><span>${esc(val)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</button>`;
+                return `<button type="button" class="combo-item${hid.value === val ? ' selected' : ''}" data-val="${esc(val)}" onmousedown="event.preventDefault()" onclick="selectBrFilter('${kind}', this.dataset.val)"><span>${esc(val)}</span>${sub ? `<span class="sub">${esc(sub)}</span>` : ''}</button>`;
             }).join('');
             dd.innerHTML = headHtml + (listHtml || '<div class="combo-empty">لا توجد نتائج مطابقة</div>');
             openCombo('b_' + kind + '_dd', false);
@@ -4681,10 +4694,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const brs = DATA.branches.filter((x) => !isExitPoint(x.name) && (!q || normQ(x.name).includes(q))).slice(0, 6);
             const ops = CONFIG.opTypes.filter((o) => !q || normQ(o).includes(q));
             let h = '';
-            if (vehs.length) h += `<div class="combo-group">🚚 السيارات</div>` + vehs.map((x) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(x.plate).replace(/'/g, "\'")}')"><span>${esc(x.plate)}</span><span class="sub">${esc(x.type)}${x.code ? ' · كود ' + esc(x.code) : ''}</span></button>`).join('');
-            if (drvs.length) h += `<div class="combo-group">👤 السائقون</div>` + drvs.map((x) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span><span class="sub">${x.code ? 'كود ' + esc(x.code) : ''}</span></button>`).join('');
-            if (brs.length) h += `<div class="combo-group">🏪 الفروع</div>` + brs.map((x) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(x.name).replace(/'/g, "\'")}')"><span>${esc(x.name)}</span></button>`).join('');
-            if (ops.length) h += `<div class="combo-group">⚙️ نوع التشغيل</div>` + ops.map((o) => `<button type="button" class="combo-item" onclick="selectReportsSearch('${esc(o).replace(/'/g, "\'")}')"><span>${esc(o)}</span></button>`).join('');
+            if (vehs.length) h += `<div class="combo-group">🚚 السيارات</div>` + vehs.map((x) => `<button type="button" class="combo-item" data-val="${esc(x.plate)}" onmousedown="event.preventDefault()" onclick="selectReportsSearch(this.dataset.val)"><span>${esc(x.plate)}</span><span class="sub">${esc(x.type)}${x.code ? ' · كود ' + esc(x.code) : ''}</span></button>`).join('');
+            if (drvs.length) h += `<div class="combo-group">👤 السائقون</div>` + drvs.map((x) => `<button type="button" class="combo-item" data-val="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="selectReportsSearch(this.dataset.val)"><span>${esc(x.name)}</span><span class="sub">${x.code ? 'كود ' + esc(x.code) : ''}</span></button>`).join('');
+            if (brs.length) h += `<div class="combo-group">🏪 الفروع</div>` + brs.map((x) => `<button type="button" class="combo-item" data-val="${esc(x.name)}" onmousedown="event.preventDefault()" onclick="selectReportsSearch(this.dataset.val)"><span>${esc(x.name)}</span></button>`).join('');
+            if (ops.length) h += `<div class="combo-group">⚙️ نوع التشغيل</div>` + ops.map((o) => `<button type="button" class="combo-item" data-val="${esc(o)}" onmousedown="event.preventDefault()" onclick="selectReportsSearch(this.dataset.val)"><span>${esc(o)}</span></button>`).join('');
             dd.innerHTML = h || '<div class="combo-empty">لا توجد نتائج مطابقة</div>';
         }
         function selectReportsSearch(val) {
@@ -5060,7 +5073,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const q = normQ(v);
                 const list = DATA.drivers.filter((d) => !q || normQ(d.name).includes(q) || normQ(d.code).includes(q)).slice(0, 25);
                 dd.innerHTML = list.length
-                    ? list.map((d) => `<button type="button" class="combo-item" onclick="selectDrvKmSearch('${esc(d.name).replace(/'/g, "\'")}')"><span>${esc(d.name)}</span><span class="sub">كود ${esc(d.code)}</span></button>`).join('')
+                    ? list.map((d) => `<button type="button" class="combo-item" data-val="${esc(d.name)}" onmousedown="event.preventDefault()" onclick="selectDrvKmSearch(this.dataset.val)"><span>${esc(d.name)}</span><span class="sub">كود ${esc(d.code)}</span></button>`).join('')
                     : '<div class="combo-empty">لا يوجد سائق مطابق</div>';
                 openCombo('drvkm_search_dd', false);
             }
