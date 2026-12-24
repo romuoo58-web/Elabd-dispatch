@@ -958,6 +958,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 DATA.drivers.push({ ...nd });
             }
         });
+        // تُعرَّف دوال الدمج لاحقاً، لذلك يُطبَّق السجل في init
         DATA.drivers.sort((a, b) => {
             const ac = String(a.code || '').trim(), bc = String(b.code || '').trim();
             const an = /^\d+$/.test(ac), bn = /^\d+$/.test(bc);
@@ -985,7 +986,95 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 scheduleCloudPush();
             }
         }
+        // ==================== دمج البيانات الأساسية سجلاً سجلاً ====================
+        const MASTER_LOG_KEY = 'elabd_master_log_v1';
+        const MASTER_MIGRATED_KEY = 'elabd_master_migrated_v1';
+        const MASTER_IDS = { vehicles: 'id', drivers: 'code', branches: 'name', supervisors: 'username' };
+        const masterRecKey = (c, r) => encodeURIComponent(String(r[MASTER_IDS[c]])).replace(/\./g, '%2E');
+        let masterLog = {};      // المجموعة -> المفتاح -> { ts, v }  (بدون v = محذوف)
+        let masterSnapshot = {};
+        try { masterLog = JSON.parse(localStorage.getItem(MASTER_LOG_KEY) || '{}') || {}; } catch (e) {}
+        function saveMasterLog() {
+            try { localStorage.setItem(MASTER_LOG_KEY, JSON.stringify(masterLog)); } catch (e) {}
+        }
+        function takeMasterSnapshot() {
+            Object.keys(MASTER_IDS).forEach((c) => {
+                masterSnapshot[c] = new Map(DATA[c].map((r) => [masterRecKey(c, r), JSON.stringify(r)]));
+            });
+        }
+        function trackMasterChanges() {
+            const ts = new Date().toISOString();
+            Object.keys(MASTER_IDS).forEach((c) => {
+                const log = masterLog[c] = masterLog[c] || {};
+                const old = masterSnapshot[c] || new Map();
+                const now = new Set();
+                DATA[c].forEach((r) => {
+                    const k = masterRecKey(c, r), sig = JSON.stringify(r);
+                    now.add(k);
+                    if (old.get(k) !== sig) log[k] = { ts, v: JSON.parse(sig) };
+                });
+                old.forEach((sig, k) => { if (!now.has(k)) log[k] = { ts }; });
+            });
+            saveMasterLog();
+            takeMasterSnapshot();
+        }
+        function applyMasterLog() {
+            Object.keys(MASTER_IDS).forEach((c) => {
+                const pending = new Map(Object.entries(masterLog[c] || {}));
+                if (!pending.size) return;
+                const out = [];
+                DATA[c].forEach((r) => {
+                    const k = masterRecKey(c, r);
+                    if (!pending.has(k)) return out.push(r);
+                    const e = pending.get(k);
+                    if (e && e.v) out.push({ ...e.v });
+                    pending.delete(k);
+                });
+                pending.forEach((e) => { if (e.v) out.push({ ...e.v }); });
+                DATA[c] = out;
+            });
+        }
+        // القائمة العامة في السحابة هي الأساس، وفوقها آخر تعديل لكل سجل
+        function mergeCloudMaster(data) {
+            const before = JSON.stringify(Object.keys(MASTER_IDS).map((c) => DATA[c]));
+            Object.keys(MASTER_IDS).forEach((c) => {
+                const log = masterLog[c] = masterLog[c] || {};
+                Object.entries((data.masterLog || {})[c] || {}).forEach(([k, e]) => {
+                    if (!log[k] || e.ts > log[k].ts) log[k] = e;
+                });
+                const base = (data.master || {})[c];
+                if (!Array.isArray(base) || !base.length) return;
+                // أول مرة: لا نضيّع سجلات موجودة على هذا الجهاز فقط
+                if (!localStorage.getItem(MASTER_MIGRATED_KEY)) {
+                    const inBase = new Set(base.map((r) => masterRecKey(c, r)));
+                    DATA[c].forEach((r) => {
+                        const k = masterRecKey(c, r);
+                        if (!inBase.has(k) && !log[k]) log[k] = { ts: '1', v: { ...r } };
+                    });
+                }
+                DATA[c] = base.slice();
+            });
+            if (data.master) localStorage.setItem(MASTER_MIGRATED_KEY, '1');
+            applyMasterLog();
+            saveMasterLog();
+            const changed = before !== JSON.stringify(Object.keys(MASTER_IDS).map((c) => DATA[c]));
+            persistMaster({ skipCloud: true });
+            return changed;
+        }
+        function masterNotInCloud(data) {
+            const out = {};
+            Object.keys(MASTER_IDS).forEach((c) => {
+                Object.entries(masterLog[c] || {}).forEach(([k, e]) => {
+                    const r = ((data.masterLog || {})[c] || {})[k];
+                    if (!r || e.ts > r.ts) out['masterLog/' + c + '/' + k] = e;
+                });
+            });
+            return out;
+        }
+
         function persistMaster(opts = {}) {
+            if (!opts.skipCloud) trackMasterChanges();
+            else takeMasterSnapshot();
             try {
                 localStorage.setItem(MASTER_KEY, JSON.stringify({ vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors }));
             } catch (e) {}
@@ -1500,6 +1589,94 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 return { ...base, points: (t.points || []).map((p) => ({ branch: p.branch, km: p.km })) };
             });
         }
+        // ==================== دمج الرحلات رحلة برحلة (بدل استبدال القائمة كلها) ====================
+        const DELETED_KEY = 'elabd_deleted_trips_v1';
+        let deletedTrips = {};        // id -> وقت الحذف
+        let tripSnapshot = new Map(); // لمعرفة الرحلة التي تغيرت أو حُذفت
+        let cloudSeenTs = '';
+        try { deletedTrips = JSON.parse(localStorage.getItem(DELETED_KEY) || '{}') || {}; } catch (e) {}
+        const cloudKey = (id) => encodeURIComponent(String(id)).replace(/\./g, '%2E');
+        const tripSignature = (t) => {
+            const { updatedAt, ...rest } = compactTripsForStorage([t])[0];
+            return JSON.stringify(rest);
+        };
+        const tripStamp = (t) => String((t && (t.updatedAt || t.createdAt)) || '');
+        function saveDeletedTrips() {
+            try { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedTrips)); } catch (e) {}
+        }
+        function takeTripSnapshot() {
+            tripSnapshot = new Map(trips.map((t) => [String(t.id), tripSignature(t)]));
+        }
+        function trackTripChanges() {
+            const now = new Date().toISOString();
+            const ids = new Set();
+            trips.forEach((t) => {
+                const id = String(t.id);
+                ids.add(id);
+                if (tripSnapshot.get(id) !== tripSignature(t)) {
+                    t.updatedAt = now;
+                    delete deletedTrips[cloudKey(id)];
+                }
+            });
+            tripSnapshot.forEach((sig, id) => { if (!ids.has(id)) deletedTrips[cloudKey(id)] = now; });
+            saveDeletedTrips();
+            takeTripSnapshot();
+        }
+        // يدمج السحابة مع الجهاز. لا تُحذف رحلة إلا إذا كان لها سجل حذف أحدث منها
+        function mergeCloudTrips(data) {
+            const before = JSON.stringify(compactTripsForStorage(trips));
+            Object.entries(data.deleted || {}).forEach(([k, ts]) => {
+                if (!deletedTrips[k] || ts > deletedTrips[k]) deletedTrips[k] = ts;
+            });
+            const merged = new Map(trips.map((t) => [cloudKey(t.id), t]));
+            // trips: القائمة القديمة (أجهزة لم تُحدّث بعد)، tripsById: المصدر الجديد
+            [...Object.values(data.trips || {}), ...Object.values(data.tripsById || {})].forEach((raw) => {
+                const t = normalizeTrip(raw);
+                if (!t) return;
+                const k = cloudKey(t.id);
+                const mine = merged.get(k);
+                if (!mine || tripStamp(t) > tripStamp(mine)) merged.set(k, computeTrip(t));
+            });
+            merged.forEach((t, k) => {
+                if (deletedTrips[k] && deletedTrips[k] >= tripStamp(t)) merged.delete(k);
+            });
+            trips = [...merged.values()];
+            saveDeletedTrips();
+            takeTripSnapshot();
+            const changed = before !== JSON.stringify(compactTripsForStorage(trips));
+            if (changed) saveLocalTripsOnly();
+            return changed;
+        }
+        // هل على الجهاز رحلات أو حذف لم يصل للسحابة؟
+        function tripsNotInCloud(data) {
+            const remote = data.tripsById || {};
+            const gone = data.deleted || {};
+            return {
+                upload: trips.filter((t) => {
+                    const r = remote[cloudKey(t.id)];
+                    return !r || tripStamp(t) > tripStamp(r);
+                }),
+                remove: Object.keys(deletedTrips).filter((k) => !gone[k] || remote[k])
+            };
+        }
+        function buildCloudPatch(data) {
+            const { upload, remove } = tripsNotInCloud(data);
+            const body = buildCloudPayload();
+            if (data.master) delete body.master; // لا نكتب فوق القائمة العامة
+            Object.assign(body, masterNotInCloud(data));
+            body.updatedAt = new Date().toISOString();
+            upload.forEach((t) => {
+                const k = cloudKey(t.id);
+                body['tripsById/' + k] = compactTripsForStorage([t])[0];
+                if (!deletedTrips[k]) body['deleted/' + k] = null;
+            });
+            remove.forEach((k) => {
+                body['deleted/' + k] = deletedTrips[k];
+                body['tripsById/' + k] = null;
+            });
+            return body;
+        }
+
         function saveLocalTripsOnly() {
             const serialized = JSON.stringify(compactTripsForStorage(trips));
             try { localStorage.removeItem(TRIPS_BACKUP_KEY); } catch (removeError) {}
@@ -1516,6 +1693,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
         const persist = (opts = {}) => {
             try {
+                if (!opts.skipCloud) trackTripChanges();
+                else takeTripSnapshot();
                 saveLocalTripsOnly();
                 if (!opts.skipCloud) {
                     setLocalTs();
@@ -1602,7 +1781,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const res = await fetch(cloudEndpoint(CLOUD_TS_URL), { cache: 'no-store' });
                 if (!res.ok) return;
                 const remoteTs = await res.json();
-                if (typeof remoteTs === 'string' && remoteTs && (!localUpdatedAt || remoteTs > localUpdatedAt)) {
+                if (typeof remoteTs === 'string' && remoteTs && remoteTs !== cloudSeenTs) {
                     await pullFromCloud({ silent: true, manual: false, notifyOnChange: true });
                 }
             } catch (e) {}
@@ -1624,28 +1803,21 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (explicitClear) cloudPendingClear = true;
                 return false;
             }
-            // حماية السحابة من المسح العرضي بمصفوفة فارغة — مع رفع تعديلات الفروع والبيانات الأساسية بـ PATCH
-            const patchOnlyMaster = (trips.length === 0 && !explicitClear);
-            if (patchOnlyMaster && manual) {
-                openConfirm('رفع بيانات فارغة للسحابة', 'سجل الرحلات على جهازك فارغ (0 رحلة). هل أنت متأكد من استبدال السحابة بهذه النسخة الفارغة؟', () => {
-                    pushToCloud({ explicitClear: true, manual: true });
-                });
-                return false;
-            }
-            if (manual && !localUpdatedAt) setLocalTs();
-            else if (manual) setLocalTs();
-
             cloudSyncInFlight = true;
             updateCloudStatus('syncing', '⏳ جاري رفع البيانات إلى Firebase...');
             try {
-                const payload = buildCloudPayload(explicitClear);
-                if (patchOnlyMaster) delete payload.trips;
+                const current = await fetch(cloudEndpoint(), { cache: 'no-store' });
+                if (!current.ok) throw new Error('HTTP ' + current.status);
+                const data = (await current.json()) || {};
+                if ([mergeCloudTrips(data), mergeCloudMaster(data)].some(Boolean) && state.role && !state.editingTripId) refreshCurrent();
+                const payload = buildCloudPatch(data);
                 const res = await fetch(cloudEndpoint(), {
-                    method: patchOnlyMaster ? 'PATCH' : 'PUT',
+                    method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
+                cloudSeenTs = payload.updatedAt;
                 cloudLastSyncAt = payload.updatedAt;
                 localUpdatedAt = payload.updatedAt;
                 try { localStorage.setItem(CLOUD_TS_KEY, payload.updatedAt); } catch (e) {}
@@ -1680,42 +1852,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function applyCloudData(data, { manual = false } = {}) {
             if (!data || typeof data !== 'object') return false;
             const cloudTs = typeof data.updatedAt === 'string' ? data.updatedAt : '';
-            const hasCloudTrips = Array.isArray(data.trips);
-            const normCloudTrips = hasCloudTrips ? normalizeTrips(data.trips) : null;
             const cloudIsNewer = !localUpdatedAt || (cloudTs && cloudTs > localUpdatedAt);
-            let changed = false;
+            cloudSeenTs = cloudTs;
+            let changed = mergeCloudTrips(data);
 
-            if (normCloudTrips) {
-                const cloudHasItems = normCloudTrips.length > 0;
-                const cloudExplicitClear = data.explicitClear === true;
-                const shouldTakeCloudTrips = manual
-                    ? (cloudHasItems || cloudExplicitClear)
-                    : (cloudHasItems
-                        ? (trips.length === 0 || cloudIsNewer)
-                        : (cloudExplicitClear && cloudIsNewer));
-                if (shouldTakeCloudTrips) {
-                    trips = normCloudTrips.map((t) => computeTrip(t));
-                    userCleared = trips.length === 0 && cloudExplicitClear;
-                    saveLocalTripsOnly();
-                    changed = true;
-                }
-            }
-
-            if (data.master && typeof data.master === 'object') {
-                const hasLocalMaster = !!localStorage.getItem(MASTER_KEY);
-                const takeMaster = manual || !hasLocalMaster || cloudIsNewer;
-                if (takeMaster) {
-                    const m = data.master;
-                    if (Array.isArray(m.vehicles) && m.vehicles.length) { DATA.vehicles = m.vehicles; changed = true; }
-                    if (Array.isArray(m.drivers) && m.drivers.length) { DATA.drivers = m.drivers; changed = true; }
-                    if (Array.isArray(m.branches) && m.branches.length) { DATA.branches = m.branches; changed = true; }
-                    if (Array.isArray(m.supervisors) && m.supervisors.length) {
-                        DATA.supervisors = m.supervisors;
-                        changed = true;
-                    }
-                    persistMaster({ skipCloud: true });
-                }
-            }
+            if (mergeCloudMaster(data)) changed = true;
 
             if (data.driverHours && typeof data.driverHours === 'object') {
                 Object.keys(data.driverHours).forEach((mk) => {
@@ -1822,7 +1963,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     if (manual) showToast(`☁️ تم سحب أحدث البيانات من السحابة (${trips.length} رحلة)`, 'success');
                     else if (notifyOnChange && cloudChanged) showToast('☁️ تم تحديث البيانات تلقائياً من السحابة', 'info');
                     // لو الجهاز المحلي يحتوي على تعديلات أحدث لم تُرفع بعد، ارفعها تلقائياً
-                    if (!manual && (cloudPendingPush || (localIsNewer && trips.length > 0))) {
+                    const missing = tripsNotInCloud(data);
+                    if (cloudPendingPush || localIsNewer || missing.upload.length || missing.remove.length || Object.keys(masterNotInCloud(data)).length) {
                         cloudPendingPush = false;
                         const useClear = cloudPendingClear;
                         cloudPendingClear = false;
@@ -5524,6 +5666,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ==================== التشغيل ====================
         function init() {
+            applyMasterLog();
+            takeMasterSnapshot();
             trips = trips.map((t) => computeTrip(t));
             persist({ skipCloud: true });
             $('login-role').innerHTML = Object.entries(CONFIG.roles).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join('');
@@ -5563,17 +5707,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             cloudSyncTimer = null;
             const useClear = cloudPendingClear;
             cloudPendingClear = false;
-            try {
-                const payload = buildCloudPayload(useClear);
-                const patchOnly = (trips.length === 0 && !useClear);
-                if (patchOnly) delete payload.trips;
-                fetch(cloudEndpoint(), {
-                    method: patchOnly ? 'PATCH' : 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload),
-                    keepalive: true
-                }).catch(() => {});
-            } catch (e) {}
+            // لا نرفع بدون دمج: الرحلات محفوظة على الجهاز وستُرفع عند العودة أو الفتح التالي
+            cloudPendingPush = true;
+            if (useClear) cloudPendingClear = true;
+            scheduleCloudRetry();
         }
         window.addEventListener('pagehide', flushPendingCloudPush);
         document.addEventListener('visibilitychange', () => {
