@@ -448,10 +448,10 @@
                                 <label class="lbl">خط الاسكراب (الدورة الأولى صباحاً)</label>
                                 <select id="f_scrapRoute" class="field" onchange="onScrapRouteChange()">
                                     <option value="">— اختر خط الاسكراب —</option>
-                                    <option value="سيارة 1">سيارة 1 (8 فروع)</option>
-                                    <option value="سيارة 2">سيارة 2 (10 فروع)</option>
-                                    <option value="سيارة 3">سيارة 3 (10 فروع)</option>
-                                    <option value="سيارة 4">سيارة 4 (11 فرع)</option>
+                                    <option value="خط المعادي">خط المعادي (9 نقاط)</option>
+                                    <option value="خط وسط البلد">خط وسط البلد (11 نقطة)</option>
+                                    <option value="خط الف مسكن">خط الف مسكن (11 نقطة)</option>
+                                    <option value="خط اكتوبر">خط اكتوبر (12 نقطة)</option>
                                 </select>
                             </div>
                             <div id="scrap-route-info" class="sm:col-span-1 lg:col-span-2 text-xs font-bold text-[#6b4a53] py-2">
@@ -840,52 +840,56 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             },
             opTypes: ['توزيع على الفروع', 'نقل بين المخازن', 'توصيل طلبات', 'اسكراب', 'أخرى'],
             scrapRoutes: {
-                'سيارة 1': [
-                    'فرع المعادي هب 50',
-                    'هاب المعادي',
-                    'فرع المعادي اللاسلكي',
+                'خط المعادي': [
                     'المقطم',
+                    'فرع المعادي اللاسلكي',
+                    'هاب المعادي',
+                    'فرع المعادي 50',
+                    'فرع كونكورد بلازا',
+                    'فرع الرحاب',
                     'فرع العبور',
                     'فرع العاشر من رمضان - الشرقية',
-                    'فرع الرحاب',
-                    'فرع كونكورد بلازا'
+                    'الشرابية'
                 ],
-                'سيارة 2': [
-                    'فرع شبرا',
+                'خط وسط البلد': [
                     'فرع شبرا الخيمة',
-                    'فرع ٢٦ يوليو - وسط البلد',
-                    'فرع طلعت حرب - وسط البلد',
+                    'فرع شبرا مصر',
                     'فرع رمسيس',
-                    'فرع جامعة الدول',
-                    'فرع ميدان لبنان',
+                    'فؤاد',
+                    'وسط البلد',
+                    'سليمان',
                     'فرع المنيل',
                     'فرع العجوزة',
-                    'مازدا'
+                    'فرع جامعة الدول',
+                    'فرع ميدان لبنان',
+                    'الشرابية'
                 ],
-                'سيارة 3': [
-                    'فرع حدائق القبة',
+                'خط الف مسكن': [
                     'El Abd To Go Al Abbaseyah',
+                    'فرع حدائق القبة',
+                    'فرع روكسي - مصر الجديدة',
+                    'المرغني',
                     'مصر الجديدة',
                     'فرع ألف مسكن - جسر السويس',
-                    'شرق م نصر',
-                    'فرع روكسي - مصر الجديدة',
                     'فرع مساكن شيراتون',
-                    'فرع مكرم عبيد - مدينة نصر',
+                    'شرق م نصر',
                     'فرع الحي العاشر - مدينة نصر',
-                    'المرغني'
+                    'فرع مكرم عبيد - مدينة نصر',
+                    'الشرابية'
                 ],
-                'سيارة 4': [
-                    'فرع الحصري',
-                    'فرع مول العرب',
-                    'فرع حدائق الأهرام',
-                    'فرع حدائق أكتوبر - زويل - الجيزة',
-                    'حدائق أكتوبر',
+                'خط اكتوبر': [
+                    'فرع الدقي',
+                    'فرع مراد - الجيزة',
                     'فرع فيصل',
                     'فيصل توجو',
-                    'فرع مراد - الجيزة',
+                    'فرع حدائق الأهرام',
+                    'حدائق أكتوبر',
+                    'فرع حدائق أكتوبر - زويل - الجيزة',
+                    'فرع الحصري',
+                    'فرع مول العرب',
                     'زايد',
                     'ديستريكت 9',
-                    'فرع الدقي'
+                    'الشرابية'
                 ]
             },
             regionOps: [],
@@ -914,11 +918,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ==================== إعدادات المزامنة السحابية (Firebase REST — بدون مفاتيح API) ====================
         const CLOUD_URL = 'https://elabd-dispatch-management-default-rtdb.firebaseio.com/elabd_dispatch_state.json';
+        const CLOUD_TS_URL = CLOUD_URL.replace(/\.json$/, '/updatedAt.json');
         const CLOUD_TS_KEY = 'elabd_cloud_updated_at_v1';
         const CLOUD_AUTH = ''; // اختياري: أضف رمز المصادقة هنا فقط لو فعّلت قواعد مصادقة لاحقاً
-        const cloudEndpoint = () => CLOUD_AUTH ? `${CLOUD_URL}?auth=${encodeURIComponent(CLOUD_AUTH)}` : CLOUD_URL;
+        const cloudEndpoint = (base = CLOUD_URL) => CLOUD_AUTH ? `${base}?auth=${encodeURIComponent(CLOUD_AUTH)}` : base;
         let cloudReady = false;
         let cloudSyncTimer = null;
+        let cloudRetryTimer = null;
+        let cloudPollTimer = null;
+        let cloudLastCheckAt = 0;
         let cloudSyncInFlight = false;
         let cloudOfflineNotified = false;
         let cloudLastSyncAt = '';
@@ -984,7 +992,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!opts.skipCloud) {
                 setLocalTs();
                 setSaveIndicator('saving', 'جاري حفظ البيانات الأساسية...');
-                scheduleCloudPush();
+                scheduleCloudPush({ immediate: !!opts.immediate });
             }
         }
 
@@ -1171,7 +1179,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             scheduleCloudPush();
         }
 
-        let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', dashTab: 'overview', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, adminEntity: 'vehicles' };
+        let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', dashTab: 'overview', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, adminEntity: 'vehicles', adminSearch: '' };
 
         // ==================== رصد الـ 120 رحلة المستخرجة من شيت الإكسيل (1-12.xlsx) بتاريخ 2026-12-01 ====================
         const DEFAULT_DATE_1_12 = '2026-12-01';
@@ -1550,18 +1558,59 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             };
         }
 
+        function scheduleCloudRetry() {
+            if (cloudRetryTimer) return;
+            cloudRetryTimer = setTimeout(() => {
+                cloudRetryTimer = null;
+                if (!cloudPendingPush || cloudSyncInFlight) return;
+                if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+                    scheduleCloudRetry();
+                    return;
+                }
+                const useClear = cloudPendingClear;
+                cloudPendingPush = false;
+                cloudPendingClear = false;
+                pushToCloud({ explicitClear: useClear, manual: false });
+            }, 8000);
+        }
+
         function scheduleCloudPush(opts = {}) {
             if (opts.explicitClear) cloudPendingClear = true;
             if (!cloudReady) {
                 cloudPendingPush = true;
+                scheduleCloudRetry();
                 return;
             }
             if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+            const delay = opts.immediate ? 40 : 300;
             cloudSyncTimer = setTimeout(() => {
+                cloudSyncTimer = null;
                 const useClear = cloudPendingClear;
                 cloudPendingClear = false;
                 pushToCloud({ explicitClear: useClear, manual: false });
-            }, 700);
+            }, delay);
+        }
+
+        async function checkCloudUpdates() {
+            if (!cloudReady || cloudSyncInFlight || cloudPendingPush || cloudSyncTimer) return;
+            if (document.visibilityState === 'hidden') return;
+            if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+            const now = Date.now();
+            if (now - cloudLastCheckAt < 5000) return;
+            cloudLastCheckAt = now;
+            try {
+                const res = await fetch(cloudEndpoint(CLOUD_TS_URL), { cache: 'no-store' });
+                if (!res.ok) return;
+                const remoteTs = await res.json();
+                if (typeof remoteTs === 'string' && remoteTs && (!localUpdatedAt || remoteTs > localUpdatedAt)) {
+                    await pullFromCloud({ silent: true, manual: false, notifyOnChange: true });
+                }
+            } catch (e) {}
+        }
+
+        function startCloudAutoSync() {
+            if (cloudPollTimer) return;
+            cloudPollTimer = setInterval(checkCloudUpdates, 12000);
         }
 
         async function pushToCloud({ explicitClear = false, manual = false } = {}) {
@@ -1613,6 +1662,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     showToast('تم الحفظ على الجهاز محلياً، وتعذر الرفع إلى Firebase (تحقق من الإنترنت أو قواعد الأمان)', 'warn');
                 }
                 cloudOfflineNotified = true;
+                cloudPendingPush = true;
+                if (explicitClear) cloudPendingClear = true;
+                scheduleCloudRetry();
                 return false;
             } finally {
                 cloudSyncInFlight = false;
@@ -1750,7 +1802,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             return changed;
         }
 
-        async function pullFromCloud({ silent = true, manual = false } = {}) {
+        async function pullFromCloud({ silent = true, manual = false, notifyOnChange = false } = {}) {
             if (cloudSyncInFlight && !manual) return false;
             cloudSyncInFlight = true;
             updateCloudStatus('syncing', '⏳ جاري سحب أحدث البيانات من Firebase...');
@@ -1764,10 +1816,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (data && typeof data === 'object') {
                     const cloudTs = typeof data.updatedAt === 'string' ? data.updatedAt : '';
                     const localIsNewer = localUpdatedAt && cloudTs && localUpdatedAt > cloudTs;
-                    applyCloudData(data, { manual });
+                    const cloudChanged = applyCloudData(data, { manual });
                     cloudLastSyncAt = new Date().toISOString();
                     updateCloudStatus('synced', `تمت المزامنة مع Firebase (${trips.length} رحلة)`);
                     if (manual) showToast(`☁️ تم سحب أحدث البيانات من السحابة (${trips.length} رحلة)`, 'success');
+                    else if (notifyOnChange && cloudChanged) showToast('☁️ تم تحديث البيانات تلقائياً من السحابة', 'info');
                     // لو الجهاز المحلي يحتوي على تعديلات أحدث لم تُرفع بعد، ارفعها تلقائياً
                     if (!manual && (cloudPendingPush || (localIsNewer && trips.length > 0))) {
                         cloudPendingPush = false;
@@ -3435,12 +3488,52 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ---- موقع المصدر
         function parseCoords(str) {
-            const s = String(str || '').trim();
-            let m = s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || s.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) || s.match(/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/);
+            let s = String(str || '').trim();
+            if (!s) return null;
+            try { s = decodeURIComponent(s); } catch (e) {}
+            const m =
+                s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
+                s.match(/[?&](?:q|query|ll|destination|center)=(-?\d+(?:\.\d+)?)\s*[,،+]\s*(-?\d+(?:\.\d+)?)/i) ||
+                s.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/) ||
+                s.match(/(-?\d{1,2}\.\d+)\s*[,،\s]\s*(-?\d{1,3}\.\d+)/);
             if (!m) return null;
             const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
-            if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
+            if (!(Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
             return { lat, lng };
+        }
+        function isShortMapLink(str) {
+            return /https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(str || ''));
+        }
+        function updateBranchMapPreview(prefix) {
+            const latEl = $(prefix + '-lat'), lngEl = $(prefix + '-lng'), st = $(prefix + '-mapstatus');
+            if (!st) return;
+            const lat = parseFloat(latEl?.value), lng = parseFloat(lngEl?.value);
+            if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+                st.innerHTML = `<span class="text-emerald-700 font-bold">📍 الإحداثيات: ${lat}, ${lng}</span> · <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" rel="noopener" class="underline font-extrabold" style="color:var(--title)">معاينة على الخريطة</a>`;
+            } else {
+                st.innerHTML = '';
+            }
+        }
+        function extractBranchCoords(prefix, fromButton = false) {
+            const linkEl = $(prefix + '-maplink'), latEl = $(prefix + '-lat'), lngEl = $(prefix + '-lng'), st = $(prefix + '-mapstatus');
+            if (!linkEl || !latEl || !lngEl) return false;
+            const val = linkEl.value.trim();
+            if (!val) { updateBranchMapPreview(prefix); return false; }
+            const c = parseCoords(val);
+            if (c) {
+                latEl.value = c.lat;
+                lngEl.value = c.lng;
+                if (st) st.innerHTML = `<span class="text-emerald-700 font-extrabold">✅ تم سحب الإحداثيات: ${c.lat}, ${c.lng}</span> · <a href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" rel="noopener" class="underline font-extrabold" style="color:var(--title)">معاينة على الخريطة</a>`;
+                if (fromButton) showToast(`تم سحب الإحداثيات: ${c.lat}, ${c.lng}`, 'success');
+                return true;
+            }
+            if (isShortMapLink(val)) {
+                if (st) st.innerHTML = '<span class="text-amber-700 font-bold">⚠️ رابط مختصر (maps.app.goo.gl) — افتحه في المتصفح وانسخ الرابط الكامل من شريط العنوان، أو الصق الإحداثيات مباشرة (مثال: 30.05, 31.24)</span>';
+                if (fromButton) showToast('افتح الرابط المختصر في المتصفح وانسخ الرابط الكامل لاستخراج الإحداثيات', 'warn');
+            } else if (st) {
+                st.innerHTML = '<span class="text-red-600 font-bold">لم يتم العثور على إحداثيات في الرابط — جرّب نسخ الرابط الكامل من Google Maps أو كتابة الإحداثيات</span>';
+            }
+            return false;
         }
         function renderSourceLoc() {
             const s = sourceByName($('f_source').value);
@@ -4098,39 +4191,94 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         // ==================== إدارة قواعد البيانات الأساسية ====================
-        function setAdminEntity(entity) { state.adminEntity = entity; renderAdminDB(); }
+        function setAdminEntity(entity) { state.adminEntity = entity; state.adminSearch = ''; renderAdminDB(); }
+        function onAdminDbSearch(v) {
+            state.adminSearch = String(v || '');
+            const clr = $('admin-db-search-clear');
+            if (clr) clr.classList.toggle('hidden', !state.adminSearch.trim());
+            renderAdminDbList();
+        }
+        function clearAdminDbSearch() {
+            state.adminSearch = '';
+            const inp = $('admin-db-search');
+            if (inp) { inp.value = ''; inp.focus(); }
+            const clr = $('admin-db-search-clear');
+            if (clr) clr.classList.add('hidden');
+            renderAdminDbList();
+        }
+        function renderAdminDbList() {
+            const box = $('admin-db-list'), cnt = $('admin-db-count');
+            if (!box) return;
+            const entity = state.adminEntity;
+            const q = normQ(state.adminSearch || '');
+            const matched = DATA[entity].map((x, i) => ({ x, i })).filter(({ x }) => {
+                if (!q) return true;
+                if (entity === 'vehicles') return normQ(x.plate).includes(q) || normQ(x.type).includes(q) || normQ(x.code).includes(q) || normQ(x.model).includes(q);
+                if (entity === 'drivers') return normQ(x.name).includes(q) || normQ(x.code).includes(q);
+                if (entity === 'supervisors') return normQ(x.name).includes(q) || normQ(x.username).includes(q);
+                return normQ(x.name).includes(q) || normQ(x.region).includes(q) || normQ(x.addr).includes(q);
+            });
+            box.innerHTML = matched.length ? matched.map(({ x, i }) => {
+                let text = '';
+                let badge = '';
+                if (entity === 'vehicles') text = `${x.plate} — ${x.type}${x.model ? ' · ' + x.model : ''}${x.code ? ' · كود ' + x.code : ''}`;
+                else if (entity === 'drivers') text = `${x.code || 'بدون كود'} — ${x.name}`;
+                else if (entity === 'supervisors') text = `${x.name} — اسم المستخدم: ${x.username}`;
+                else {
+                    text = `${x.name} — ${x.region || ''}${x.addr ? ' · ' + x.addr : ''}`;
+                    badge = (Number.isFinite(Number(x.lat)) && Number.isFinite(Number(x.lng)) && x.lat !== null && x.lng !== null && x.lat !== '' && x.lng !== '')
+                        ? `<a href="https://www.google.com/maps?q=${x.lat},${x.lng}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold whitespace-nowrap" title="فتح الموقع على الخريطة">📍 موقع مسجل</a>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-extrabold whitespace-nowrap">⚠️ بدون موقع</span>`;
+                }
+                const actions = entity === 'supervisors'
+                    ? `<div class="flex items-center gap-2 flex-none"><button type="button" onclick="openAdminEditModal(${i})" class="px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-extrabold" title="تعديل">✏️</button><button type="button" onclick="openAdminPinModal(${i})" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold" title="تغيير رمز الدخول">🔑 تغيير الرمز</button><button type="button" onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`
+                    : `<div class="flex items-center gap-2 flex-none">${badge}<button type="button" onclick="openAdminEditModal(${i})" class="px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-extrabold" title="تعديل">✏️</button><button type="button" onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`;
+                return `<div class="flex items-center justify-between gap-2 border-b border-[#f3d9de] py-2 text-sm"><span class="font-semibold">${esc(text)}</span>${actions}</div>`;
+            }).join('') : '<p class="py-5 text-center text-stone-400">لا توجد نتائج مطابقة للبحث</p>';
+            if (cnt) cnt.textContent = q ? `نتائج البحث: ${matched.length} من إجمالي ${DATA[entity].length}` : `عدد السجلات: ${DATA[entity].length}`;
+        }
         function renderAdminDB() {
             if (!can('data:manage') || !$('admin-db-content')) return;
             document.querySelectorAll('#admin-seg button').forEach((b) => b.classList.toggle('on', b.dataset.entity === state.adminEntity));
             const entity = state.adminEntity;
+            const searchPlaceholder = {
+                vehicles: 'ابحث في السيارات (رقم اللوحة / النوع / الكود / الموديل)...',
+                drivers: 'ابحث في السائقين (الاسم / الكود)...',
+                branches: 'ابحث في الفروع (اسم الفرع / المنطقة / العنوان)...',
+                supervisors: 'ابحث في المشرفين (الاسم / اسم المستخدم)...'
+            }[entity] || 'ابحث...';
             const forms = {
                 vehicles: `<div class="grid grid-cols-2 md:grid-cols-5 gap-2"><input id="db-plate" class="field" placeholder="رقم اللوحة"><input id="db-type" class="field" placeholder="نوع السيارة"><input id="db-model" type="number" class="field" placeholder="الموديل"><input id="db-code" class="field" placeholder="الكود"><button onclick="addMasterRecord()" class="btn-brand rounded-xl font-bold">➕ إضافة</button></div>`,
                 drivers: `<div class="grid grid-cols-1 md:grid-cols-3 gap-2"><input id="db-driver-code" class="field" placeholder="كود السائق"><input id="db-driver-name" class="field" placeholder="اسم السائق"><button onclick="addMasterRecord()" class="btn-brand rounded-xl font-bold">➕ إضافة</button></div>`,
-                branches: `<div class="grid grid-cols-2 md:grid-cols-6 gap-2"><input id="db-branch-name" class="field" placeholder="اسم الفرع"><input id="db-branch-addr" class="field" placeholder="العنوان"><input id="db-branch-region" class="field" placeholder="المنطقة"><input id="db-branch-lat" type="number" step="any" class="field" placeholder="خط العرض"><input id="db-branch-lng" type="number" step="any" class="field" placeholder="خط الطول"><button onclick="addMasterRecord()" class="btn-brand rounded-xl font-bold">➕ إضافة</button></div>`,
+                branches: `<div class="space-y-2"><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="db-branch-name" class="field" placeholder="اسم الفرع"><input id="db-branch-addr" class="field" placeholder="العنوان"><input id="db-branch-region" class="field" placeholder="المنطقة"></div><div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center"><div class="sm:col-span-5 flex gap-1.5"><input id="db-branch-maplink" dir="ltr" class="field" placeholder="الصق رابط Google Maps أو الإحداثيات..." oninput="extractBranchCoords('db-branch')" onpaste="setTimeout(() => extractBranchCoords('db-branch'), 0)"><button type="button" onclick="extractBranchCoords('db-branch', true)" class="px-3 rounded-xl bg-[#fbe8ec] hover:bg-[#f6d6dc] border border-[#e7cdd2] text-xs font-extrabold whitespace-nowrap" title="سحب الإحداثيات">📍 سحب</button></div><input id="db-branch-lat" type="number" step="any" class="field sm:col-span-2" placeholder="خط العرض" oninput="updateBranchMapPreview('db-branch')"><input id="db-branch-lng" type="number" step="any" class="field sm:col-span-2" placeholder="خط الطول" oninput="updateBranchMapPreview('db-branch')"><button onclick="addMasterRecord()" class="btn-brand rounded-xl font-bold py-2.5 sm:col-span-3">➕ إضافة فرع</button></div><div id="db-branch-mapstatus" class="text-[11px] min-h-[1rem]"></div></div>`,
                 supervisors: `<div class="grid grid-cols-1 md:grid-cols-4 gap-2"><input id="db-supervisor-name" class="field" placeholder="اسم المشرف"><input id="db-supervisor-username" class="field" placeholder="اسم المستخدم"><input id="db-supervisor-pin" type="password" class="field" placeholder="الرقم السري"><button onclick="addMasterRecord()" class="btn-brand rounded-xl font-bold">➕ إضافة مشرف</button></div>`
             };
-            const rows = DATA[entity].map((x, i) => {
-                const text = entity === 'vehicles' ? `${x.plate} — ${x.type}${x.model ? ' · ' + x.model : ''}${x.code ? ' · كود ' + x.code : ''}` : entity === 'drivers' ? `${x.code || 'بدون كود'} — ${x.name}` : entity === 'supervisors' ? `${x.name} — اسم المستخدم: ${x.username}` : `${x.name} — ${x.region || ''}${x.addr ? ' · ' + x.addr : ''}`;
-                const actions = entity === 'supervisors'
-                    ? `<div class="flex items-center gap-2 flex-none"><button type="button" onclick="openAdminEditModal(${i})" class="px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-extrabold" title="تعديل">✏️</button><button type="button" onclick="openAdminPinModal(${i})" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold" title="تغيير رمز الدخول">🔑 تغيير الرمز</button><button type="button" onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`
-                    : `<div class="flex items-center gap-2 flex-none"><button type="button" onclick="openAdminEditModal(${i})" class="px-2 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-extrabold" title="تعديل">✏️</button><button type="button" onclick="deleteMasterRecord(${i})" class="text-red-600 font-bold" title="حذف">🗑️</button></div>`;
-                return `<div class="flex items-center justify-between gap-2 border-b border-[#f3d9de] py-2 text-sm"><span class="font-semibold">${esc(text)}</span>${actions}</div>`;
-            }).join('');
-            $('admin-db-content').innerHTML = forms[entity] + `<div class="mt-3 max-h-80 overflow-y-auto rounded-xl border border-[#f3d9de] px-3">${rows || '<p class="py-5 text-center text-stone-400">لا توجد سجلات</p>'}</div><p class="text-[11px] text-stone-500 mt-2">عدد السجلات: ${DATA[entity].length} </p>`;
+            const searchBar = `<div class="relative mt-3"><input id="admin-db-search" type="text" autocomplete="off" class="field !pl-9 !py-2 !text-sm !bg-[#fdf8f9]" value="${esc(state.adminSearch || '')}" placeholder="🔍 ${searchPlaceholder}" oninput="onAdminDbSearch(this.value)"><button id="admin-db-search-clear" type="button" onclick="clearAdminDbSearch()" class="${(state.adminSearch || '').trim() ? '' : 'hidden '}absolute left-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#b5385a] text-xs font-extrabold px-1.5 py-0.5 rounded-full">✖</button></div>`;
+            $('admin-db-content').innerHTML = forms[entity] + searchBar + `<div id="admin-db-list" class="mt-2 max-h-80 overflow-y-auto rounded-xl border border-[#f3d9de] px-3"></div><p id="admin-db-count" class="text-[11px] text-stone-500 mt-2"></p>`;
+            renderAdminDbList();
         }
         function addMasterRecord() {
             if (!can('data:manage')) return showToast('غير مصرح بإدارة البيانات', 'error');
             const e = state.adminEntity;
             if (e === 'vehicles') { const plate = $('db-plate').value.trim(), type = $('db-type').value.trim(); if (!plate || !type) return showToast('أدخل رقم اللوحة ونوع السيارة', 'error'); DATA.vehicles.push({ id: 'V' + Date.now(), plate, type, model: parseInt($('db-model').value, 10) || '', code: $('db-code').value.trim() || null }); }
             if (e === 'drivers') { const name = $('db-driver-name').value.trim(), code = $('db-driver-code').value.trim(); if (!name) return showToast('أدخل اسم السائق', 'error'); DATA.drivers.push({ code: code || ('M' + Date.now()), name }); }
-            if (e === 'branches') { const name = $('db-branch-name').value.trim(); if (!name) return showToast('أدخل اسم الفرع', 'error'); if (DATA.branches.some((b) => b.name === name)) return showToast('هذا الفرع موجود بالفعل', 'error'); DATA.branches.push({ name, addr: $('db-branch-addr').value.trim(), region: $('db-branch-region').value.trim() || 'غير مصنف', lat: parseFloat($('db-branch-lat').value) || null, lng: parseFloat($('db-branch-lng').value) || null }); }
+            if (e === 'branches') {
+                const name = $('db-branch-name').value.trim();
+                if (!name) return showToast('أدخل اسم الفرع', 'error');
+                if (DATA.branches.some((b) => b.name === name)) return showToast('هذا الفرع موجود بالفعل', 'error');
+                if ($('db-branch-maplink') && $('db-branch-maplink').value.trim() && (!$('db-branch-lat').value.trim() || !$('db-branch-lng').value.trim())) {
+                    extractBranchCoords('db-branch');
+                }
+                const latVal = $('db-branch-lat').value.trim(), lngVal = $('db-branch-lng').value.trim();
+                DATA.branches.push({ name, addr: $('db-branch-addr').value.trim(), region: $('db-branch-region').value.trim() || 'غير مصنف', lat: Number.isFinite(parseFloat(latVal)) ? parseFloat(latVal) : null, lng: Number.isFinite(parseFloat(lngVal)) ? parseFloat(lngVal) : null });
+            }
             if (e === 'supervisors') { const name = $('db-supervisor-name').value.trim(), username = $('db-supervisor-username').value.trim(), pin = $('db-supervisor-pin').value.trim(); if (!name || !username || !pin) return showToast('أدخل اسم المشرف واسم المستخدم والرقم السري', 'error'); if (DATA.supervisors.some((x) => String(x.username).toLowerCase() === username.toLowerCase())) return showToast('اسم المستخدم مستخدم بالفعل', 'error'); DATA.supervisors.push({ id: 'S' + Date.now(), name, username, pin }); }
-            persistMaster(); initForm(); renderAdminDB(); showToast('تمت إضافة السجل بنجاح', 'success');
+            persistMaster({ immediate: true }); initForm(); renderAdminDB(); showToast('✅ تمت الإضافة والمزامنة مع السحابة تلقائياً', 'success');
         }
         function deleteMasterRecord(index) {
             if (!can('data:manage')) return showToast('غير مصرح بإدارة البيانات', 'error');
             const e = state.adminEntity, item = DATA[e][index];
-            openConfirm('حذف السجل', 'هل تريد حذف «' + (item.name || item.plate) + '» نهائياً؟', () => { DATA[e].splice(index, 1); persistMaster(); initForm(); renderAdminDB(); showToast('تم حذف السجل', 'info'); });
+            openConfirm('حذف السجل', 'هل تريد حذف «' + (item.name || item.plate) + '» نهائياً؟', () => { DATA[e].splice(index, 1); persistMaster({ immediate: true }); initForm(); renderAdminDB(); showToast('تم الحذف والمزامنة مع السحابة تلقائياً', 'info'); });
         }
 
         let adminEditState = { entity: null, index: -1 };
@@ -4167,9 +4315,17 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     <div><label class="lbl">اسم الفرع</label><input id="ed-branch-name" class="field" value="${esc(item.name || '')}" placeholder="اسم الفرع"></div>
                     <div><label class="lbl">العنوان</label><input id="ed-branch-addr" class="field" value="${esc(item.addr || '')}" placeholder="العنوان"></div>
                     <div><label class="lbl">المنطقة</label><input id="ed-branch-region" class="field" value="${esc(item.region || '')}" placeholder="المنطقة"></div>
+                    <div>
+                        <label class="lbl">رابط الموقع (Google Maps أو الإحداثيات)</label>
+                        <div class="flex gap-1.5">
+                            <input id="ed-branch-maplink" dir="ltr" class="field" placeholder="الصق رابط Google Maps ليسحب الإحداثيات تلقائياً" oninput="extractBranchCoords('ed-branch')" onpaste="setTimeout(() => extractBranchCoords('ed-branch'), 0)">
+                            <button type="button" onclick="extractBranchCoords('ed-branch', true)" class="px-3 rounded-xl bg-[#fbe8ec] hover:bg-[#f6d6dc] border border-[#e7cdd2] text-xs font-extrabold whitespace-nowrap">📍 سحب</button>
+                        </div>
+                        <div id="ed-branch-mapstatus" class="text-[11px] mt-1 min-h-[1rem]"></div>
+                    </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <div><label class="lbl">خط العرض</label><input id="ed-branch-lat" type="number" step="any" class="field" value="${esc(item.lat ?? '')}" placeholder="خط العرض"></div>
-                        <div><label class="lbl">خط الطول</label><input id="ed-branch-lng" type="number" step="any" class="field" value="${esc(item.lng ?? '')}" placeholder="خط الطول" onkeydown="if(event.key==='Enter')saveAdminEdit()"></div>
+                        <div><label class="lbl">خط العرض</label><input id="ed-branch-lat" type="number" step="any" class="field" value="${esc(item.lat ?? '')}" placeholder="خط العرض" oninput="updateBranchMapPreview('ed-branch')"></div>
+                        <div><label class="lbl">خط الطول</label><input id="ed-branch-lng" type="number" step="any" class="field" value="${esc(item.lng ?? '')}" placeholder="خط الطول" oninput="updateBranchMapPreview('ed-branch')" onkeydown="if(event.key==='Enter')saveAdminEdit()"></div>
                     </div>`;
             } else if (e === 'supervisors') {
                 fieldsHtml = `
@@ -4178,6 +4334,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
 
             $('admin-edit-modal-fields').innerHTML = fieldsHtml;
+            if (e === 'branches') updateBranchMapPreview('ed-branch');
             $('admin-edit-modal').classList.remove('hidden');
             $('admin-edit-modal').classList.add('flex');
         }
@@ -4222,6 +4379,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const name = $('ed-branch-name').value.trim();
                 if (!name) return showToast('أدخل اسم الفرع', 'error');
                 if (DATA.branches.some((b, idx) => idx !== index && b.name === name)) return showToast('هذا الفرع موجود بالفعل', 'error');
+                if ($('ed-branch-maplink') && $('ed-branch-maplink').value.trim()) {
+                    extractBranchCoords('ed-branch');
+                }
                 const rawLat = $('ed-branch-lat').value.trim();
                 const rawLng = $('ed-branch-lng').value.trim();
                 DATA.branches[index] = {
@@ -4229,8 +4389,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     name,
                     addr: $('ed-branch-addr').value.trim(),
                     region: $('ed-branch-region').value.trim() || 'غير مصنف',
-                    lat: rawLat !== '' ? (parseFloat(rawLat) || null) : null,
-                    lng: rawLng !== '' ? (parseFloat(rawLng) || null) : null
+                    lat: Number.isFinite(parseFloat(rawLat)) ? parseFloat(rawLat) : null,
+                    lng: Number.isFinite(parseFloat(rawLng)) ? parseFloat(rawLng) : null
                 };
                 if (state.hub === oldName) state.hub = name;
             } else if (e === 'supervisors') {
@@ -4256,11 +4416,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 }
             }
 
-            persistMaster();
+            persistMaster({ immediate: true });
             initForm();
+            if (typeof recalcEstimates === 'function') recalcEstimates();
+            if (typeof renderPoints === 'function') renderPoints();
+            if (typeof updateSummary === 'function') updateSummary();
             closeAdminEditModal();
             renderAdminDB();
-            showToast('✅ تم تعديل السجل وحفظ البيانات بنجاح', 'success');
+            showToast('✅ تم تعديل السجل والمزامنة مع السحابة تلقائياً', 'success');
         }
 
         // ==================== لوحة الإدارة ====================
@@ -5367,7 +5530,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             onLoginRoleChange();
             initForm();
             updateCloudStorageMeter();
-            pullFromCloud({ silent: true });
+            pullFromCloud({ silent: true }).finally(() => startCloudAutoSync());
             let saved = null, savedUser = '', savedSup = '';
             try {
                 saved = sessionStorage.getItem(CONFIG.roleKey);
@@ -5413,7 +5576,21 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             } catch (e) {}
         }
         window.addEventListener('pagehide', flushPendingCloudPush);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingCloudPush(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') flushPendingCloudPush();
+            else checkCloudUpdates();
+        });
+        window.addEventListener('focus', checkCloudUpdates);
+        window.addEventListener('online', () => {
+            if (cloudPendingPush) {
+                const useClear = cloudPendingClear;
+                cloudPendingPush = false;
+                cloudPendingClear = false;
+                pushToCloud({ explicitClear: useClear, manual: false });
+            } else {
+                checkCloudUpdates();
+            }
+        });
     </script>
 </body>
 </html>
