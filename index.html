@@ -442,6 +442,24 @@
                         </div>
                     </div>
 
+                    <div id="scrap-route-box" class="hidden mb-3 rounded-2xl border border-[#e7cdd2] bg-[#fdf6f7] p-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
+                            <div>
+                                <label class="lbl">خط الاسكراب (الدورة الأولى صباحاً)</label>
+                                <select id="f_scrapRoute" class="field" onchange="onScrapRouteChange()">
+                                    <option value="">— اختر خط الاسكراب —</option>
+                                    <option value="سيارة 1">سيارة 1 (8 فروع)</option>
+                                    <option value="سيارة 2">سيارة 2 (10 فروع)</option>
+                                    <option value="سيارة 3">سيارة 3 (10 فروع)</option>
+                                    <option value="سيارة 4">سيارة 4 (11 فرع)</option>
+                                </select>
+                            </div>
+                            <div id="scrap-route-info" class="sm:col-span-1 lg:col-span-2 text-xs font-bold text-[#6b4a53] py-2">
+                                اختر أحد الخطوط الأربعة ليتم إضافة جميع فروع الخط تلقائياً في قائمة الوجهات بالأسفل.
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
                         <div id="region-box" class="hidden"><label class="lbl">المنطقة</label><input id="f_region" type="text" class="field" placeholder=""></div>
                         <div id="rental-plate-box" class="hidden"><label class="lbl">رقم السيارة المؤجرة</label><input id="f_rentalPlate" type="text" class="field" placeholder="رقم اللوحة"></div>
@@ -820,7 +838,56 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 dispatcher: { label: 'مشرف الحركة', pin: 'AbdSup2026', perms: ['trip:create', 'trip:edit', 'report:export', 'data:view'] },
                 manager:    { label: 'مدير الأسطول', pin: '7961', perms: ['trip:create', 'trip:edit', 'trip:delete', 'report:export', 'data:view', 'data:manage', 'dash:view'] }
             },
-            opTypes: ['توزيع على الفروع', 'نقل بين المخازن', 'توصيل طلبات', 'أخرى'],
+            opTypes: ['توزيع على الفروع', 'نقل بين المخازن', 'توصيل طلبات', 'اسكراب', 'أخرى'],
+            scrapRoutes: {
+                'سيارة 1': [
+                    'فرع المعادي هب 50',
+                    'هاب المعادي',
+                    'فرع المعادي اللاسلكي',
+                    'المقطم',
+                    'فرع العبور',
+                    'فرع العاشر من رمضان - الشرقية',
+                    'فرع الرحاب',
+                    'فرع كونكورد بلازا'
+                ],
+                'سيارة 2': [
+                    'فرع شبرا',
+                    'فرع شبرا الخيمة',
+                    'فرع ٢٦ يوليو - وسط البلد',
+                    'فرع طلعت حرب - وسط البلد',
+                    'فرع رمسيس',
+                    'فرع جامعة الدول',
+                    'فرع ميدان لبنان',
+                    'فرع المنيل',
+                    'فرع العجوزة',
+                    'مازدا'
+                ],
+                'سيارة 3': [
+                    'فرع حدائق القبة',
+                    'El Abd To Go Al Abbaseyah',
+                    'مصر الجديدة',
+                    'فرع ألف مسكن - جسر السويس',
+                    'شرق م نصر',
+                    'فرع روكسي - مصر الجديدة',
+                    'فرع مساكن شيراتون',
+                    'فرع مكرم عبيد - مدينة نصر',
+                    'فرع الحي العاشر - مدينة نصر',
+                    'المرغني'
+                ],
+                'سيارة 4': [
+                    'فرع الحصري',
+                    'فرع مول العرب',
+                    'فرع حدائق الأهرام',
+                    'فرع حدائق أكتوبر - زويل - الجيزة',
+                    'حدائق أكتوبر',
+                    'فرع فيصل',
+                    'فيصل توجو',
+                    'فرع مراد - الجيزة',
+                    'زايد',
+                    'ديستريكت 9',
+                    'فرع الدقي'
+                ]
+            },
             regionOps: [],
             sources: [
                 { name: 'جديد', lat: 30.0785, lng: 31.2645 },
@@ -904,13 +971,21 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         } catch (e) {}
         function persistDriverHours(opts = {}) {
             try { localStorage.setItem(DRIVER_HOURS_KEY, JSON.stringify(driverHours)); } catch (e) {}
-            if (!opts.skipCloud) scheduleCloudPush();
+            if (!opts.skipCloud) {
+                setLocalTs();
+                setSaveIndicator('saving', 'جاري الحفظ...');
+                scheduleCloudPush();
+            }
         }
         function persistMaster(opts = {}) {
             try {
                 localStorage.setItem(MASTER_KEY, JSON.stringify({ vehicles: DATA.vehicles, drivers: DATA.drivers, branches: DATA.branches, supervisors: DATA.supervisors }));
             } catch (e) {}
-            if (!opts.skipCloud) scheduleCloudPush();
+            if (!opts.skipCloud) {
+                setLocalTs();
+                setSaveIndicator('saving', 'جاري حفظ البيانات الأساسية...');
+                scheduleCloudPush();
+            }
         }
 
         const SETTINGS_KEY = 'elabd_settings_v1';
@@ -944,7 +1019,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             try {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
             } catch (e) {}
-            if (!opts.skipCloud) scheduleCloudPush();
+            if (!opts.skipCloud) {
+                setLocalTs();
+                setSaveIndicator('saving', 'جاري حفظ الإعدادات...');
+                scheduleCloudPush();
+            }
         }
         function isWarehouseTransfer(opType) {
             return String(opType || '').trim() === 'نقل بين المخازن';
@@ -1046,7 +1125,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             { id: 'dash', label: 'الرئيسية', icon: '🏠', perm: 'dash:view' },
             { id: 'db', label: 'قواعد البيانات', icon: '🗃️', perm: 'data:manage' },
             { id: 'trips', label: 'الرحلات', icon: '🚚', roles: ['dispatcher'] },
-            { id: 'reports', label: 'سجل الرحلات', icon: '📑', roles: ['dispatcher'] },
+            { id: 'reports', label: 'سجل الرحلات', icon: '📑', roles: ['dispatcher', 'manager'] },
             { id: 'branchrpt', label: 'تقرير الفروع', icon: '🧾', perm: 'dash:view' }
         ];
         const DONUT_COLORS = ['#2563eb', '#d97706', '#059669', '#b5385a', '#7c3aed', '#64748b'];
@@ -1088,6 +1167,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!a || !b || a === b || !(km > 0)) return;
             legs[legKey(a, b)] = km;
             try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
+            setLocalTs();
             scheduleCloudPush();
         }
 
@@ -1495,14 +1575,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (explicitClear) cloudPendingClear = true;
                 return false;
             }
-            // حماية السحابة من المسح العرضي بمصفوفة فارغة
-            if (trips.length === 0 && !explicitClear) {
-                if (manual) {
-                    openConfirm('رفع بيانات فارغة للسحابة', 'سجل الرحلات على جهازك فارغ (0 رحلة). هل أنت متأكد من استبدال السحابة بهذه النسخة الفارغة؟', () => {
-                        pushToCloud({ explicitClear: true, manual: true });
-                    });
-                    return false;
-                }
+            // حماية السحابة من المسح العرضي بمصفوفة فارغة — مع رفع تعديلات الفروع والبيانات الأساسية بـ PATCH
+            const patchOnlyMaster = (trips.length === 0 && !explicitClear);
+            if (patchOnlyMaster && manual) {
+                openConfirm('رفع بيانات فارغة للسحابة', 'سجل الرحلات على جهازك فارغ (0 رحلة). هل أنت متأكد من استبدال السحابة بهذه النسخة الفارغة؟', () => {
+                    pushToCloud({ explicitClear: true, manual: true });
+                });
                 return false;
             }
             if (manual && !localUpdatedAt) setLocalTs();
@@ -1512,8 +1590,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             updateCloudStatus('syncing', '⏳ جاري رفع البيانات إلى Firebase...');
             try {
                 const payload = buildCloudPayload(explicitClear);
+                if (patchOnlyMaster) delete payload.trips;
                 const res = await fetch(cloudEndpoint(), {
-                    method: 'PUT',
+                    method: patchOnlyMaster ? 'PATCH' : 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
@@ -2708,7 +2787,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function setTab(tab) {
             if ((tab === 'dash' || tab === 'branchrpt') && !can('dash:view')) { showToast('هذه الشاشة متاحة لصلاحية الإدارة فقط', 'error'); return; }
             if (tab === 'db' && !can('data:manage')) { showToast('هذه الشاشة متاحة لصلاحية الإدارة فقط', 'error'); return; }
-            if ((tab === 'trips' || tab === 'reports') && state.role === 'manager') { showToast('هذه الشاشة متاحة لصلاحية مشرف الحركة فقط', 'error'); return; }
+            if (tab === 'trips' && state.role === 'manager' && !state.editingTripId) { showToast('هذه الشاشة متاحة لصلاحية مشرف الحركة فقط', 'error'); return; }
             state.tab = tab;
             ['trips', 'dash', 'db', 'reports', 'branchrpt'].forEach((t) => $('view-' + t).classList.toggle('hidden', t !== tab));
             document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -3233,7 +3312,25 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
         function allowCustomBranch() {
             const op = $('f_op') ? $('f_op').value : '';
-            return op === 'توصيل طلبات' || op === 'أخرى';
+            return op === 'توصيل طلبات' || op === 'أخرى' || op === 'اسكراب';
+        }
+        function isScrapOp() {
+            return $('f_op') && $('f_op').value === 'اسكراب';
+        }
+        function onScrapRouteChange() {
+            const key = $('f_scrapRoute') ? $('f_scrapRoute').value : '';
+            const info = $('scrap-route-info');
+            if (!key || !CONFIG.scrapRoutes[key]) {
+                if (info) info.textContent = 'اختر أحد الخطوط الأربعة ليتم إضافة جميع فروع الخط تلقائياً في قائمة الوجهات بالأسفل.';
+                return;
+            }
+            const list = CONFIG.scrapRoutes[key];
+            state.points = list.map((bName) => ({ branch: bName, km: '', est: true }));
+            recalcEstimates();
+            renderPoints();
+            updateSummary();
+            if (info) info.textContent = `✅ تم اختيار ${key} وإضافة ${list.length} فرع تلقائياً (يمكنك تعديل الترتيب أو المسافات يدوياً).`;
+            showToast(`تمت إضافة ${list.length} فرع لخط ${key} تلقائياً`, 'success');
         }
         function isDeliveryOrder() {
             return $('f_op') && $('f_op').value === 'توصيل طلبات';
@@ -3309,6 +3406,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const show = CONFIG.regionOps.includes($('f_op').value);
             $('region-box').classList.toggle('hidden', !show);
             if (!show) $('f_region').value = '';
+            const isScrap = isScrapOp();
+            if ($('scrap-route-box')) $('scrap-route-box').classList.toggle('hidden', !isScrap);
+            if (!isScrap) {
+                if ($('f_scrapRoute')) $('f_scrapRoute').value = '';
+                if ($('scrap-route-info')) $('scrap-route-info').textContent = 'اختر أحد الخطوط الأربعة ليتم إضافة جميع فروع الخط تلقائياً في قائمة الوجهات بالأسفل.';
+            }
             const isDel = isDeliveryOrder();
             const isRenDel = isDel && isRental();
             syncDeliveryUi();
@@ -3361,6 +3464,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             } catch (e) {}
             $('f_srcloc').value = '';
             recalcEstimates(); renderPoints(); updateSummary(); renderSourceLoc();
+            setLocalTs();
             scheduleCloudPush();
             showToast('تم حفظ موقع ' + s.name + ' وحساب الكيلومترات', 'success');
         }
@@ -3669,6 +3773,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if ($('f_odoEnd')) $('f_odoEnd').value = '';
             if ($('f_odoTotal')) $('f_odoTotal').value = '0.00 كم';
             $('f_region').value = '';
+            if ($('f_scrapRoute')) $('f_scrapRoute').value = '';
+            if ($('scrap-route-info')) $('scrap-route-info').textContent = 'اختر أحد الخطوط الأربعة ليتم إضافة جميع فروع الخط تلقائياً في قائمة الوجهات بالأسفل.';
             onOpChange();
             $('f_start').value = '';
             $('f_end').value = '';
@@ -3680,6 +3786,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         function cancelEdit() {
             resetTripForm();
+            if (state.role === 'manager') setTab('reports');
             showToast('تم إلغاء التعديل', 'info');
         }
 
@@ -3742,6 +3849,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 date, createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(), createdBy: existing ? existing.createdBy : currentRecorder(),
                 startTime, endTime, durationMin: calcDurationMin(startTime, endTime),
                 region: CONFIG.regionOps.includes(op) ? $('f_region').value.trim() : '',
+                scrapRoute: op === 'اسكراب' ? ($('f_scrapRoute')?.value || '') : '',
                 opType: op, tripType: pts.length > 1 ? 'مشترك' : (existing && existing.tripType ? existing.tripType : 'فردي'),
                 ownership: vSel === 'RENTAL' ? 'Rental' : 'Fleet',
                 vehicleId: vSel, plate, vehicleType: vtype, vehicleCode: vcode,
@@ -3762,7 +3870,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             showToast((existing ? 'تم تعديل الرحلة' : 'تم حفظ الرحلة') + ': ' + trip.pointsCount + ' نقطة' + (isRenDel ? '' : ' — ' + fmt(trip.totalKm) + ' كم') + ' — ' + fmt(trip.totalCost) + ' ج.م', 'success');
             resetTripForm();
             renderHero();
-            renderTripsView();
+            if (existing && state.role === 'manager') setTab('reports');
+            else renderTripsView();
         }
 
         function addTripToStore(trip) {
@@ -3780,6 +3889,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if ($('f_odoStart')) $('f_odoStart').value = t.odoStart ?? '';
             if ($('f_odoEnd')) $('f_odoEnd').value = t.odoEnd ?? '';
             $('f_op').value = t.opType || CONFIG.opTypes[0]; onOpChange();
+            if ($('f_scrapRoute')) {
+                $('f_scrapRoute').value = t.scrapRoute || '';
+                if ($('scrap-route-info')) {
+                    $('scrap-route-info').textContent = t.scrapRoute
+                        ? `الخط المحفوظ: ${t.scrapRoute} (يمكنك تغييره لإعادة تحميل الفروع).`
+                        : 'اختر أحد الخطوط الأربعة ليتم إضافة جميع فروع الخط تلقائياً في قائمة الوجهات بالأسفل.';
+                }
+            }
             $('f_source').value = t.source || '';
             $('f_start').value = t.startTime || '';
             $('f_end').value = t.endTime || ''; updateDuration();
@@ -5277,6 +5394,26 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
         }
         window.addEventListener('DOMContentLoaded', init);
+        function flushPendingCloudPush() {
+            if (!cloudReady || !cloudSyncTimer) return;
+            clearTimeout(cloudSyncTimer);
+            cloudSyncTimer = null;
+            const useClear = cloudPendingClear;
+            cloudPendingClear = false;
+            try {
+                const payload = buildCloudPayload(useClear);
+                const patchOnly = (trips.length === 0 && !useClear);
+                if (patchOnly) delete payload.trips;
+                fetch(cloudEndpoint(), {
+                    method: patchOnly ? 'PATCH' : 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                    keepalive: true
+                }).catch(() => {});
+            } catch (e) {}
+        }
+        window.addEventListener('pagehide', flushPendingCloudPush);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingCloudPush(); });
     </script>
 </body>
 </html>
