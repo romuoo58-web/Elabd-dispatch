@@ -413,6 +413,7 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
                             <button id="form-change-pin-btn" type="button" onclick="openPinModal()" class="hidden pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">🔑 تغيير رمز الدخول</button>
+                            <button id="form-first-order-btn" type="button" onclick="triggerExcelImport('first_order')" class="pill excel !py-1.5 !text-xs shadow-sm">📤 استيراد رحلات الطلب الأول (Excel)</button>
                             <button id="form-excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel !py-1.5 !text-xs shadow-sm">📤 استيراد Excel / GPS / مطابقة GPS</button>
                             <button id="cancel-edit-btn" type="button" onclick="cancelEdit()" class="hidden px-4 py-1.5 rounded-full bg-red-100 text-red-700 hover:bg-red-200 text-xs font-extrabold">✖ إلغاء التعديل</button>
                         </div>
@@ -822,7 +823,7 @@
 
     <script>
 "use strict";
-const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo 7000", "model": 2017, "code": null}, {"id": "V01", "plate": "و ب د 243", "type": "Jumbo 5000", "model": 2016, "code": 32}, {"id": "V02", "plate": "م ل ب 239", "type": "Jumbo 7000", "model": 2017, "code": 54}, {"id": "V03", "plate": "و ب د215", "type": "Jumbo 7000", "model": 2014, "code": 58}, {"id": "V04", "plate": "ج ب ن 214", "type": "Jumbo 7000", "model": 2013, "code": 57}, {"id": "V05", "plate": "و م ط 213", "type": "Jumbo 7000", "model": 2017, "code": 56}, {"id": "V06", "plate": "ج ب ن 213", "type": "Jumbo 7000", "model": 2013, "code": 55}, {"id": "V07", "plate": "و م ص 579", "type": "Jumbo 8000", "model": 2012, "code": 75}, {"id": "V08", "plate": "م ج د 513", "type": "Jumbo 7000", "model": 2000, "code": null}, {"id": "V09", "plate": "ع م ص 827", "type": "Jumbo 8000", "model": 2011, "code": 74}, {"id": "V10", "plate": "ا ق ب 6874", "type": "Jumbo 7000", "model": 2017, "code": 59}, {"id": "V11", "plate": "ا ق ب 6875", "type": "Jumbo 7000", "model": 2016, "code": 64}, {"id": "V12", "plate": "أ ل ص 5271", "type": "Jumbo 5000", "model": 2020, "code": 35}, {"id": "V13", "plate": "أ ل ص 5273", "type": "Jumbo 5000", "model": 2020, "code": 34}, {"id": "V14", "plate": "أ ل ص 5218", "type": "Jumbo 7000", "model": 2020, "code": 62}, {"id": "V15", "plate": "أ ل ص 5219", "type": "Jumbo 7000", "model": 2020, "code": 63}, {"id": "V16", "plate": "أ ل ص 5397", "type": "Jumbo 8000", "model": 2020, "code": 77}, {"id": "V17", "plate": "أ ل ص 5396", "type": "Jumbo 8000", "model": 2020, "code": 76}, {"id": "V18", "plate": "أ ى ل 3276", "type": "Jumbo 8000", "model": 2021, "code": 78}, {"id": "V19", "plate": "أ ل ص 7312", "type": "Jumbo 7000", "model": 2020, "code": 60}, {"id": "V20", "plate": "أ ل ص 7314", "type": "Jumbo 7000", "model": 2020, "code": 61}, {"id": "V21", "plate": "أ ى ل 2561", "type": "Jumbo 5000", "model": 2021, "code": 40}, {"id": "V22", "plate": "أ ى ل 2563", "type": "Jumbo 5000", "model": 2021, "code": 41}, {"id": "V23", "plate": "أ ى ل 2548", "type": "Jumbo 5000", "model": 2021, "code": 33}, {"id": "V24", "plate": "أ ى ل 2549", "type": "Jumbo 5000", "model": 2021, "code": 36}, {"id": "V25", "plate": "أ ى ل 2785", "type": "Jumbo 5000", "model": 2021, "code": 37}, {"id": "V26", "plate": "أ ى ل 2786", "type": "Jumbo 5000", "model": 2021, "code": 38}, {"id": "V27", "plate": "أ ى ل 2973", "type": "Jumbo 5000", "model": 2021, "code": 42}, {"id": "V28", "plate": "أ ى ل 2971", "type": "Jumbo 5000", "model": 2021, "code": 39}, {"id": "V29", "plate": "أ هـ ف 6392", "type": "Jumbo 5200", "model": 2023, "code": 46}, {"id": "V30", "plate": "أ هـ ف 6391", "type": "Jumbo 5200", "model": 2023, "code": 44}, {"id": "V31", "plate": "أ هـ ف 6524", "type": "Jumbo 5200", "model": 2023, "code": 45}, {"id": "V32", "plate": "أ هـ ف 6523", "type": "Jumbo 5200", "model": 2023, "code": 47}, {"id": "V33", "plate": "أ ف ق 4851", "type": "Jumbo 5200", "model": 2024, "code": 43}, {"id": "V34", "plate": "أ ف ق 4852", "type": "Jumbo 5200", "model": 2024, "code": 48}, {"id": "V35", "plate": "أ ج ف 5351", "type": "Jumbo 7000", "model": 2023, "code": 65}, {"id": "V36", "plate": "أ ج ف 5352", "type": "Jumbo 7000", "model": 2023, "code": 66}, {"id": "V37", "plate": "أ ج ف 5354", "type": "Jumbo 7000", "model": 2023, "code": 67}, {"id": "V38", "plate": "أ ج ف 5356", "type": "Jumbo 7000", "model": 2023, "code": 68}, {"id": "V39", "plate": "أ ف ق 2758", "type": "Jumbo 7000", "model": 2024, "code": 70}, {"id": "V40", "plate": "أ ف ق 3271", "type": "Jumbo 7000", "model": 2024, "code": 69}, {"id": "V41", "plate": "أ ف ق 4853", "type": "Jumbo 7000", "model": 2024, "code": 71}, {"id": "V42", "plate": "أ ف ق 4856", "type": "Jumbo 7000", "model": 2024, "code": 72}, {"id": "V43", "plate": "ف ا ف 286", "type": "TFR", "model": 2014, "code": 28}, {"id": "V44", "plate": "ا ق ب 7318", "type": "TFR", "model": 2016, "code": 31}, {"id": "V45", "plate": "ا ق ب 7316", "type": "TFR", "model": 2016, "code": 30}, {"id": "V46", "plate": "ا ق ب 7315", "type": "TFR", "model": 2016, "code": 29}, {"id": "V47", "plate": "ف ج د 631", "type": "TFR", "model": 2015, "code": 14}, {"id": "V48", "plate": "ج ر د 179", "type": "TFR", "model": 2015, "code": 10}, {"id": "V49", "plate": "ا ف ه 895", "type": "TFR", "model": 2013, "code": 17}, {"id": "V50", "plate": "ا ج ف 7424", "type": "TFR", "model": 2013, "code": 16}, {"id": "V51", "plate": "ف ج د 638", "type": "TFR", "model": 2015, "code": 15}, {"id": "V52", "plate": "ع م ط 314", "type": "TFR", "model": 2012, "code": 13}, {"id": "V53", "plate": "ع م ط 312", "type": "TFR", "model": 2012, "code": 12}, {"id": "V54", "plate": "و ل ب 167", "type": "TFR", "model": 2014, "code": 9}, {"id": "V55", "plate": "و ل ب 165", "type": "TFR", "model": 2014, "code": 8}, {"id": "V56", "plate": "ج ر د 239", "type": "TFR", "model": 2015, "code": 11}, {"id": "V57", "plate": "أ ف و 1624", "type": "TFR", "model": 2020, "code": 18}, {"id": "V58", "plate": "أ ف و 1625", "type": "TFR", "model": 2020, "code": 19}, {"id": "V59", "plate": "أ ف و 1627", "type": "TFR", "model": 2020, "code": 20}, {"id": "V60", "plate": "أ ى ل 3142", "type": "TFR", "model": 2021, "code": 21}, {"id": "V61", "plate": "أ ه ف 5946", "type": "TFR", "model": 2023, "code": 22}, {"id": "V62", "plate": "أ ه ف 5947", "type": "TFR", "model": 2023, "code": 23}, {"id": "V63", "plate": "و م د 946", "type": "Toyota", "model": 2008, "code": 7}, {"id": "V64", "plate": "م ا ر 918", "type": "Toyota", "model": 2009, "code": 3}, {"id": "V65", "plate": "م ا ر 917", "type": "Toyota", "model": 2009, "code": 5}, {"id": "V66", "plate": "ع ي د 685", "type": "Toyota", "model": 2008, "code": 4}, {"id": "V67", "plate": "ق ي د 618", "type": "Toyota", "model": 2009, "code": 6}, {"id": "V68", "plate": "ق ي د 516", "type": "Toyota", "model": 2008, "code": 2}, {"id": "V69", "plate": "ق ي د 513", "type": "Toyota", "model": 2009, "code": 1}, {"id": "V70", "plate": "ط س س 824", "type": "N300", "model": 2017, "code": null}, {"id": "V71", "plate": "م ر ه 375", "type": "N300", "model": 2017, "code": null}, {"id": "V72", "plate": "ا ج ص 125", "type": "N300", "model": 2019, "code": null}, {"id": "V73", "plate": "ه ق ق 451", "type": "N300", "model": 2019, "code": null}, {"id": "V74", "plate": "ب م ل 189", "type": "N300", "model": 2019, "code": null}, {"id": "V75", "plate": "أ هـ ل 6138", "type": "N300", "model": 2020, "code": null}, {"id": "V76", "plate": "هـ س ع 782", "type": "N300", "model": 2021, "code": null}, {"id": "V77", "plate": "ن هـ ط 673", "type": "N300", "model": 2021, "code": null}, {"id": "V78", "plate": "ن و ق 659", "type": "N300", "model": 2022, "code": null}, {"id": "V79", "plate": "ا ص ف 983", "type": "Suzuki", "model": 2013, "code": 83}, {"id": "V80", "plate": "ا ى ل 2457", "type": "Suzuki", "model": 2021, "code": 80}, {"id": "V81", "plate": "ا ف ق 9574", "type": "Suzuki", "model": 2021, "code": 79}, {"id": "V82", "plate": "أ هـ ف 4729", "type": "Suzuki", "model": 2023, "code": 81}, {"id": "V83", "plate": "أ هـ ف 4731", "type": "Suzuki", "model": 2023, "code": 82}], "drivers": [{"code": 504, "name": "ماهر سيد احمد شاهين"}, {"code": 506, "name": "محمد عبدالفتاح حسانين عبدالعال"}, {"code": 507, "name": "مجدى محمد شافعى سيد"}, {"code": 508, "name": "محمد فتحى محمد عثمان"}, {"code": 882, "name": "محمد ابراهيم محمد جمال الدين"}, {"code": 1183, "name": "محمد مهدى سيد موسى"}, {"code": 1339, "name": "ابراهيم محمود عبدالتواب فرج"}, {"code": 1401, "name": "احمد سعيد عبدالتواب ابراهيم"}, {"code": 1427, "name": "محمد محمود سيد صالح"}, {"code": 1466, "name": "احمد محمد حسن محمد عمر"}, {"code": 1655, "name": "محمد محمود مبروك دغيدى"}, {"code": 2029, "name": "ياسر ابوسريع احمد حسن الفقى"}, {"code": 2043, "name": "محمد عبدالحميد عبدالفتاح امبابى"}, {"code": 2054, "name": "تامر ابراهيم محمد عبدالجيد ابراهيم"}, {"code": 2157, "name": "محمود ربيع يونس محمد"}, {"code": 2200, "name": "رضا عبدالرحيم ياسين عبدالرحيم"}, {"code": 2249, "name": "وليد محمد جادالكريم عبداللطيف"}, {"code": 2278, "name": "ايهاب جمال محمد عبدالرحمن"}, {"code": 2408, "name": "محمد صالح رفاعى امام"}, {"code": 2414, "name": "احمد ثابت السيد مرسى"}, {"code": 2509, "name": "سيد فتحى عبدالحميد منصور"}, {"code": 2524, "name": "احمد عبدالستار محمد ابوالعلا"}, {"code": 2715, "name": "سامح رمضان منصور على"}, {"code": 2742, "name": "محمد سعيد شحاته مرسى"}, {"code": 2743, "name": "محمد عبدالحاكم مصطفى مرغنى"}, {"code": 2744, "name": "محمد محمود محمد احمد شعراوى"}, {"code": 2747, "name": "عرفة زينهم محمود عبدالرحيم"}, {"code": 2754, "name": "احمد محمد حسن محمد عناية"}, {"code": 2852, "name": "اسماعيل حسنى اسماعيل على"}, {"code": 2967, "name": "رزق حسن صالح عبدالعزيز"}, {"code": 3061, "name": "علاء سيد عبدالرحمن محمود"}, {"code": 3092, "name": "محروس رسمى داود هرمينا"}, {"code": 3132, "name": "وليد محمد عباس ابراهيم"}, {"code": 3222, "name": "السيد محمد السيد عيسى"}, {"code": 3226, "name": "محمد احمد على هارون"}, {"code": 3228, "name": "ابراهيم رمضان ابراهيم حسن"}, {"code": 3235, "name": "وليد بدر عبدالدايم بدر حسين"}, {"code": 3253, "name": "محمد اشرف احمد نور الدين"}, {"code": 3257, "name": "على عبدالمجيد على الشهاوى"}, {"code": 3264, "name": "عرفه محمود عرفه بيومى الزغبى"}, {"code": 3276, "name": "علام حامد حامد امين علام"}, {"code": 3281, "name": "محمد محمد محمد احمد"}, {"code": 3282, "name": "شريف محمد التهامى السيد"}, {"code": 3335, "name": "اشرف محمد شحاته عبدالله"}, {"code": 3339, "name": "محمد عبدالمغنى محمد عبدالرازق"}, {"code": 3344, "name": "هشام ابوالسعود عبدالمطلب مصطفى"}, {"code": 3362, "name": "فهمى حسين فهمى ابراهيم"}, {"code": 3363, "name": "احمد عبدالعزيز عوض محمد عيد"}, {"code": 3385, "name": "صبحى محمد زكى محمد"}, {"code": 3412, "name": "عمرو محمدين احمد عبدالغنى"}, {"code": 3417, "name": "محمود عبدالواحد حسين عبدالواحد"}, {"code": 3435, "name": "محمد ابراهيم بدوى عبدالرحيم"}, {"code": 3451, "name": "محمد ثابت يزيد خليل"}, {"code": 3482, "name": "عصام ناصر سعيد فرج"}, {"code": 3570, "name": "فهمى محمد فهمى محمد"}, {"code": 3573, "name": "ماهر سيد احمد عامر"}, {"code": 3574, "name": "رضا غنيمى عبدالعزيز غنيمى"}, {"code": 3615, "name": "وائل فرج محمد محمد بدوى"}, {"code": 3619, "name": "احمد عبدالظاهر احمد محمد"}, {"code": 3694, "name": "محمد احمد شحاته احمد"}, {"code": 3835, "name": "مصطفى محمد رجب محرم"}, {"code": 3851, "name": "احمد عاطف عبدالحميد محمود"}, {"code": 3960, "name": "احمد عبدالمنعم عكاشه عبدالمنعم"}, {"code": 3983, "name": "عماد جابر صدقى عبدالرحمن"}, {"code": 3994, "name": "اشرف حسن السيد حسن"}, {"code": 3995, "name": "عصام سيد سيد حسين"}, {"code": 4010, "name": "محمد فكرى مرسى عبدالحميد"}, {"code": 4082, "name": "محمد بلال مهنى السيد"}, {"code": 4139, "name": "شعبان سيد عبد الغفار عبد العظيم"}, {"code": 4149, "name": "اسماعيل عبد العزيز رمضان عفيفي"}, {"code": 4166, "name": "عبد المنعم رضا عبد المنعم"}, {"code": 4182, "name": "محمد حسين محمود حسين"}, {"code": 4186, "name": "محمد ابراهيم عبد الغفار"}, {"code": 4189, "name": "محمود ميسر حسين"}, {"code": 4191, "name": "بلال يحي عبد العليم"}, {"code": 4192, "name": "فتحي سيد محمد"}, {"code": 4194, "name": "احمد جمال فرغلي"}, {"code": 4199, "name": "اسلام سعد محمد هاشم"}, {"code": 4200, "name": "محمد حسني احمد ابراهيم"}, {"code": 4202, "name": "محمد محمدي سعد محمدي"}, {"code": 4203, "name": "احمد عبد الصبور عبد الله حسين"}, {"code": 8981, "name": "ابراهيم عاطف ابراهيم مصلحى"}], "branches": [{"name": "فرع طلعت حرب - وسط البلد", "addr": "25 Talaat Harb St, Downtown", "region": "القاهرة", "lat": 30.049756, "lng": 31.239962}, {"name": "فرع ٢٦ يوليو - وسط البلد", "addr": "26 July St, Sheriff St corner, Downtown", "region": "القاهرة", "lat": 30.052529, "lng": 31.242334}, {"name": "فرع مول العرب", "addr": "Mall of Arabia, Gate 3, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.007375, "lng": 30.974537}, {"name": "فرع الحصري", "addr": "Diamond Mall, Hosary Square, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.976404, "lng": 30.944747}, {"name": "فرع سيتي ستارز", "addr": "CityStars Mall (phase one, level one), Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.07287287, "lng": 31.34573221}, {"name": "فرع جامعة الدول", "addr": "Gameat el Dewal St., next to Zamalek Club Gate 1", "region": "القاهرة/الجيزة", "lat": 30.05843076, "lng": 31.20582283}, {"name": "فرع شبرا", "addr": "136 Shobra, Elsahel", "region": "القاهرة", "lat": 30.08698061, "lng": 31.2450681}, {"name": "فرع المعادي هب 50", "addr": "Hub 50 Mall, Zahraa El Maadi, El Khamseen St", "region": "القاهرة (المعادي)", "lat": 29.966237, "lng": 31.316035}, {"name": "فرع فيصل", "addr": "141 El Malek Faisal St", "region": "الجيزة", "lat": 29.99612, "lng": 31.1539}, {"name": "فرع كونكورد بلازا", "addr": "Concord Plaza, 90th Street", "region": "القاهرة", "lat": 30.025068, "lng": 31.482525}, {"name": "سيتي سنتر ألماظة", "addr": "City Centre Almaza, Gate A1", "region": "القاهرة", "lat": 30.081312, "lng": 31.363563}, {"name": "فرع الرحاب", "addr": "The Yard Mall, Gate 6, New Cairo 1", "region": "القاهرة (التجمع/الرحاب)", "lat": 30.05402, "lng": 31.491335}, {"name": "فرع شبرا الخيمة", "addr": "City Mall, Shobra El Kheima 1, front of Oraby Bridge", "region": "القليوبية", "lat": 30.122193, "lng": 31.250709}, {"name": "El Abd To Go MOE", "addr": "Mall of Egypt, front of Carrefour Market", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}, {"name": "El Abd To Go Maadi City Center", "addr": "Maadi City Center, front of Carrefour Market", "region": "القاهرة (المعادي)", "lat": 29.983358, "lng": 31.316342}, {"name": "El Abd To Go Alexandria", "addr": "City Center Alexandria", "region": "الإسكندرية", "lat": 31.166605, "lng": 29.93333}, {"name": "فرع ألف مسكن - جسر السويس", "addr": "18 Gesr El Suez, Alf Maskan Square, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.120155, "lng": 31.341473}, {"name": "فرع المنيل", "addr": "El-Basha Square, Al Manyal", "region": "القاهرة", "lat": 30.021046, "lng": 31.225295}, {"name": "El Abd To Go Hyper 1", "addr": "Hyper 1, Al Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.029949, "lng": 31.021574}, {"name": "فرع كايرو فيستفال مول", "addr": "Cairo Festival Mall", "region": "القاهرة", "lat": 30.028557, "lng": 31.406784}, {"name": "فرع ميدان لبنان", "addr": "Lebanon Square", "region": "الجيزة", "lat": 30.060061, "lng": 31.193321}, {"name": "فرع حدائق الأهرام", "addr": "Chill Out Gas Station, Hadayek Al Ahram, Pyramids Avenue Mall, Al Wahat Road", "region": "الجيزة", "lat": 29.953259, "lng": 31.085252}, {"name": "El Abd To Go Al Abbaseyah", "addr": "Abbasiya Square, Khan Mall, next to Sun Mall", "region": "القاهرة (العباسية)", "lat": 30.072805, "lng": 31.284889}, {"name": "فرع العبور", "addr": "The Hub Mall, Al Obour", "region": "القليوبية (العبور)", "lat": 30.178412, "lng": 31.470526}, {"name": "El Abd To Go Marsa Matrouh (موسمي)", "addr": "Corniche Street, El Bouset Square", "region": "مطروح", "lat": 31.359306, "lng": 27.223899}, {"name": "(موسمي) فرع الساحل - زهران مول", "addr": "Zahran Mall, next to Badr Village", "region": "الساحل الشمالي", "lat": 30.822746, "lng": 29.171852}, {"name": "(موسمي) فرع الساحل - سكاي كورت مول", "addr": "El Sahel Store, Sky Court Mall", "region": "الساحل الشمالي", "lat": 30.848111, "lng": 28.916863}, {"name": "فرع حدائق القبة", "addr": "Masr We Al Sodan, Al Khassah, Hada'iq El Qobbah", "region": "القاهرة", "lat": 30.084255, "lng": 31.282149}, {"name": "El Abd To Go Marsa Matrouh 2 (موسمي)", "addr": "Corniche Al Beau Site, in front of Al-Forsan Hotel", "region": "مطروح", "lat": 31.359306, "lng": 27.224519}, {"name": "فرع محطة الرمل - الإسكندرية", "addr": "Heikal Building, Raml Station", "region": "الإسكندرية", "lat": 31.202488, "lng": 29.902954}, {"name": "فرع الدقي", "addr": "41 Dokki St, Dokki Square", "region": "الجيزة", "lat": 30.037452, "lng": 31.211561}, {"name": "فرع فيصل - المطبعة", "addr": "268 King Faisal St", "region": "الجيزة", "lat": 30.001079, "lng": 31.165937}, {"name": "فرع ميامي - الإسكندرية", "addr": "642 El Geish St, Amon Towers, Miami, Montazah", "region": "الإسكندرية", "lat": 31.269388, "lng": 29.991252}, {"name": "El Abd - Ain Shams University - Booth", "addr": "Faculty of Al Alsun, Ain Shams University", "region": "القاهرة", "lat": 30.074278, "lng": 31.288318}, {"name": "El Abd - Ain Shams University - Booth 2", "addr": "Faculty of Arts, Ain Shams University", "region": "القاهرة", "lat": 30.076934, "lng": 31.286493}, {"name": "El Abd - Cairo University - Booth", "addr": "Cairo University, next to Faculty of Commerce", "region": "الجيزة (جامعة القاهرة)", "lat": 30.02772, "lng": 31.206534}, {"name": "El Abd - Heliopolis Club El Shorouk City - Booth", "addr": "Heliopolis Club, Shorouk City, El Nady District", "region": "القاهرة (الشروق)", "lat": 30.13134, "lng": 31.614571}, {"name": "El Abd - Helwan University - Booth", "addr": "Helwan University", "region": "القاهرة (حلوان)", "lat": 29.851321, "lng": 31.340628}, {"name": "فرع المندرة - الإسكندرية", "addr": "Gamal Abdel Nasser St, Mandara Bahri, Montazah 2", "region": "الإسكندرية", "lat": 31.27785, "lng": 30.009332}, {"name": "فرع رمسيس", "addr": "37 Emad El Din St, Azbakeya", "region": "القاهرة", "lat": 30.059198, "lng": 31.244683}, {"name": "فرع المعادي اللاسلكي", "addr": "Al Nasr St intersection with Al Lasilki St", "region": "القاهرة (المعادي)", "lat": 29.975343, "lng": 31.281138}, {"name": "فرع مساكن شيراتون", "addr": "Unit 12, Moon Valley, Ankara St, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.108658, "lng": 31.381609}, {"name": "فرع روكسي - مصر الجديدة", "addr": "Property 47, Al-Khalifa Al-Maamoun St, Roxy, Heliopolis", "region": "القاهرة (مصر الجديدة)", "lat": 30.092144, "lng": 31.314308}, {"name": "فرع مكرم عبيد - مدينة نصر", "addr": "Omar Effendi Building, Eighth District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.050618, "lng": 31.346981}, {"name": "فرع مراد - الجيزة", "addr": "3 Mourad, Giza", "region": "الجيزة", "lat": 30.016156, "lng": 31.212794}, {"name": "فرع ستريب مول - مدينتي", "addr": "Strip Mall, Madinaty", "region": "القاهرة (مدينتي)", "lat": 30.072544, "lng": 31.644598}, {"name": "فرع جيت واي مول - الرحاب", "addr": "Gateway Mall, El Rehab", "region": "القاهرة (الرحاب)", "lat": 30.064747, "lng": 31.478251}, {"name": "فرع إكسيت 14 مول - الشيخ زايد", "addr": "Exit 14 Mall, Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.030927, "lng": 30.99393}, {"name": "فرع مول ديستريكت 5", "addr": "District 5 Mall, Ain Sokhna Road", "region": "القاهرة (التجمع)", "lat": 29.954606, "lng": 31.45199}, {"name": "فرع ويست يارد - وصلة دهشور", "addr": "West Yard, Waslet Dahshur Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.014083, "lng": 30.976446}, {"name": "فرع سيدي جابر", "addr": "35 Marshal Ahmed Ismail St, Sidi Gaber", "region": "الإسكندرية", "lat": 31.222536, "lng": 29.941845}, {"name": "فرع العاشر من رمضان - الشرقية", "addr": "Omar ibn el khattab St, Chill Out Gas Station", "region": "الشرقية", "lat": 30.304249, "lng": 31.74322}, {"name": "فرع سموحة - الإسكندرية", "addr": "90 Fawzi Moaz St, Horreya Towers, Smouha", "region": "الإسكندرية", "lat": 31.212518, "lng": 29.941389}, {"name": "فرع حدائق أكتوبر - زويل - الجيزة", "addr": "Ahmed Zewail St, WOAX Strip, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.934441, "lng": 31.045223}, {"name": "فرع القرية الذكية - الطريق الصحراوي", "addr": "Smart Village Store, Desert Road", "region": "الجيزة", "lat": 30.080434, "lng": 31.015744}, {"name": "El Abd - Golf Corner - Booth", "addr": "Golf Corner, Beta Gardens St, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.892505, "lng": 31.065015}, {"name": "فرع العجوزة", "addr": "3 Shaheen St, Naguib Mahfouz Square, Agouza", "region": "الجيزة", "lat": 30.051462, "lng": 31.213663}, {"name": "فرع مجمع البنوك - التجمع الخامس", "addr": "114 Banks Center St, Fifth Settlement", "region": "القاهرة (التجمع)", "lat": 30.018768, "lng": 31.421733}, {"name": "فرع الحي العاشر - مدينة نصر", "addr": "Rahana Plaza Hotel, 10th District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.048194, "lng": 31.379667}, {"name": "فرع بنها", "addr": "Al Hezb Al Watani intersection with Al Shobban Al Moslemeen St, Qism Banha", "region": "القليوبية", "lat": 30.466677, "lng": 31.179807}, {"name": "فرع مول مصر - 6 أكتوبر", "addr": "Mall of Egypt, El Wahat Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}]};
+const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo 7000", "model": 2017, "code": null}, {"id": "V01", "plate": "و ب د 243", "type": "Jumbo 5000", "model": 2016, "code": 32}, {"id": "V02", "plate": "م ل ب 239", "type": "Jumbo 7000", "model": 2017, "code": 54}, {"id": "V03", "plate": "و ب د215", "type": "Jumbo 7000", "model": 2014, "code": 58}, {"id": "V04", "plate": "ج ب ن 214", "type": "Jumbo 7000", "model": 2013, "code": 57}, {"id": "V05", "plate": "و م ط 213", "type": "Jumbo 7000", "model": 2017, "code": 56}, {"id": "V06", "plate": "ج ب ن 213", "type": "Jumbo 7000", "model": 2013, "code": 55}, {"id": "V07", "plate": "و م ص 579", "type": "Jumbo 8000", "model": 2012, "code": 75}, {"id": "V08", "plate": "م ج د 513", "type": "Jumbo 7000", "model": 2000, "code": null}, {"id": "V09", "plate": "ع م ص 827", "type": "Jumbo 8000", "model": 2011, "code": 74}, {"id": "V10", "plate": "ا ق ب 6874", "type": "Jumbo 7000", "model": 2017, "code": 59}, {"id": "V11", "plate": "ا ق ب 6875", "type": "Jumbo 7000", "model": 2016, "code": 64}, {"id": "V12", "plate": "أ ل ص 5271", "type": "Jumbo 5000", "model": 2020, "code": 35}, {"id": "V13", "plate": "أ ل ص 5273", "type": "Jumbo 5000", "model": 2020, "code": 34}, {"id": "V14", "plate": "أ ل ص 5218", "type": "Jumbo 7000", "model": 2020, "code": 62}, {"id": "V15", "plate": "أ ل ص 5219", "type": "Jumbo 7000", "model": 2020, "code": 63}, {"id": "V16", "plate": "أ ل ص 5397", "type": "Jumbo 8000", "model": 2020, "code": 77}, {"id": "V17", "plate": "أ ل ص 5396", "type": "Jumbo 8000", "model": 2020, "code": 76}, {"id": "V18", "plate": "أ ى ل 3276", "type": "Jumbo 8000", "model": 2021, "code": 78}, {"id": "V19", "plate": "أ ل ص 7312", "type": "Jumbo 7000", "model": 2020, "code": 60}, {"id": "V20", "plate": "أ ل ص 7314", "type": "Jumbo 7000", "model": 2020, "code": 61}, {"id": "V21", "plate": "أ ى ل 2561", "type": "Jumbo 5000", "model": 2021, "code": 40}, {"id": "V22", "plate": "أ ى ل 2563", "type": "Jumbo 5000", "model": 2021, "code": 41}, {"id": "V23", "plate": "أ ى ل 2548", "type": "Jumbo 5000", "model": 2021, "code": 33}, {"id": "V24", "plate": "أ ى ل 2549", "type": "Jumbo 5000", "model": 2021, "code": 36}, {"id": "V25", "plate": "أ ى ل 2785", "type": "Jumbo 5000", "model": 2021, "code": 37}, {"id": "V26", "plate": "أ ى ل 2786", "type": "Jumbo 5000", "model": 2021, "code": 38}, {"id": "V27", "plate": "أ ى ل 2973", "type": "Jumbo 5000", "model": 2021, "code": 42}, {"id": "V28", "plate": "أ ى ل 2971", "type": "Jumbo 5000", "model": 2021, "code": 39}, {"id": "V29", "plate": "أ هـ ف 6392", "type": "Jumbo 5200", "model": 2023, "code": 46}, {"id": "V30", "plate": "أ هـ ف 6391", "type": "Jumbo 5200", "model": 2023, "code": 44}, {"id": "V31", "plate": "أ هـ ف 6524", "type": "Jumbo 5200", "model": 2023, "code": 45}, {"id": "V32", "plate": "أ هـ ف 6523", "type": "Jumbo 5200", "model": 2023, "code": 47}, {"id": "V33", "plate": "أ ف ق 4851", "type": "Jumbo 5200", "model": 2024, "code": 43}, {"id": "V34", "plate": "أ ف ق 4852", "type": "Jumbo 5200", "model": 2024, "code": 48}, {"id": "V35", "plate": "أ ج ف 5351", "type": "Jumbo 7000", "model": 2023, "code": 65}, {"id": "V36", "plate": "أ ج ف 5352", "type": "Jumbo 7000", "model": 2023, "code": 66}, {"id": "V37", "plate": "أ ج ف 5354", "type": "Jumbo 7000", "model": 2023, "code": 67}, {"id": "V38", "plate": "أ ج ف 5356", "type": "Jumbo 7000", "model": 2023, "code": 68}, {"id": "V39", "plate": "أ ف ق 2758", "type": "Jumbo 7000", "model": 2024, "code": 70}, {"id": "V40", "plate": "أ ف ق 3271", "type": "Jumbo 7000", "model": 2024, "code": 69}, {"id": "V41", "plate": "أ ف ق 4853", "type": "Jumbo 7000", "model": 2024, "code": 71}, {"id": "V42", "plate": "أ ف ق 4856", "type": "Jumbo 7000", "model": 2024, "code": 72}, {"id": "V43", "plate": "ف ا ف 286", "type": "TFR", "model": 2014, "code": 28}, {"id": "V44", "plate": "ا ق ب 7318", "type": "TFR", "model": 2016, "code": 31}, {"id": "V45", "plate": "ا ق ب 7316", "type": "TFR", "model": 2016, "code": 30}, {"id": "V46", "plate": "ا ق ب 7315", "type": "TFR", "model": 2016, "code": 29}, {"id": "V47", "plate": "ف ج د 631", "type": "TFR", "model": 2015, "code": 14}, {"id": "V48", "plate": "ج ر د 179", "type": "TFR", "model": 2015, "code": 10}, {"id": "V49", "plate": "ا ف ه 895", "type": "TFR", "model": 2013, "code": 17}, {"id": "V50", "plate": "ا ج ف 7424", "type": "TFR", "model": 2013, "code": 16}, {"id": "V51", "plate": "ف ج د 638", "type": "TFR", "model": 2015, "code": 15}, {"id": "V52", "plate": "ع م ط 314", "type": "TFR", "model": 2012, "code": 13}, {"id": "V53", "plate": "ع م ط 312", "type": "TFR", "model": 2012, "code": 12}, {"id": "V54", "plate": "و ل ب 167", "type": "TFR", "model": 2014, "code": 9}, {"id": "V55", "plate": "و ل ب 165", "type": "TFR", "model": 2014, "code": 8}, {"id": "V56", "plate": "ج ر د 239", "type": "TFR", "model": 2015, "code": 11}, {"id": "V57", "plate": "أ ف و 1624", "type": "TFR", "model": 2020, "code": 18}, {"id": "V58", "plate": "أ ف و 1625", "type": "TFR", "model": 2020, "code": 19}, {"id": "V59", "plate": "أ ف و 1627", "type": "TFR", "model": 2020, "code": 20}, {"id": "V60", "plate": "أ ى ل 3142", "type": "TFR", "model": 2021, "code": 21}, {"id": "V61", "plate": "أ ه ف 5946", "type": "TFR", "model": 2023, "code": 22}, {"id": "V62", "plate": "أ ه ف 5947", "type": "TFR", "model": 2023, "code": 23}, {"id": "V63", "plate": "و م د 946", "type": "Toyota", "model": 2008, "code": 7}, {"id": "V64", "plate": "م ا ر 918", "type": "Toyota", "model": 2009, "code": 3}, {"id": "V65", "plate": "م ا ر 917", "type": "Toyota", "model": 2009, "code": 5}, {"id": "V66", "plate": "ع ي د 685", "type": "Toyota", "model": 2008, "code": 4}, {"id": "V67", "plate": "ق ي د 618", "type": "Toyota", "model": 2009, "code": 6}, {"id": "V68", "plate": "ق ي د 516", "type": "Toyota", "model": 2008, "code": 2}, {"id": "V69", "plate": "ق ي د 513", "type": "Toyota", "model": 2009, "code": 1}, {"id": "V70", "plate": "ط س س 824", "type": "N300", "model": 2017, "code": null}, {"id": "V71", "plate": "م ر ه 375", "type": "N300", "model": 2017, "code": null}, {"id": "V72", "plate": "ا ج ص 125", "type": "N300", "model": 2019, "code": null}, {"id": "V73", "plate": "ه ق ق 451", "type": "N300", "model": 2019, "code": null}, {"id": "V74", "plate": "ب م ل 189", "type": "N300", "model": 2019, "code": null}, {"id": "V75", "plate": "أ هـ ل 6138", "type": "N300", "model": 2020, "code": null}, {"id": "V76", "plate": "هـ س ع 782", "type": "N300", "model": 2021, "code": null}, {"id": "V77", "plate": "ن هـ ط 673", "type": "N300", "model": 2021, "code": null}, {"id": "V78", "plate": "ن و ق 659", "type": "N300", "model": 2022, "code": null}, {"id": "V79", "plate": "ا ص ف 983", "type": "Suzuki", "model": 2013, "code": 83}, {"id": "V80", "plate": "ا ى ل 2457", "type": "Suzuki", "model": 2021, "code": 80}, {"id": "V81", "plate": "ا ف ق 9574", "type": "Suzuki", "model": 2021, "code": 79}, {"id": "V82", "plate": "أ هـ ف 4729", "type": "Suzuki", "model": 2023, "code": 81}, {"id": "V83", "plate": "أ هـ ف 4731", "type": "Suzuki", "model": 2023, "code": 82}], "drivers": [{"code": 504, "name": "ماهر سيد احمد شاهين"}, {"code": 506, "name": "محمد عبدالفتاح حسانين عبدالعال"}, {"code": 507, "name": "مجدى محمد شافعى سيد"}, {"code": 508, "name": "محمد فتحى محمد عثمان"}, {"code": 882, "name": "محمد ابراهيم محمد جمال الدين"}, {"code": 1183, "name": "محمد مهدى سيد موسى"}, {"code": 1339, "name": "ابراهيم محمود عبدالتواب فرج"}, {"code": 1401, "name": "احمد سعيد عبدالتواب ابراهيم"}, {"code": 1427, "name": "محمد محمود سيد صالح"}, {"code": 1466, "name": "احمد محمد حسن محمد عمر"}, {"code": 1655, "name": "محمد محمود مبروك دغيدى"}, {"code": 2029, "name": "ياسر ابوسريع احمد حسن الفقى"}, {"code": 2043, "name": "محمد عبدالحميد عبدالفتاح امبابى"}, {"code": 2054, "name": "تامر ابراهيم محمد عبدالجيد ابراهيم"}, {"code": 2157, "name": "محمود ربيع يونس محمد"}, {"code": 2200, "name": "رضا عبدالرحيم ياسين عبدالرحيم"}, {"code": 2249, "name": "وليد محمد جادالكريم عبداللطيف"}, {"code": 2278, "name": "ايهاب جمال محمد عبدالرحمن"}, {"code": 2408, "name": "محمد صالح رفاعى امام"}, {"code": 2414, "name": "احمد ثابت السيد مرسى"}, {"code": 2509, "name": "سيد فتحى عبدالحميد منصور"}, {"code": 2524, "name": "احمد عبدالستار محمد ابوالعلا"}, {"code": 2715, "name": "سامح رمضان منصور على"}, {"code": 2742, "name": "محمد سعيد شحاته مرسى"}, {"code": 2743, "name": "محمد عبدالحاكم مصطفى مرغنى"}, {"code": 2744, "name": "محمد محمود محمد احمد شعراوى"}, {"code": 2747, "name": "عرفة زينهم محمود عبدالرحيم"}, {"code": 2754, "name": "احمد محمد حسن محمد عناية"}, {"code": 2852, "name": "اسماعيل حسنى اسماعيل على"}, {"code": 2967, "name": "رزق حسن صالح عبدالعزيز"}, {"code": 3061, "name": "علاء سيد عبدالرحمن محمود"}, {"code": 3092, "name": "محروس رسمى داود هرمينا"}, {"code": 3132, "name": "وليد محمد عباس ابراهيم"}, {"code": 3222, "name": "السيد محمد السيد عيسى"}, {"code": 3226, "name": "محمد احمد على هارون"}, {"code": 3228, "name": "ابراهيم رمضان ابراهيم حسن"}, {"code": 3235, "name": "وليد بدر عبدالدايم بدر حسين"}, {"code": 3253, "name": "محمد اشرف احمد نور الدين"}, {"code": 3257, "name": "على عبدالمجيد على الشهاوى"}, {"code": 3264, "name": "عرفه محمود عرفه بيومى الزغبى"}, {"code": 3276, "name": "علام حامد حامد امين علام"}, {"code": 3281, "name": "محمد محمد محمد احمد"}, {"code": 3282, "name": "شريف محمد التهامى السيد"}, {"code": 3335, "name": "اشرف محمد شحاته عبدالله"}, {"code": 3339, "name": "محمد عبدالمغنى محمد عبدالرازق"}, {"code": 3344, "name": "هشام ابوالسعود عبدالمطلب مصطفى"}, {"code": 3362, "name": "فهمى حسين فهمى ابراهيم"}, {"code": 3363, "name": "احمد عبدالعزيز عوض محمد عيد"}, {"code": 3385, "name": "صبحى محمد زكى محمد"}, {"code": 3412, "name": "عمرو محمدين احمد عبدالغنى"}, {"code": 3417, "name": "محمود عبدالواحد حسين عبدالواحد"}, {"code": 3435, "name": "محمد ابراهيم بدوى عبدالرحيم"}, {"code": 3451, "name": "محمد ثابت يزيد خليل"}, {"code": 3482, "name": "عصام ناصر سعيد فرج"}, {"code": 3570, "name": "فهمى محمد فهمى محمد"}, {"code": 3573, "name": "ماهر سيد احمد عامر"}, {"code": 3574, "name": "رضا غنيمى عبدالعزيز غنيمى"}, {"code": 3615, "name": "وائل فرج محمد محمد بدوى"}, {"code": 3619, "name": "احمد عبدالظاهر احمد محمد"}, {"code": 3694, "name": "محمد احمد شحاته احمد"}, {"code": 3835, "name": "مصطفى محمد رجب محرم"}, {"code": 3851, "name": "احمد عاطف عبدالحميد محمود"}, {"code": 3960, "name": "احمد عبدالمنعم عكاشه عبدالمنعم"}, {"code": 3983, "name": "عماد جابر صدقى عبدالرحمن"}, {"code": 3994, "name": "اشرف حسن السيد حسن"}, {"code": 3995, "name": "عصام سيد سيد حسين"}, {"code": 4010, "name": "محمد فكرى مرسى عبدالحميد"}, {"code": 4082, "name": "محمد بلال مهنى السيد"}, {"code": 4139, "name": "شعبان سيد عبد الغفار عبد العظيم"}, {"code": 4149, "name": "اسماعيل عبد العزيز رمضان عفيفي"}, {"code": 4166, "name": "عبد المنعم رضا عبد المنعم"}, {"code": 4182, "name": "محمد حسين محمود حسين"}, {"code": 4186, "name": "محمد ابراهيم عبد الغفار"}, {"code": 4189, "name": "محمود ميسر حسين"}, {"code": 4191, "name": "بلال يحي عبد العليم"}, {"code": 4192, "name": "فتحي سيد محمد"}, {"code": 4194, "name": "احمد جمال فرغلي"}, {"code": 4199, "name": "اسلام سعد محمد هاشم"}, {"code": 4200, "name": "محمد حسني احمد ابراهيم"}, {"code": 4202, "name": "محمد محمدي سعد محمدي"}, {"code": 4203, "name": "احمد عبد الصبور عبد الله حسين"}, {"code": 8981, "name": "ابراهيم عاطف ابراهيم مصلحى"}], "branches": [{"name": "سليمان", "addr": "25 Talaat Harb St, Downtown", "region": "القاهرة", "lat": 30.049756, "lng": 31.239962}, {"name": "فؤاد", "addr": "26 July St, Sheriff St corner, Downtown", "region": "القاهرة", "lat": 30.052529, "lng": 31.242334}, {"name": "مول العرب", "addr": "Mall of Arabia, Gate 3, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.007375, "lng": 30.974537}, {"name": "الحصري", "addr": "Diamond Mall, Hosary Square, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.976404, "lng": 30.944747}, {"name": "ستي ستارز", "addr": "CityStars Mall (phase one, level one), Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.07287287, "lng": 31.34573221}, {"name": "جامعة الدول", "addr": "Gameat el Dewal St., next to Zamalek Club Gate 1", "region": "القاهرة/الجيزة", "lat": 30.05843076, "lng": 31.20582283}, {"name": "شبرا مصر", "addr": "136 Shobra, Elsahel", "region": "القاهرة", "lat": 30.08698061, "lng": 31.2450681}, {"name": "المعادي 50", "addr": "Hub 50 Mall, Zahraa El Maadi, El Khamseen St", "region": "القاهرة (المعادي)", "lat": 29.966237, "lng": 31.316035}, {"name": "فيصل", "addr": "141 El Malek Faisal St", "region": "الجيزة", "lat": 29.99612, "lng": 31.1539}, {"name": "كونكورد", "addr": "Concord Plaza, 90th Street", "region": "القاهرة", "lat": 30.025068, "lng": 31.482525}, {"name": "الماظه", "addr": "City Centre Almaza, Gate A1", "region": "القاهرة", "lat": 30.081312, "lng": 31.363563}, {"name": "الرحاب", "addr": "The Yard Mall, Gate 6, New Cairo 1", "region": "القاهرة (التجمع/الرحاب)", "lat": 30.05402, "lng": 31.491335}, {"name": "شبرا الخيمه", "addr": "City Mall, Shobra El Kheima 1, front of Oraby Bridge", "region": "القليوبية", "lat": 30.122193, "lng": 31.250709}, {"name": "توجو مول مصر", "addr": "Mall of Egypt, front of Carrefour Market", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}, {"name": "توجو المعادي", "addr": "Maadi City Center, front of Carrefour Market", "region": "القاهرة (المعادي)", "lat": 29.983358, "lng": 31.316342}, {"name": "الف مسكن", "addr": "18 Gesr El Suez, Alf Maskan Square, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.120155, "lng": 31.341473}, {"name": "المنيل", "addr": "El-Basha Square, Al Manyal", "region": "القاهرة", "lat": 30.021046, "lng": 31.225295}, {"name": "توجو زايد", "addr": "Hyper 1, Al Sheikh Zayed", "region": "الجيزة (الشيخ زايد)", "lat": 30.029949, "lng": 31.021574}, {"name": "كايرو فيستيفال", "addr": "Cairo Festival Mall", "region": "القاهرة", "lat": 30.028557, "lng": 31.406784}, {"name": "لبنان", "addr": "Lebanon Square", "region": "الجيزة", "lat": 30.060061, "lng": 31.193321}, {"name": "حدائق الأهرام", "addr": "Chill Out Gas Station, Hadayek Al Ahram, Pyramids Avenue Mall, Al Wahat Road", "region": "الجيزة", "lat": 29.953259, "lng": 31.085252}, {"name": "العباسيه", "addr": "Abbasiya Square, Khan Mall, next to Sun Mall", "region": "القاهرة (العباسية)", "lat": 30.072805, "lng": 31.284889}, {"name": "العبور", "addr": "The Hub Mall, Al Obour", "region": "القليوبية (العبور)", "lat": 30.178412, "lng": 31.470526}, {"name": "مصر والسودان", "addr": "Masr We Al Sodan, Al Khassah, Hada'iq El Qobbah", "region": "القاهرة", "lat": 30.084255, "lng": 31.282149}, {"name": "الرمل", "addr": "Heikal Building, Raml Station", "region": "الإسكندرية", "lat": 31.202488, "lng": 29.902954}, {"name": "الدقي", "addr": "41 Dokki St, Dokki Square", "region": "الجيزة", "lat": 30.037452, "lng": 31.211561}, {"name": "توجو فيصل", "addr": "268 King Faisal St", "region": "الجيزة", "lat": 30.001079, "lng": 31.165937}, {"name": "ميامي", "addr": "642 El Geish St, Amon Towers, Miami, Montazah", "region": "الإسكندرية", "lat": 31.269388, "lng": 29.991252}, {"name": "الشروق", "addr": "Heliopolis Club, Shorouk City, El Nady District", "region": "القاهرة (الشروق)", "lat": 30.13134, "lng": 31.614571}, {"name": "هاب حلوان", "addr": "Helwan University", "region": "القاهرة (حلوان)", "lat": 29.851321, "lng": 31.340628}, {"name": "المندره", "addr": "Gamal Abdel Nasser St, Mandara Bahri, Montazah 2", "region": "الإسكندرية", "lat": 31.27785, "lng": 30.009332}, {"name": "رمسيس", "addr": "37 Emad El Din St, Azbakeya", "region": "القاهرة", "lat": 30.059198, "lng": 31.244683}, {"name": "المعادي الاسلكي", "addr": "Al Nasr St intersection with Al Lasilki St", "region": "القاهرة (المعادي)", "lat": 29.975343, "lng": 31.281138}, {"name": "شيراتون", "addr": "Unit 12, Moon Valley, Ankara St, El Nozha", "region": "القاهرة (النزهة)", "lat": 30.108658, "lng": 31.381609}, {"name": "روكسي", "addr": "Property 47, Al-Khalifa Al-Maamoun St, Roxy, Heliopolis", "region": "القاهرة (مصر الجديدة)", "lat": 30.092144, "lng": 31.314308}, {"name": "مكرم عبيد", "addr": "Omar Effendi Building, Eighth District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.050618, "lng": 31.346981}, {"name": "الجيزة", "addr": "3 Mourad, Giza", "region": "الجيزة", "lat": 30.016156, "lng": 31.212794}, {"name": "مدينتي", "addr": "Strip Mall, Madinaty", "region": "القاهرة (مدينتي)", "lat": 30.072544, "lng": 31.644598}, {"name": "ديستريكت 5", "addr": "District 5 Mall, Ain Sokhna Road", "region": "القاهرة (التجمع)", "lat": 29.954606, "lng": 31.45199}, {"name": "دهشور", "addr": "West Yard, Waslet Dahshur Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 30.014083, "lng": 30.976446}, {"name": "سيدي جابر", "addr": "35 Marshal Ahmed Ismail St, Sidi Gaber", "region": "الإسكندرية", "lat": 31.222536, "lng": 29.941845}, {"name": "العاشر من رمضان", "addr": "Omar ibn el khattab St, Chill Out Gas Station", "region": "الشرقية", "lat": 30.304249, "lng": 31.74322}, {"name": "سموحه", "addr": "90 Fawzi Moaz St, Horreya Towers, Smouha", "region": "الإسكندرية", "lat": 31.212518, "lng": 29.941389}, {"name": "زويل", "addr": "Ahmed Zewail St, WOAX Strip, October Gardens", "region": "الجيزة (6 أكتوبر)", "lat": 29.934441, "lng": 31.045223}, {"name": "العجوزه", "addr": "3 Shaheen St, Naguib Mahfouz Square, Agouza", "region": "الجيزة", "lat": 30.051462, "lng": 31.213663}, {"name": "الحي العاشر", "addr": "Rahana Plaza Hotel, 10th District, Nasr City", "region": "القاهرة (مدينة نصر)", "lat": 30.048194, "lng": 31.379667}, {"name": "بنها", "addr": "Al Hezb Al Watani intersection with Al Shobban Al Moslemeen St, Qism Banha", "region": "القليوبية", "lat": 30.466677, "lng": 31.179807}, {"name": "فرع مول مصر", "addr": "Mall of Egypt, El Wahat Rd, 6 October", "region": "الجيزة (6 أكتوبر)", "lat": 29.972452, "lng": 31.016408}, {"name": "هاب الرمل", "addr": "هاب الرمل", "region": "الإسكندرية", "lat": null, "lng": null}, {"name": "جامعه الاسكندريه", "addr": "جامعه الاسكندريه", "region": "الإسكندرية", "lat": null, "lng": null}, {"name": "كفر الشيخ", "addr": "كفر الشيخ", "region": "كفر الشيخ", "lat": null, "lng": null}, {"name": "هاب الف مسكن", "addr": "هاب الف مسكن", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب مصرالجديده", "addr": "هاب مصرالجديده", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب شرق م نصر", "addr": "هاب شرق م نصر", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "توجوالشروق", "addr": "توجوالشروق", "region": "القاهرة (توجو)", "lat": null, "lng": null}, {"name": "هاب الحصري", "addr": "هاب الحصري", "region": "الجيزة (هاب)", "lat": null, "lng": null}, {"name": "برميلان", "addr": "برميلان", "region": "الجيزة (الشيخ زايد)", "lat": null, "lng": null}, {"name": "هاب الرحاب", "addr": "هاب الرحاب", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب حدايق الاهرام", "addr": "هاب حدايق الاهرام", "region": "الجيزة (هاب)", "lat": null, "lng": null}, {"name": "توجو حدايق اكتوبر", "addr": "توجو حدايق اكتوبر", "region": "الجيزة (توجو)", "lat": null, "lng": null}, {"name": "ديستركت 9", "addr": "ديستركت 9", "region": "الجيزة (6 أكتوبر)", "lat": null, "lng": null}, {"name": "هاب الهرم", "addr": "هاب الهرم", "region": "الجيزة (هاب)", "lat": null, "lng": null}, {"name": "هاب حدايق اكتوبر", "addr": "هاب حدايق اكتوبر", "region": "الجيزة (هاب)", "lat": null, "lng": null}, {"name": "هاب جامعه الدول", "addr": "هاب جامعه الدول", "region": "الجيزة (هاب)", "lat": null, "lng": null}, {"name": "هاب زايد", "addr": "هاب زايد", "region": "الجيزة (هاب)", "lat": null, "lng": null}, {"name": "المرغني", "addr": "المرغني", "region": "القاهرة (مصر الجديدة)", "lat": null, "lng": null}, {"name": "النادي الاهلي", "addr": "النادي الاهلي", "region": "القاهرة (مصر الجديدة)", "lat": null, "lng": null}, {"name": "هاب وسط البلد", "addr": "هاب وسط البلد", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب المعادي", "addr": "هاب المعادي", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب المقطم", "addr": "هاب المقطم", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب شبرا الخيمه", "addr": "هاب شبرا الخيمه", "region": "القليوبية (هاب)", "lat": null, "lng": null}, {"name": "هاب شبرا مصر", "addr": "هاب شبرا مصر", "region": "القاهرة (هاب)", "lat": null, "lng": null}, {"name": "هاب التجمع", "addr": "هاب التجمع", "region": "القاهرة (هاب)", "lat": null, "lng": null}]};
 
         DATA.supervisors = [{"id": "S5330", "name": "احمد على فرحات على", "username": "5330", "pin": "5330"}, {"id": "S1577", "name": "ابراهيم ابراهيم اسماعيل رسلان", "username": "1577", "pin": "1577"}, {"id": "S1931", "name": "احمد لبيب محمد يوسف عبدالجواد", "username": "1931", "pin": "1931"}, {"id": "S2389", "name": "محمود محمد حسين ابوزيد", "username": "2389", "pin": "2389"}, {"id": "S2500", "name": "حسام جمال عبدالحميد حسن", "username": "2500", "pin": "2500"}, {"id": "S2256", "name": "احمد حسان سويلم حسان", "username": "2256", "pin": "2256"}, {"id": "S2416", "name": "هانى فؤاد محمد محمد عامر", "username": "2416", "pin": "2416"}, {"id": "S3186", "name": "بهاء الدين زعفان سالم محمد احمد", "username": "3186", "pin": "3186"}, {"id": "S3714", "name": "محمد عزت احمد علام", "username": "3714", "pin": "3714"}, {"id": "S2131", "name": "محمد فايز محمود عبدالوهاب", "username": "2131", "pin": "2131"}, {"id": "S3855", "name": "محمد محمود عبدالعزيز سعد", "username": "3855", "pin": "3855"}, {"id": "S1732", "name": "احمد مغربي حفني", "username": "1732", "pin": "1732"}, {"id": "S5298", "name": "محمود حسان عبدالجابر مخلوف", "username": "5298", "pin": "5298"}, {"id": "S4125", "name": "وائل عبد المنعم عبد الرحيم عبد الغفار", "username": "4125", "pin": "4125"}];
 
@@ -894,8 +895,6 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             },
             regionOps: [],
             sources: [
-                { name: 'جديد', lat: 30.0785, lng: 31.2645 },
-                { name: 'قديم', lat: 30.0785, lng: 31.2645 },
                 { name: 'الشرابية', lat: 30.0785, lng: 31.2645 },
                 { name: 'أبو رواش', lat: 30.060987, lng: 31.042784 },
                 { name: 'وسط البلد', lat: 30.05071, lng: 31.23814 }
@@ -2570,7 +2569,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             );
         }
 
-        function executeImportParsedSheets(selectedSheets, fileName) {
+        function executeImportParsedSheets(selectedSheets, fileName, options = {}) {
             let added = 0;
             let skippedDup = 0;
             const importedDates = new Set();
@@ -2585,29 +2584,102 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     const kmVal = hasKmVal ? Math.max(0, parseFloat(kmClean)) : 0;
                     const totalKm = kmVal > 0 ? round2(kmVal) : 0;
 
-                    let accKm = 0;
-                    const points = rawStops.map((stopName, si) => {
-                        const sNorm = normQ(stopName);
-                        const matchedBranch = DATA.branches.find((b) =>
-                            normQ(b.name) === sNorm ||
-                            (sNorm.length >= 3 && (normQ(b.name).includes(sNorm) || sNorm.includes(normQ(b.name))))
-                        );
-                        const targetBranch = matchedBranch ? matchedBranch.name : stopName;
-                        const pKm = totalKm === 0
-                            ? 0
-                            : (si === rawStops.length - 1
-                                ? round2(Math.max(0, totalKm - accKm))
-                                : round2(totalKm / rawStops.length));
-                        accKm = round2(accKm + pKm);
-                        return { branch: targetBranch, km: pKm };
-                    });
-
                     const matchedVeh = matchVehicleSmart(r.plateRaw, r.codeRaw);
                     const matchedDrv = matchDriverSmart(r.driverRaw);
 
                     const dateStr = r.dateRaw ? parseExcelDateVal(r.dateRaw) : fallbackDate;
                     const matchedSrc = CONFIG.sources.find((s) => normQ(s.name) === normQ(r.sourceRaw) || (r.sourceRaw && normQ(r.sourceRaw).includes(normQ(s.name))));
-                    const srcStr = matchedSrc ? matchedSrc.name : (r.sourceRaw || 'جديد');
+                    const srcStr = options.forceSource || (matchedSrc ? matchedSrc.name : (r.sourceRaw || 'الشرابية'));
+
+                    const branchAliases = {
+                        'الشروق': 'الشروق',
+                        'العباسيه': 'العباسيه',
+                        'المعادي 50': 'المعادي 50',
+                        'المعادي الاسلكي': 'المعادي الاسلكي',
+                        'توجو المعادي': 'توجو المعادي',
+                        'توجو زايد': 'توجو زايد',
+                        'هاب زايد': 'هاب زايد',
+                        'توجو فيصل': 'توجو فيصل',
+                        'توجو مول مصر': 'توجو مول مصر',
+                        'ستي ستارز': 'ستي ستارز',
+                        'شبرا مصر': 'شبرا مصر',
+                        'فؤاد': 'فؤاد',
+                        'سليمان': 'سليمان',
+                        'كايرو فيستيفال': 'كايرو فيستيفال',
+                        'مصر والسودان': 'مصر والسودان',
+                        'هاب حلوان': 'هاب حلوان',
+                        'هاب وسط البلد': 'فرع طلعت حرب - وسط البلد',
+                        'دايق الاهرام': 'حدائق الأهرام',
+                        'هاب حدايق اكتوبر': 'هاب حدايق اكتوبر',
+                        'توجو حدايق اكتوبر': 'توجو حدايق اكتوبر'
+                    };
+                    const findBranchSmart = (rawName) => {
+                        const sNorm = normQ(rawName);
+                        if (!sNorm) return null;
+                        // 1. Exact branch name match first (so hubs & to-go keep their own location when added)
+                        const exact = DATA.branches.find((b) => normQ(b.name) === sNorm);
+                        if (exact) return exact;
+                        // 2. Direct alias match
+                        for (const [k, v] of Object.entries(branchAliases)) {
+                            if (normQ(k) === sNorm) {
+                                const b = branchByName(v);
+                                if (b) return b;
+                            }
+                        }
+                        // 3. Substring match
+                        let found = DATA.branches.find((b) =>
+                            sNorm.length >= 3 && (normQ(b.name).includes(sNorm) || sNorm.includes(normQ(b.name)))
+                        );
+                        if (found) return found;
+                        // 3. Strip prefixes like هاب / توجو / فرع and retry
+                        const stripped = String(rawName || '').replace(/^(هاب|توجو|فرع)\s*/g, '').replace(/[ي]/g, 'ي').trim();
+                        const stNorm = normQ(stripped);
+                        if (stNorm && stNorm !== sNorm) {
+                            for (const [k, v] of Object.entries(branchAliases)) {
+                                if (normQ(k) === stNorm || stNorm.includes(normQ(k))) {
+                                    const b = branchByName(v);
+                                    if (b) return b;
+                                }
+                            }
+                            found = DATA.branches.find((b) =>
+                                normQ(b.name) === stNorm ||
+                                (stNorm.length >= 3 && (normQ(b.name).includes(stNorm) || stNorm.includes(normQ(b.name))))
+                            );
+                        }
+                        return found || null;
+                    };
+
+                    let accKm = 0;
+                    let prevLoc = sourceByName(srcStr) || null;
+                    let prevLocName = srcStr;
+                    const points = rawStops.map((stopName, si) => {
+                        const matchedBranch = findBranchSmart(stopName);
+                        const targetBranch = matchedBranch ? matchedBranch.name : stopName;
+                        let pKm = 0;
+                        if (totalKm > 0) {
+                            pKm = si === rawStops.length - 1
+                                ? round2(Math.max(0, totalKm - accKm))
+                                : round2(totalKm / rawStops.length);
+                            accKm = round2(accKm + pKm);
+                        } else {
+                            // Calculate estimated distance automatically from source/previous branch when Excel has no km column
+                            const savedLeg = targetBranch ? getLeg(prevLocName, targetBranch) : null;
+                            if (savedLeg) {
+                                pKm = round2(savedLeg);
+                            } else if (matchedBranch && matchedBranch.lat && prevLoc && prevLoc.lat) {
+                                pKm = Math.max(0.1, round2(haversineKm(prevLoc, matchedBranch) * CONFIG.roadFactor));
+                            } else {
+                                pKm = 0;
+                            }
+                        }
+                        if (matchedBranch && matchedBranch.lat) {
+                            prevLoc = matchedBranch;
+                        } else {
+                            prevLoc = null;
+                        }
+                        prevLocName = targetBranch;
+                        return { branch: targetBranch, km: pKm };
+                    });
 
                     const opRaw = r.opRaw || '';
                     const opType = CONFIG.opTypes.includes(opRaw)
@@ -2616,7 +2688,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             : (opRaw.includes('اونلاين') || opRaw.includes('طلبات') ? 'توصيل طلبات' : 'توزيع على الفروع'));
 
                     const startTime = parseExcelTimeVal(r.startRaw);
-                    const endTime = r.endRaw ? parseExcelTimeVal(r.endRaw) : '10:30';
+                    const endTime = r.endRaw ? parseExcelTimeVal(r.endRaw) : '';
                     const finalPlate = matchedVeh ? matchedVeh.plate : (r.plateRaw || (r.codeRaw ? 'كود ' + r.codeRaw : 'غير محدد'));
                     const finalVehCode = matchedVeh ? (matchedVeh.code || r.codeRaw || '') : (r.codeRaw || '');
                     const finalDriver = r.driverRaw || (matchedDrv ? matchedDrv.name : 'غير محدد');
@@ -2637,6 +2709,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     if (isDup) { skippedDup++; return; }
 
                     const noteParts = [];
+                    if (options.notePrefix) noteParts.push(options.notePrefix);
                     if (r.notesRaw) noteParts.push(r.notesRaw);
                     if (r.doorRaw) noteParts.push('باب التحميل: ' + r.doorRaw);
                     noteParts.push(`مستورد من: ${fileName} (${sh.sheetName})`);
@@ -2645,10 +2718,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         id: 'TR-XLS-' + Date.now() + '-' + added + '-' + idx,
                         date: dateStr,
                         createdAt: new Date().toISOString(),
-                        createdBy: (CONFIG.roles[state.role]?.label || 'مدير الأسطول') + ' (استيراد Excel)',
+                        createdBy: (state.userName || CONFIG.roles[state.role]?.label || 'مدير الأسطول') + (options.notePrefix ? ` (${options.notePrefix})` : ' (استيراد Excel)'),
                         startTime,
                         endTime,
-                        durationMin: calcDurationMin(startTime, endTime) ?? 150,
+                        durationMin: endTime ? calcDurationMin(startTime, endTime) : null,
                         region: r.regionRaw || '',
                         opType,
                         tripType: points.length > 1 ? 'مشترك' : 'فردي',
@@ -2691,8 +2764,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             showToast(`✅ تمت إضافة ${added} رحلة جديدة${dupNote} (الإجمالي: ${trips.length} رحلة)`, 'success');
         }
 
-        function openSheetPicker(parsedSheets, fileName) {
-            pendingRunsheetImport = { parsedSheets, fileName };
+        function openSheetPicker(parsedSheets, fileName, options = {}) {
+            pendingRunsheetImport = { parsedSheets, fileName, options };
             // Pre-select the sheet with the latest detected date
             let defaultIdx = 0;
             let maxDate = '';
@@ -2730,8 +2803,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!checked.length) { showToast('اختر شيتاً واحداً على الأقل', 'warn'); return; }
             const chosen = checked.map((i) => pendingRunsheetImport.parsedSheets[i]).filter(Boolean);
             const fname = pendingRunsheetImport.fileName;
+            const opts = pendingRunsheetImport.options || {};
             closeSheetPicker();
-            executeImportParsedSheets(chosen, fname);
+            executeImportParsedSheets(chosen, fname, opts);
         }
 
         function importExcelTrips(event) {
@@ -2771,12 +2845,16 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         .map((sName) => parseSheetRowsSmart(wb.Sheets[sName], sName))
                         .filter(Boolean);
 
+                    const importOpts = mode === 'first_order'
+                        ? { forceSource: 'الشرابية', notePrefix: 'الطلب الأول' }
+                        : {};
+
                     if (!parsedSheets.length) {
                         showToast('لم يتم العثور على أعمدة بيانات صالحة (اسم السائق / رقم أو كود السيارة / الفرع أو خط السير)', 'warn');
                     } else if (parsedSheets.length === 1) {
-                        executeImportParsedSheets(parsedSheets, file.name);
+                        executeImportParsedSheets(parsedSheets, file.name, importOpts);
                     } else {
-                        openSheetPicker(parsedSheets, file.name);
+                        openSheetPicker(parsedSheets, file.name, importOpts);
                     }
                 } catch (err) {
                     showToast('حدث خطأ أثناء قراءة ملف Excel — تأكد من سلامة الملف', 'error');
@@ -4303,6 +4381,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const isDispatcher = state.role === 'dispatcher';
             const fPinBtn = $('form-change-pin-btn');
             if (fPinBtn) fPinBtn.classList.add('hidden');
+            const fFirstOrderBtn = $('form-first-order-btn');
+            if (fFirstOrderBtn) fFirstOrderBtn.classList.toggle('hidden', !creator);
             const fImportBtn = $('form-excel-import-btn');
             if (fImportBtn) fImportBtn.classList.toggle('hidden', isDispatcher || !creator);
             $('trip-form-wrap').classList.toggle('hidden', !creator);
@@ -4492,8 +4572,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const { entity: e, index } = adminEditState;
             if (!e || index < 0 || !DATA[e] || !DATA[e][index]) return;
             const item = DATA[e][index];
+            let updatedTripsCount = 0;
 
             if (e === 'vehicles') {
+                const oldPlate = item.plate;
+                const oldId = item.id;
                 const plate = $('ed-plate').value.trim();
                 const type = $('ed-type').value.trim();
                 if (!plate || !type) return showToast('أدخل رقم اللوحة ونوع السيارة', 'error');
@@ -4507,17 +4590,58 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     model: rawModel !== '' ? (parseInt(rawModel, 10) || '') : '',
                     code: codeNum
                 };
+                // تحديث كل الرحلات السابقة المرتبطة بهذه السيارة
+                const oldPNorm = normQ(oldPlate);
+                trips.forEach((t) => {
+                    if (t.vehicleId === oldId || (oldPNorm && normQ(t.plate) === oldPNorm)) {
+                        t.plate = plate;
+                        t.vehicleType = type;
+                        t.vehicleCode = codeNum ?? '';
+                        computeTrip(t);
+                        updatedTripsCount++;
+                    }
+                });
             } else if (e === 'drivers') {
+                const oldCode = item.code;
+                const oldName = item.name;
                 const name = $('ed-driver-name').value.trim();
                 const code = $('ed-driver-code').value.trim();
                 if (!name) return showToast('أدخل اسم السائق', 'error');
+                const newCode = code !== '' ? (/^\d+$/.test(code) ? parseInt(code, 10) : code) : item.code;
                 DATA.drivers[index] = {
                     ...item,
-                    code: code !== '' ? (/^\d+$/.test(code) ? parseInt(code, 10) : code) : item.code,
+                    code: newCode,
                     name
                 };
+                // تحديث ساعات العمل إذا تغيّر كود السائق
+                if (String(oldCode) !== String(newCode) && oldCode !== undefined && oldCode !== null) {
+                    let hrsChanged = false;
+                    Object.keys(driverHours).forEach((mk) => {
+                        const map = driverHours[mk] || {};
+                        if (map[String(oldCode)] !== undefined) {
+                            map[String(newCode)] = map[String(oldCode)];
+                            delete map[String(oldCode)];
+                            hrsChanged = true;
+                        }
+                    });
+                    if (hrsChanged) persistDriverHours({ skipCloud: true });
+                }
+                // تحديث كل الرحلات السابقة المرتبطة بهذا السائق
+                const oldNNorm = normQ(oldName);
+                trips.forEach((t) => {
+                    const matchCode = oldCode !== '' && oldCode != null && String(t.driverCode) === String(oldCode);
+                    const matchName = oldNNorm && normQ(t.driverName) === oldNNorm;
+                    if (matchCode || matchName) {
+                        t.driverCode = newCode;
+                        t.driverName = name;
+                        computeTrip(t);
+                        updatedTripsCount++;
+                    }
+                });
             } else if (e === 'branches') {
                 const oldName = item.name;
+                const oldLat = item.lat;
+                const oldLng = item.lng;
                 const name = $('ed-branch-name').value.trim();
                 if (!name) return showToast('أدخل اسم الفرع', 'error');
                 if (DATA.branches.some((b, idx) => idx !== index && b.name === name)) return showToast('هذا الفرع موجود بالفعل', 'error');
@@ -4526,23 +4650,84 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 }
                 const rawLat = $('ed-branch-lat').value.trim();
                 const rawLng = $('ed-branch-lng').value.trim();
+                const newLat = Number.isFinite(parseFloat(rawLat)) ? parseFloat(rawLat) : null;
+                const newLng = Number.isFinite(parseFloat(rawLng)) ? parseFloat(rawLng) : null;
+                const coordsChanged = (oldLat !== newLat || oldLng !== newLng);
+                const nameChanged = (oldName !== name);
+
                 DATA.branches[index] = {
                     ...item,
                     name,
                     addr: $('ed-branch-addr').value.trim(),
                     region: $('ed-branch-region').value.trim() || 'غير مصنف',
-                    lat: Number.isFinite(parseFloat(rawLat)) ? parseFloat(rawLat) : null,
-                    lng: Number.isFinite(parseFloat(rawLng)) ? parseFloat(rawLng) : null
+                    lat: newLat,
+                    lng: newLng
                 };
                 if (state.hub === oldName) state.hub = name;
+
+                // تحديث أسماء المسافات المحفوظة بين الفروع (legs)
+                if (nameChanged) {
+                    const newLegs = {};
+                    let legsChanged = false;
+                    Object.entries(legs || {}).forEach(([k, v]) => {
+                        const parts = k.split('→');
+                        if (parts.length === 2) {
+                            const a = parts[0] === oldName ? name : parts[0];
+                            const b = parts[1] === oldName ? name : parts[1];
+                            if (a !== parts[0] || b !== parts[1]) legsChanged = true;
+                            newLegs[a + '→' + b] = v;
+                        } else {
+                            newLegs[k] = v;
+                        }
+                    });
+                    if (legsChanged) {
+                        legs = newLegs;
+                        try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (err) {}
+                    }
+                    // تحديث أي نقطة في نموذج الرحلة الحالي
+                    state.points.forEach((p) => { if (p.branch === oldName) p.branch = name; });
+                }
+
+                // تحديث كل الرحلات السابقة المرتبطة بهذا الفرع وإعادة حساب الكيلومترات والتكلفة إذا تغيّر اللوكيشن
+                const oldBNorm = normQ(oldName);
+                trips.forEach((t) => {
+                    const pts = t.points || [];
+                    const hasBranch = pts.some((p) => p.branch === oldName || (oldBNorm && normQ(p.branch) === oldBNorm) || p.branch === name);
+                    if (!hasBranch) return;
+                    if (nameChanged) {
+                        pts.forEach((p) => {
+                            if (p.branch === oldName || (oldBNorm && normQ(p.branch) === oldBNorm)) p.branch = name;
+                        });
+                    }
+                    // إعادة حساب المسافات للرحلات غير المطابقة مع GPS وغير الإيجار/العداد عند تعديل الإحداثيات
+                    const canRecalcKm = coordsChanged && !t.gpsSynced && !(t.opType === 'توصيل طلبات' && t.ownership === 'Rental') && !(t.opType === 'توصيل طلبات' && t.odoStart != null && t.odoEnd != null);
+                    if (canRecalcKm) {
+                        let prevLoc = sourceByName(t.source) || null;
+                        let prevLocName = t.source || '';
+                        pts.forEach((p) => {
+                            const bObj = branchByName(p.branch);
+                            const saved = p.branch ? getLeg(prevLocName, p.branch) : null;
+                            if (saved && !(p.branch === name && coordsChanged)) {
+                                p.km = round2(saved);
+                            } else if (bObj && bObj.lat && prevLoc && prevLoc.lat) {
+                                p.km = Math.max(0.1, round2(haversineKm(prevLoc, bObj) * CONFIG.roadFactor));
+                            }
+                            prevLoc = (bObj && bObj.lat) ? bObj : null;
+                            prevLocName = p.branch;
+                        });
+                    }
+                    computeTrip(t);
+                    updatedTripsCount++;
+                });
             } else if (e === 'supervisors') {
+                const oldName = item.name;
+                const oldUsername = String(item.username);
                 const name = $('ed-sup-name').value.trim();
                 const username = $('ed-sup-username').value.trim();
                 if (!name || !username) return showToast('أدخل اسم المشرف واسم المستخدم', 'error');
                 if (DATA.supervisors.some((x, idx) => idx !== index && String(x.username).toLowerCase() === username.toLowerCase())) {
                     return showToast('اسم المستخدم مستخدم بالفعل', 'error');
                 }
-                const oldUsername = String(item.username);
                 DATA.supervisors[index] = {
                     ...item,
                     name,
@@ -4556,8 +4741,22 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         sessionStorage.setItem(CONFIG.userKey, state.userName);
                     } catch (err) {}
                 }
+                // تحديث اسم المشرف في كل الرحلات السابقة المسجلة بواسطته
+                trips.forEach((t) => {
+                    const cb = String(t.createdBy || '');
+                    if (cb.includes('(' + oldUsername + ')') || (oldName && cb.includes(oldName))) {
+                        let nextCb = cb;
+                        if (oldName) nextCb = nextCb.split(oldName).join(name);
+                        nextCb = nextCb.split('(' + oldUsername + ')').join('(' + username + ')');
+                        t.createdBy = nextCb;
+                        updatedTripsCount++;
+                    }
+                });
             }
 
+            if (updatedTripsCount > 0) {
+                persist();
+            }
             persistMaster({ immediate: true });
             initForm();
             if (typeof recalcEstimates === 'function') recalcEstimates();
@@ -4565,7 +4764,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (typeof updateSummary === 'function') updateSummary();
             closeAdminEditModal();
             renderAdminDB();
-            showToast('✅ تم تعديل السجل والمزامنة مع السحابة تلقائياً', 'success');
+            refreshCurrent();
+            const msg = updatedTripsCount > 0
+                ? `✅ تم تعديل السجل وتحديث ${updatedTripsCount} رحلة سابقة تلقائياً`
+                : '✅ تم تعديل السجل والمزامنة مع السحابة تلقائياً';
+            showToast(msg, 'success');
         }
 
         // ==================== لوحة الإدارة ====================
@@ -5160,7 +5363,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     <td class="p-2.5">${esc(t.createdBy || '—')}</td>
                     <td class="p-2.5">${esc(t.opType)}${t.region ? `<br><span class="text-stone-400">${esc(t.region)}</span>` : ''}</td>
                     <td class="p-2.5">${esc(t.source)}</td>
-                    <td class="p-2.5 whitespace-nowrap">${fmtDur(t.durationMin)}${t.startTime ? `<br><span class="text-stone-400" dir="ltr">${esc(t.startTime)} → ${esc(t.endTime)}</span>` : ''}</td>
+                    <td class="p-2.5 whitespace-nowrap">${fmtDur(t.durationMin)}${t.startTime ? `<br><span class="text-stone-400" dir="ltr">${esc(t.startTime)}${t.endTime ? ' → ' + esc(t.endTime) : ''}</span>` : ''}</td>
                     <td class="p-2.5 font-bold">${t.pointsCount}</td>
                     <td class="p-2.5">${t.allocations.map((a) => `<div class="py-0.5"><b>${esc(a.branch)}</b>: ${isRenDelTrip(t) ? '' : fmt(a.km) + ' كم ← '}<span class="font-bold" style="color:var(--title)">${fmt(a.cost)}</span></div>`).join('')}${t.notes ? `<div class="text-stone-400 mt-1">📝 ${esc(t.notes)}</div>` : ''}</td>
                     <td class="p-2.5 font-bold">${isRenDelTrip(t) ? '—' : fmt(t.totalKm)}</td>
