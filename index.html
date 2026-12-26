@@ -293,6 +293,26 @@
         </div>
     </div>
 
+    <!-- نافذة تقرير البيانات الناقصة بعد استيراد الإكسيل -->
+    <div id="import-report-modal" class="hidden fixed inset-0 bg-stone-900/60 z-[59] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] flex flex-col max-h-[88vh]">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-[#f3d9de]">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-[#4a1f2b]">⚠️ تقرير البيانات الناقصة بعد الاستيراد</h3>
+                    <p id="import-report-sub" class="text-xs text-stone-500 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeImportReportModal()" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖</button>
+            </div>
+            <div id="import-report-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-3 text-center"></div>
+            <div id="import-report-filters" class="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#f3d9de]"></div>
+            <div id="import-report-list" class="flex-1 overflow-y-auto py-3 space-y-2.5"></div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#f3d9de]">
+                <span class="text-[11px] text-stone-500">اضغط «إكمال يدوي» لفتح الرحلة مباشرة واستكمال بياناتها الناقصة</span>
+                <button type="button" onclick="closeImportReportModal()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
 
     <!-- ==================== شاشة الدخول ==================== -->
     <div id="login-screen" class="hidden flex-1 items-center justify-center p-4">
@@ -842,54 +862,54 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             opTypes: ['توزيع على الفروع', 'نقل بين المخازن', 'توصيل طلبات', 'اسكراب', 'أخرى'],
             scrapRoutes: {
                 'خط المعادي': [
-                    'المقطم',
-                    'فرع المعادي اللاسلكي',
+                    'هاب المقطم',
+                    'المعادي الاسلكي',
                     'هاب المعادي',
-                    'فرع المعادي 50',
-                    'فرع كونكورد بلازا',
-                    'فرع الرحاب',
-                    'فرع العبور',
-                    'فرع العاشر من رمضان - الشرقية',
+                    'المعادي 50',
+                    'كونكورد',
+                    'الرحاب',
+                    'العبور',
+                    'العاشر من رمضان',
                     'الشرابية'
                 ],
                 'خط وسط البلد': [
-                    'فرع شبرا الخيمة',
-                    'فرع شبرا مصر',
-                    'فرع رمسيس',
+                    'شبرا الخيمه',
+                    'شبرا مصر',
+                    'رمسيس',
                     'فؤاد',
                     'وسط البلد',
                     'سليمان',
-                    'فرع المنيل',
-                    'فرع العجوزة',
-                    'فرع جامعة الدول',
-                    'فرع ميدان لبنان',
+                    'المنيل',
+                    'العجوزه',
+                    'جامعة الدول',
+                    'لبنان',
                     'الشرابية'
                 ],
                 'خط الف مسكن': [
-                    'El Abd To Go Al Abbaseyah',
-                    'فرع حدائق القبة',
-                    'فرع روكسي - مصر الجديدة',
+                    'العباسيه',
+                    'مصر والسودان',
+                    'روكسي',
                     'المرغني',
-                    'مصر الجديدة',
-                    'فرع ألف مسكن - جسر السويس',
-                    'فرع مساكن شيراتون',
-                    'شرق م نصر',
-                    'فرع الحي العاشر - مدينة نصر',
-                    'فرع مكرم عبيد - مدينة نصر',
+                    'هاب مصرالجديده',
+                    'الف مسكن',
+                    'شيراتون',
+                    'هاب شرق م نصر',
+                    'الحي العاشر',
+                    'مكرم عبيد',
                     'الشرابية'
                 ],
                 'خط اكتوبر': [
-                    'فرع الدقي',
-                    'فرع مراد - الجيزة',
-                    'فرع فيصل',
-                    'فيصل توجو',
-                    'فرع حدائق الأهرام',
-                    'حدائق أكتوبر',
-                    'فرع حدائق أكتوبر - زويل - الجيزة',
-                    'فرع الحصري',
-                    'فرع مول العرب',
-                    'زايد',
-                    'ديستريكت 9',
+                    'الدقي',
+                    'الجيزة',
+                    'فيصل',
+                    'توجو فيصل',
+                    'حدائق الأهرام',
+                    'توجو حدايق اكتوبر',
+                    'زويل',
+                    'هاب الحصري',
+                    'مول العرب',
+                    'توجو زايد',
+                    'ديستركت 9',
                     'الشرابية'
                 ]
             },
@@ -2414,7 +2434,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const cleaned = String(branchRaw || '').replace(/\s+/g, ' ').trim();
             if (!cleaned) return [];
             return cleaned
-                .split(/\s*[\/+*←]+\s*/)
+                .split(/\s*[\/+*←=]+\s*/)
                 .map((s) => s.replace(/^([حغ]\s*[\+\.]?\s*)+/g, '').trim())
                 .filter((s) => s && !['ح', 'غ'].includes(s));
         }
@@ -2438,15 +2458,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (sheetDate) break;
             }
 
-            // Detect real header row within first 8 rows
+            // Detect real header row within first 15 rows (more flexible across Excel formats)
             const headerKeywords = [
-                'رقم السيارة', 'رقم السياره', 'كود السيارة', 'كود السياره', 'Vehicle Code', 'Vehicle Plate',
-                'ترتيب المحلات', 'خط السير', 'الوجهة', 'الوجهات', 'الفرع', 'المحل',
-                'اسم السائق', 'السائق', 'Driver'
+                'رقم السيارة', 'رقم السياره', 'السيارة', 'السياره', 'كود السيارة', 'كود السياره', 'Vehicle Code', 'Vehicle Plate', 'لوحة', 'لوحه',
+                'ترتيب المحلات', 'خط السير', 'المسار', 'الخط', 'الوجهة', 'الوجهات', 'الفرع', 'الفروع', 'المحل', 'المحلات', 'Route', 'Branch', 'Destination',
+                'اسم السائق', 'السائق', 'سائق', 'Driver'
             ];
             let headerIdx = -1;
             let bestScore = 0;
-            for (let r = 0; r < Math.min(8, aoa.length); r++) {
+            for (let r = 0; r < Math.min(15, aoa.length); r++) {
                 const rowCells = (aoa[r] || []).map((x) => normQ(x));
                 let score = 0;
                 headerKeywords.forEach((kw) => {
@@ -2572,7 +2592,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function executeImportParsedSheets(selectedSheets, fileName, options = {}) {
             let added = 0;
             let skippedDup = 0;
+            let skippedUnmatchedStops = 0;
+            let skippedEmptyRows = 0;
             const importedDates = new Set();
+            const incompleteItems = [];
+            const skippedRowsList = [];
 
             selectedSheets.forEach((sh) => {
                 const fallbackDate = sh.sheetDate || todayStr();
@@ -2589,7 +2613,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
                     const dateStr = r.dateRaw ? parseExcelDateVal(r.dateRaw) : fallbackDate;
                     const matchedSrc = CONFIG.sources.find((s) => normQ(s.name) === normQ(r.sourceRaw) || (r.sourceRaw && normQ(r.sourceRaw).includes(normQ(s.name))));
-                    const srcStr = options.forceSource || (matchedSrc ? matchedSrc.name : (r.sourceRaw || 'الشرابية'));
+                    const srcNorm = normQ(r.sourceRaw);
+                    const legacySrcToSharabia = ['جديد', 'قديم', 'المصنع', 'مصنع'].some((k) => srcNorm === normQ(k));
+                    const srcStr = options.forceSource || (matchedSrc ? matchedSrc.name : (legacySrcToSharabia || !r.sourceRaw ? 'الشرابية' : r.sourceRaw));
 
                     const branchAliases = {
                         'الشروق': 'الشروق',
@@ -2610,6 +2636,28 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         'هاب حلوان': 'هاب حلوان',
                         'هاب وسط البلد': 'فرع طلعت حرب - وسط البلد',
                         'دايق الاهرام': 'حدائق الأهرام',
+                        'حدايق الاهرام': 'حدائق الأهرام',
+                        'سيتي ستارز': 'ستي ستارز',
+                        'ستي ستار': 'ستي ستارز',
+                        'سيتي ستار': 'ستي ستارز',
+                        'ديستريكت 9': 'ديستركت 9',
+                        'ديستركت 5': 'ديستريكت 5',
+                        'الميرغني': 'المرغني',
+                        'ميرغني': 'المرغني',
+                        'مرغني': 'المرغني',
+                        'الاسكندرية': 'جامعه الاسكندريه',
+                        'المعادي اللاسلكي': 'المعادي الاسلكي',
+                        'لاسلكي': 'المعادي الاسلكي',
+                        'كايرو فستيفال': 'كايرو فيستيفال',
+                        'كايرو فيستفال': 'كايرو فيستيفال',
+                        'كايرو': 'كايرو فيستيفال',
+                        'مقطم': 'هاب المقطم',
+                        'هاب الهرم': 'هاب الهرم',
+                        'م الجديدة': 'هاب مصرالجديده',
+                        'مصر الجديدة': 'هاب مصرالجديده',
+                        'مصر الجديده': 'هاب مصرالجديده',
+                        'ش م نصر': 'هاب شرق م نصر',
+                        'شرق م نصر': 'هاب شرق م نصر',
                         'هاب حدايق اكتوبر': 'هاب حدايق اكتوبر',
                         'توجو حدايق اكتوبر': 'توجو حدايق اكتوبر'
                     };
@@ -2646,20 +2694,85 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                                 (stNorm.length >= 3 && (normQ(b.name).includes(stNorm) || stNorm.includes(normQ(b.name))))
                             );
                         }
-                        return found || null;
+                        if (found) return found;
+                        // 4. Fuzzy spelling-typo match strictly against existing DATA.branches (never adds new branches)
+                        const editDist = (a, b) => {
+                            const m = a.length, n = b.length;
+                            if (!m) return n;
+                            if (!n) return m;
+                            let prev = Array.from({ length: n + 1 }, (_, j) => j);
+                            for (let i = 1; i <= m; i++) {
+                                const curr = [i];
+                                for (let j = 1; j <= n; j++) {
+                                    curr[j] = a[i - 1] === b[j - 1]
+                                        ? prev[j - 1]
+                                        : 1 + Math.min(prev[j - 1], prev[j], curr[j - 1]);
+                                }
+                                prev = curr;
+                            }
+                            return prev[n];
+                        };
+                        const qKey = stNorm || sNorm;
+                        if (qKey.length >= 4) {
+                            let best = null;
+                            let bestD = Infinity;
+                            const maxAllowed = qKey.length >= 8 ? 2 : 1;
+                            for (const b of DATA.branches) {
+                                if (isExitPoint(b.name)) continue;
+                                const bKey = normQ(b.name);
+                                if (Math.abs(bKey.length - qKey.length) > maxAllowed) continue;
+                                // Do not fuzzy-match across 'هاب'/'توجو' mismatch
+                                const qIsHub = qKey.startsWith('هاب') || qKey.startsWith('هب');
+                                const bIsHub = bKey.startsWith('هاب') || bKey.startsWith('هب');
+                                const qIsTogo = qKey.startsWith('توجو');
+                                const bIsTogo = bKey.startsWith('توجو');
+                                if (qIsHub !== bIsHub || qIsTogo !== bIsTogo) continue;
+                                const d = editDist(qKey, bKey);
+                                if (d <= maxAllowed && d < bestD) {
+                                    bestD = d;
+                                    best = b;
+                                }
+                            }
+                            if (best) return best;
+                        }
+                        return null;
                     };
+
+                    // تصنيف على قد الفروع الموجودة فقط في قاعدة البيانات — لا تُضاف أي فروع أو نقاط غير مسجلة
+                    const matchedStops = [];
+                    const rowUnmatchedStops = [];
+                    rawStops.forEach((stopName) => {
+                        const matchedBranch = findBranchSmart(stopName);
+                        if (matchedBranch) {
+                            matchedStops.push(matchedBranch);
+                        } else {
+                            skippedUnmatchedStops++;
+                            if (stopName && stopName !== 'غير محدد') rowUnmatchedStops.push(stopName);
+                        }
+                    });
+                    if (!matchedStops.length) {
+                        skippedEmptyRows++;
+                        skippedRowsList.push({
+                            sheetName: sh.sheetName,
+                            rowNum: idx + 1,
+                            date: dateStr,
+                            driver: r.driverRaw || (matchedDrv ? matchedDrv.name : 'غير محدد'),
+                            plate: matchedVeh ? matchedVeh.plate : (r.plateRaw || (r.codeRaw ? 'كود ' + r.codeRaw : 'غير محدد')),
+                            rawRoute: r.routeRaw || rawStops.join(' / ')
+                        });
+                        return;
+                    }
 
                     let accKm = 0;
                     let prevLoc = sourceByName(srcStr) || null;
                     let prevLocName = srcStr;
-                    const points = rawStops.map((stopName, si) => {
-                        const matchedBranch = findBranchSmart(stopName);
-                        const targetBranch = matchedBranch ? matchedBranch.name : stopName;
+                    const points = matchedStops.map((matchedBranch, si) => {
+                        const targetBranch = matchedBranch.name;
                         let pKm = 0;
                         if (totalKm > 0) {
-                            pKm = si === rawStops.length - 1
+                            pKm = si === matchedStops.length - 1
                                 ? round2(Math.max(0, totalKm - accKm))
-                                : round2(totalKm / rawStops.length);
+                                : round2(totalKm / matchedStops.length);
                             accKm = round2(accKm + pKm);
                         } else {
                             // Calculate estimated distance automatically from source/previous branch when Excel has no km column
@@ -2672,11 +2785,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                                 pKm = 0;
                             }
                         }
-                        if (matchedBranch && matchedBranch.lat) {
-                            prevLoc = matchedBranch;
-                        } else {
-                            prevLoc = null;
-                        }
+                        prevLoc = (matchedBranch && matchedBranch.lat) ? matchedBranch : null;
                         prevLocName = targetBranch;
                         return { branch: targetBranch, km: pKm };
                     });
@@ -2714,8 +2823,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     if (r.doorRaw) noteParts.push('باب التحميل: ' + r.doorRaw);
                     noteParts.push(`مستورد من: ${fileName} (${sh.sheetName})`);
 
-                    trips.push(computeTrip({
-                        id: 'TR-XLS-' + Date.now() + '-' + added + '-' + idx,
+                    const tripId = 'TR-XLS-' + Date.now() + '-' + added + '-' + idx;
+                    const createdTrip = computeTrip({
+                        id: tripId,
                         date: dateStr,
                         createdAt: new Date().toISOString(),
                         createdBy: (state.userName || CONFIG.roles[state.role]?.label || 'مدير الأسطول') + (options.notePrefix ? ` (${options.notePrefix})` : ' (استيراد Excel)'),
@@ -2739,7 +2849,55 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         days: 0,
                         points,
                         notes: noteParts.join(' · ')
-                    }));
+                    });
+                    trips.push(createdTrip);
+
+                    // رصد أي بيانات ناقصة في الرحلة المستوردة لإشعار المستخدم باستكمالها يدوياً
+                    const missing = [];
+                    const tags = [];
+                    if (!matchedDrv && (!r.driverRaw || normQ(finalDriver) === normQ('غير محدد'))) {
+                        missing.push('السائق غير محدد');
+                        tags.push('driver');
+                    } else if (!matchedDrv) {
+                        missing.push(`سائق غير مسجل بالقاعدة (${r.driverRaw})`);
+                        tags.push('driver');
+                    }
+                    if (!matchedVeh) {
+                        missing.push(finalPlate === 'غير محدد' ? 'السيارة غير محددة' : `سيارة غير مسجلة (${finalPlate})`);
+                        tags.push('vehicle');
+                    }
+                    if (!startTime) {
+                        missing.push('وقت الانطلاق ناقص');
+                        tags.push('time');
+                    }
+                    if (!endTime) {
+                        missing.push('وقت العودة ناقص');
+                        tags.push('endTime');
+                    }
+                    const hasZeroKm = points.some((p) => !p.km || p.km <= 0);
+                    if (hasZeroKm || (Number(createdTrip.totalKm) || 0) <= 0) {
+                        const zeroNames = points.filter((p) => !p.km || p.km <= 0).map((p) => p.branch);
+                        missing.push(zeroNames.length ? `مسافة ناقصة (${zeroNames.join('، ')})` : 'إجمالي الكيلومترات 0');
+                        tags.push('km');
+                    }
+                    if (rowUnmatchedStops.length) {
+                        missing.push(`وجهات غير مسجلة تم تجاهلها: ${rowUnmatchedStops.join('، ')}`);
+                        tags.push('unmatched');
+                    }
+                    if (missing.length) {
+                        incompleteItems.push({
+                            tripId,
+                            sheetName: sh.sheetName,
+                            rowNum: idx + 1,
+                            date: dateStr,
+                            driver: finalDriver,
+                            plate: finalPlate,
+                            route: points.map((p) => p.branch).join(' ← '),
+                            missing,
+                            tags
+                        });
+                    }
+
                     importedDates.add(dateStr);
                     added++;
                 });
@@ -2747,7 +2905,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
             if (!added) {
                 if (skippedDup > 0) showToast(`جميع الرحلات في الشيت (${skippedDup}) مسجلة مسبقاً`, 'warn');
-                else showToast('لم يتم العثور على صفوف رحلات صالحة داخل الشيت', 'warn');
+                else if (skippedEmptyRows > 0) {
+                    showToast(`لم تتطابق وجهات (${skippedEmptyRows}) صف مع الفروع المسجلة في قاعدة البيانات`, 'warn');
+                    openImportReportModal({ fileName, added: 0, skippedDup, skippedUnmatchedStops, skippedEmptyRows, incompleteItems, skippedRowsList });
+                } else showToast('لم يتم العثور على صفوف رحلات صالحة داخل الشيت', 'warn');
                 return;
             }
 
@@ -2760,8 +2921,118 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if ($('b_to') && (!$('b_to').value || latestDate > $('b_to').value)) $('b_to').value = latestDate;
             if ($('d_date')) $('d_date').value = latestDate;
             refreshCurrent();
-            const dupNote = skippedDup > 0 ? ` — تم تخطي ${skippedDup} رحلة مكررة` : '';
-            showToast(`✅ تمت إضافة ${added} رحلة جديدة${dupNote} (الإجمالي: ${trips.length} رحلة)`, 'success');
+            const dupNote = skippedDup > 0 ? ` — تخطي ${skippedDup} مكررة` : '';
+            const unmNote = skippedUnmatchedStops > 0 ? ` — تجاهل ${skippedUnmatchedStops} وجهة غير مسجلة بالفروع` : '';
+            const incNote = incompleteItems.length > 0 ? ` — ${incompleteItems.length} رحلة بها بيانات ناقصة` : '';
+            showToast(`✅ تمت إضافة ${added} رحلة جديدة${dupNote}${unmNote}${incNote}`, incompleteItems.length > 0 ? 'warn' : 'success');
+
+            if (incompleteItems.length > 0 || skippedRowsList.length > 0) {
+                openImportReportModal({ fileName, added, skippedDup, skippedUnmatchedStops, skippedEmptyRows, incompleteItems, skippedRowsList });
+            }
+        }
+
+        let lastImportReport = null;
+        let importReportFilter = 'all';
+
+        function openImportReportModal(report) {
+            lastImportReport = report;
+            importReportFilter = 'all';
+            const modal = $('import-report-modal');
+            if (!modal) return;
+            $('import-report-sub').textContent = `الملف: ${report.fileName || ''} — راجع الرحلات التالية لاستكمال بياناتها الناقصة يدوياً`;
+            renderImportReportModal();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeImportReportModal() {
+            const modal = $('import-report-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setImportReportFilter(f) {
+            importReportFilter = f;
+            renderImportReportModal();
+        }
+
+        function openTripFromImportReport(tripId) {
+            closeImportReportModal();
+            editTrip(tripId);
+        }
+
+        function renderImportReportModal() {
+            const r = lastImportReport;
+            if (!r) return;
+            const inc = r.incompleteItems || [];
+            const skp = r.skippedRowsList || [];
+            $('import-report-stats').innerHTML = `
+                <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2">
+                    <div class="text-lg font-extrabold text-emerald-700">${r.added}</div>
+                    <div class="text-[10px] font-bold text-emerald-800">رحلة مضافة</div>
+                </div>
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-2">
+                    <div class="text-lg font-extrabold text-amber-700">${inc.length}</div>
+                    <div class="text-[10px] font-bold text-amber-800">رحلة ببيانات ناقصة</div>
+                </div>
+                <div class="rounded-2xl bg-rose-50 border border-rose-200 p-2">
+                    <div class="text-lg font-extrabold text-rose-700">${r.skippedUnmatchedStops || 0}</div>
+                    <div class="text-[10px] font-bold text-rose-800">وجهة غير مسجلة</div>
+                </div>
+                <div class="rounded-2xl bg-stone-100 border border-stone-200 p-2">
+                    <div class="text-lg font-extrabold text-stone-700">${skp.length}</div>
+                    <div class="text-[10px] font-bold text-stone-600">صف متخطى بالكامل</div>
+                </div>`;
+
+            const filters = [
+                { id: 'all', label: `الكل (${inc.length})` },
+                { id: 'driver', label: `سائق (${inc.filter((x) => x.tags.includes('driver')).length})` },
+                { id: 'vehicle', label: `سيارة (${inc.filter((x) => x.tags.includes('vehicle')).length})` },
+                { id: 'endTime', label: `وقت عودة (${inc.filter((x) => x.tags.includes('endTime')).length})` },
+                { id: 'km', label: `مسافة (${inc.filter((x) => x.tags.includes('km')).length})` },
+                { id: 'unmatched', label: `وجهات متجاهَلة (${inc.filter((x) => x.tags.includes('unmatched')).length})` },
+                { id: 'skipped', label: `صفوف متخطاة (${skp.length})` }
+            ];
+            $('import-report-filters').innerHTML = filters.map((f) => {
+                const active = importReportFilter === f.id;
+                return `<button type="button" onclick="setImportReportFilter('${f.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold border transition ${active ? 'bg-[#4a1f2b] text-white border-[#4a1f2b]' : 'bg-white text-stone-700 border-[#f3d9de] hover:bg-[#fdf3f4]'}">${f.label}</button>`;
+            }).join('');
+
+            const canEdit = can('trip:edit');
+            const parts = [];
+            if (importReportFilter !== 'skipped') {
+                const shown = importReportFilter === 'all' ? inc : inc.filter((x) => x.tags.includes(importReportFilter));
+                shown.forEach((item) => {
+                    parts.push(`
+                        <div class="rounded-2xl border border-[#f3d9de] bg-[#fffafb] p-3 space-y-1.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="text-xs font-extrabold text-[#4a1f2b]">
+                                    ${esc(item.sheetName)} · صف #${item.rowNum} · ${esc(item.date)}
+                                    <span class="font-bold text-stone-500">(${esc(item.plate)} — ${esc(item.driver)})</span>
+                                </div>
+                                ${canEdit ? `<button type="button" onclick="openTripFromImportReport('${esc(item.tripId)}')" class="px-3 py-1 rounded-full bg-[#4a1f2b] text-white hover:opacity-90 text-[11px] font-extrabold">✏️ إكمال يدوي</button>` : ''}
+                            </div>
+                            <div class="text-[11px] text-stone-600 truncate" title="${esc(item.route)}">المسار: ${esc(item.route)}</div>
+                            <div class="flex flex-wrap gap-1 pt-0.5">
+                                ${item.missing.map((m) => `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold">${esc(m)}</span>`).join('')}
+                            </div>
+                        </div>`);
+                });
+            }
+            if ((importReportFilter === 'all' || importReportFilter === 'skipped') && skp.length) {
+                skp.forEach((s) => {
+                    parts.push(`
+                        <div class="rounded-2xl border border-rose-200 bg-rose-50/60 p-3 space-y-1">
+                            <div class="text-xs font-extrabold text-rose-800">صف متخطى بالكامل — ${esc(s.sheetName)} · صف #${s.rowNum} · ${esc(s.date)}</div>
+                            <div class="text-[11px] text-stone-700">السيارة: ${esc(s.plate)} · السائق: ${esc(s.driver)}</div>
+                            <div class="text-[11px] text-rose-700 font-bold">الوجهات في الشيت (غير مطابقة للفروع): ${esc(s.rawRoute)}</div>
+                        </div>`);
+                });
+            }
+            $('import-report-list').innerHTML = parts.length
+                ? parts.join('')
+                : '<div class="text-center text-xs text-stone-500 py-8">لا توجد عناصر ضمن هذا الفلتر</div>';
         }
 
         function openSheetPicker(parsedSheets, fileName, options = {}) {
@@ -2827,7 +3098,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const wb = XLSX.read(e.target.result, { type: 'array', cellDates: false });
+                    const bytes = new Uint8Array(e.target.result);
+                    const isOle2 = bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+                    const wb = XLSX.read(e.target.result, { type: 'array', cellDates: false, WTF: false });
+                    if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
+                        if (isOle2) {
+                            showToast('🔒 الملف محمي بكلمة سر (مشفر)! افتحه في Excel ← File ← Info ← Protect Workbook ← Encrypt with Password وامسح الباسورد ثم احفظه كـ .xlsx بدون حماية وأعد الاستيراد.', 'error');
+                        } else {
+                            showToast('تعذر قراءة أوراق العمل داخل الملف — تأكد أن الملف بصيغة Excel صالحة (.xlsx / .xls / .csv)', 'error');
+                        }
+                        event.target.value = '';
+                        return;
+                    }
                     const mode = excelImportMode || 'auto';
                     excelImportMode = 'auto';
                     if (mode === 'gps' || (mode === 'auto' && isGpsWorkbook(wb))) {
@@ -2837,9 +3119,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     }
 
                     const hasMainLogSheet = wb.SheetNames.some((n) => normQ(n) === normQ('سجل الرحلات'));
+                    const hasRsSheet = wb.SheetNames.some((n) => normQ(n) === 'rs');
                     const candidateNames = hasMainLogSheet
                         ? wb.SheetNames.filter((n) => normQ(n) === normQ('سجل الرحلات'))
-                        : wb.SheetNames.filter((n) => !['ملخص الفروع', 'تفاصيل التوزيع'].some((sk) => normQ(n) === normQ(sk)));
+                        : (hasRsSheet
+                            ? wb.SheetNames.filter((n) => normQ(n) === 'rs')
+                            : wb.SheetNames.filter((n) => !['ملخص الفروع', 'تفاصيل التوزيع', 'source', 'sheet1', 'sheet2', 'sheet3'].some((sk) => normQ(n) === normQ(sk))));
 
                     const parsedSheets = candidateNames
                         .map((sName) => parseSheetRowsSmart(wb.Sheets[sName], sName))
@@ -2857,7 +3142,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         openSheetPicker(parsedSheets, file.name, importOpts);
                     }
                 } catch (err) {
-                    showToast('حدث خطأ أثناء قراءة ملف Excel — تأكد من سلامة الملف', 'error');
+                    const errMsg = String((err && err.message) || err || '').toLowerCase();
+                    const bytes = e.target && e.target.result ? new Uint8Array(e.target.result) : new Uint8Array(0);
+                    const isOle2 = bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+                    if (isOle2 || errMsg.includes('password') || errMsg.includes('encrypt') || errMsg.includes('ecrypted')) {
+                        showToast('🔒 ملف الإكسيل محمي بكلمة سر (مشفر)! افتحه في Excel واحفظه بدون كلمة سر (File → Info → Protect Workbook → Encrypt with Password ثم امسح كلمة السر) وأعد الاستيراد.', 'error');
+                    } else {
+                        showToast('حدث خطأ أثناء قراءة ملف Excel: ' + ((err && err.message) ? err.message : 'تأكد من سلامة الملف'), 'error');
+                    }
                 }
                 event.target.value = '';
             };
@@ -3421,7 +3713,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             renderSourceLoc();
         }
 
-        const normQ = (s) => String(s ?? '').toLowerCase().replace(/[\s\u200f\u200e]+/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+        const normQ = (s) => String(s ?? '').toLowerCase().replace(/[\s\u200f\u200e\u0640\u064b-\u065f]+/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ئ/g, 'ي').replace(/ؤ/g, 'و').replace(/ة/g, 'ه');
         function vehicleLabel(v) {
             if (!v) return '';
             return `${v.plate} — ${v.type}${v.code ? ' (كود ' + v.code + ')' : ''}`;
