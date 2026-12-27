@@ -599,43 +599,31 @@
             <!-- ============ لوحة الإدارة (الإدارة فقط) ============ -->
             <section id="view-dash" class="hidden space-y-4">
 
-                <!-- شريط مؤشرات الأداء السريعة -->
+                <!-- رأس اللوحة: الفترة في مكان واحد -->
                 <div class="panel no-print flex flex-wrap items-center justify-between gap-3">
-                    <div class="sec-title"><span class="ic-sq">📈</span>مؤشرات الأداء</div>
-                    <div class="seg" id="seg-kpi">
-                        <button data-m="year" onclick="setKpiMode('year')">سنوي</button>
-                        <button data-m="month" class="on" onclick="setKpiMode('month')">شهري</button>
-                        <button data-m="day" onclick="setKpiMode('day')">يومي</button>
-                    </div>
-                </div>
-                <div id="kpiA" class="no-print grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-                <!-- شريط الإجراءات السريعة -->
-                <div class="flex flex-wrap gap-2 no-print">
-                    <button onclick="setTab('branchrpt')" class="pill dark">🧾 تقرير الفروع</button>
-                    <button type="button" onclick="setDashTab('driverkm')" class="pill" style="background:#0f766e;color:#fff">⏱️ تقرير كم السائقين</button>
-                    <button onclick="exportExcel()" class="pill">📥 تصدير Excel</button>
-                    <button type="button" onclick="triggerExcelImport('runsheet')" class="pill excel">📤 استيراد ران شيت</button>
-                    <button type="button" onclick="triggerExcelImport('gps')" class="pill" style="background:#1d4ed8;color:#fff">🛰️ مطابقة GPS</button>
-                    <button type="button" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح الرحلات</button>
-                </div>
-
-                <!-- شريط التحكم بالفترة + تبويبات الصفحة الرئيسية -->
-                <div class="panel space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="sec-title"><span class="ic-sq">📊</span>داش بورد تحليل الحركة والتكلفة</div>
-                        <div class="flex flex-wrap items-center gap-2 no-print">
-                            <div class="flex items-center gap-2 border border-[#e7cdd2] rounded-full px-3 py-1.5 text-xs font-bold">
-                                <span class="text-stone-500">تاريخ التقرير:</span>
-                                <input id="d_date" type="date" class="bg-transparent outline-none font-bold" onchange="renderDash()">
-                            </div>
-                            <div class="seg" id="seg-day">
-                                <button data-m="all" onclick="setDayMode('all')">الكل</button>
-                                <button data-m="month" onclick="setDayMode('month')">شهري</button>
-                                <button data-m="day" class="on" onclick="setDayMode('day')">يومي</button>
-                            </div>
+                    <div class="sec-title"><span class="ic-sq">📊</span>لوحة مدير الأسطول</div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2 border border-[#e7cdd2] rounded-full px-3 py-1.5 text-xs font-bold">
+                            <span class="text-stone-500">تاريخ التقرير:</span>
+                            <input id="d_date" type="date" class="bg-transparent outline-none font-bold" onchange="renderDash()">
+                        </div>
+                        <div class="seg" id="seg-day">
+                            <button data-m="day" class="on" onclick="setDayMode('day')">يومي</button>
+                            <button data-m="month" onclick="setDayMode('month')">شهري</button>
+                            <button data-m="year" onclick="setDayMode('year')">سنوي</button>
+                            <button data-m="all" onclick="setDayMode('all')">الكل</button>
                         </div>
                     </div>
+                </div>
+                <div id="kpiA" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 no-print">
+                    <div class="panel !py-3"><div class="text-[11px] font-extrabold text-stone-500 mb-2">التقارير</div><div class="flex flex-wrap gap-2"><button type="button" onclick="setTab('branchrpt')" class="pill dark">🧾 الفروع</button><button type="button" onclick="setDashTab('driverkm')" class="pill">⏱️ كم السائقين</button><button type="button" onclick="exportExcel()" class="pill excel">📥 تصدير Excel</button></div></div>
+                    <div class="panel !py-3"><div class="text-[11px] font-extrabold text-stone-500 mb-2">استيراد ومطابقة</div><div class="flex flex-wrap gap-2"><button type="button" onclick="triggerExcelImport('runsheet')" class="pill">📤 ران شيت</button><button type="button" onclick="triggerExcelImport('gps')" class="pill">🛰️ مطابقة GPS</button></div></div>
+                    <div class="panel !py-3"><div class="text-[11px] font-extrabold text-stone-500 mb-2">إدارة الرحلات</div><div class="flex flex-wrap gap-2"><button type="button" onclick="setTab('reports')" class="pill">📑 سجل الرحلات</button><button type="button" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح رحلات</button></div></div>
+                </div>
+
+                <div class="panel">
                     <div id="dash-tabs" class="dtabs no-print pt-1 border-t border-[#f3d9de]">
                         <button type="button" class="dtab on" data-dtab="overview" onclick="setDashTab('overview')">📌 نظرة عامة</button>
                         <button type="button" class="dtab" data-dtab="sources" onclick="setDashTab('sources')">📍 مواقع الخروج</button>
@@ -648,8 +636,6 @@
                     </div>
                 </div>
 
-                <!-- مؤشرات الفترة (تظهر في نظرة عامة) -->
-                <div id="kpiB" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
                 <!-- تبويب الإعدادات والسحابة (مخفي افتراضياً ويفتح عند الضغط على تبويب الإعدادات) -->
                 <div id="dash-settings-panel" class="hidden no-print grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -701,7 +687,7 @@
                             <div class="flex flex-wrap items-end gap-3">
                                 <div>
                                     <label class="lbl">الشهر</label>
-                                    <input id="drvkm_month" type="month" class="field !py-2 !text-sm" value="2026-12" onchange="renderDriverKmTab()">
+                                    <input id="drvkm_month" type="month" class="field !py-2 !text-sm" onchange="renderDriverKmTab()">
                                 </div>
                                 <div>
                                     <label class="lbl">المستهدف (كم/ساعة)</label>
@@ -877,7 +863,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     'شبرا مصر',
                     'رمسيس',
                     'فؤاد',
-                    'وسط البلد',
+                    'مخزن وسط البلد',
                     'سليمان',
                     'المنيل',
                     'العجوزه',
@@ -917,21 +903,35 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             sources: [
                 { name: 'الشرابية', lat: 30.0785, lng: 31.2645 },
                 { name: 'أبو رواش', lat: 30.060987, lng: 31.042784 },
-                { name: 'وسط البلد', lat: 30.05071, lng: 31.23814 }
+                { name: 'مخزن وسط البلد', lat: 30.05071, lng: 31.23814 }
             ]
         };
+
+        // «وسط البلد» أصبح «مخزن وسط البلد» — يُحوَّل الاسم القديم أينما ورد (هاب وسط البلد فرع عادي ولا يتأثر)
+        const WH_OLD = 'وسط البلد', WH_NEW = 'مخزن وسط البلد';
+        const canonPlace = (n) => String(n ?? '').trim() === WH_OLD ? WH_NEW : n;
+        function canonBranchList() {
+            const hasNew = DATA.branches.some((b) => b.name === WH_NEW);
+            DATA.branches = DATA.branches
+                .filter((b) => !(hasNew && b.name === WH_OLD))
+                .map((b) => b.name === WH_OLD ? { ...b, name: WH_NEW, addr: canonPlace(b.addr) } : b);
+        }
+        const canonLegKey = (k) => String(k).split('→').map(canonPlace).join('→');
+        const canonLegs = (obj) => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [canonLegKey(k), v]));
 
         [
             { name: 'الشرابية', addr: 'الشرابية', region: 'نقاط التجميع', lat: 30.0785, lng: 31.2645 },
             { name: 'أبو رواش', addr: 'أبو رواش', region: 'نقاط التجميع', lat: 30.060987, lng: 31.042784 },
-            { name: 'وسط البلد', addr: 'وسط البلد', region: 'نقاط التجميع', lat: 30.05071, lng: 31.23814 }
+            { name: 'مخزن وسط البلد', addr: 'مخزن وسط البلد', region: 'نقاط التجميع', lat: 30.05071, lng: 31.23814 }
         ].forEach((b) => { if (!DATA.branches.some((x) => x.name === b.name)) DATA.branches.push(b); });
+        canonBranchList();
 
         const SRC_KEY = 'elabd_source_coords_v1';
         const TRIPS_BACKUP_KEY = 'elabd_dispatch_trips_v4_backup';
         const MAX_IMPORT_BYTES = 25 * 1024 * 1024;
         try {
             const sc = JSON.parse(localStorage.getItem(SRC_KEY) || '{}') || {};
+            if (sc[WH_OLD] && !sc[WH_NEW]) sc[WH_NEW] = sc[WH_OLD];
             CONFIG.sources.forEach((s) => { if (sc[s.name] && sc[s.name].lat) { s.lat = sc[s.name].lat; s.lng = sc[s.name].lng; } });
         } catch (e) {}
 
@@ -1052,6 +1052,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 pending.forEach((e) => { if (e.v) out.push({ ...e.v }); });
                 DATA[c] = out;
             });
+            canonBranchList();
         }
         // القائمة العامة في السحابة هي الأساس، وفوقها آخر تعديل لكل سجل
         function mergeCloudMaster(data) {
@@ -1252,6 +1253,35 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         const fmt = (n, d = 2) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
         const fmt0 = (n) => fmt(n, 0);
         const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+        const normalizeDigits = (s) => String(s ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+        function parseNumSmart(raw) {
+            if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+            let s = normalizeDigits(raw).trim().replace(/\u066B/g, '.').replace(/\u066C/g, '').replace(/\s+/g, '').replace(/[^\d.,-]/g, '');
+            if (!s) return NaN;
+            const hasComma = s.includes(','), hasDot = s.includes('.');
+            if (hasComma && hasDot) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
+            } else if (hasComma) {
+                const parts = s.split(',');
+                if (parts.length === 2 && parts[1].length > 0 && parts[1].length <= 2) s = parts[0] + '.' + parts[1];
+                else if (parts.length === 2 && parts[1].length === 3 && parts[0].length <= 3) s = parts[0] + parts[1];
+                else s = s.replace(/,/g, '.');
+            }
+            const n = parseFloat(s);
+            return Number.isFinite(n) ? n : NaN;
+        }
+        function isValidYmd(y, m, d) {
+            const yi = parseInt(y, 10), mi = parseInt(m, 10), di = parseInt(d, 10);
+            if (!Number.isInteger(yi) || !Number.isInteger(mi) || !Number.isInteger(di)) return false;
+            if (yi < 1900 || yi > 2100 || mi < 1 || mi > 12 || di < 1 || di > 31) return false;
+            const dt = new Date(Date.UTC(yi, mi - 1, di));
+            return dt.getUTCFullYear() === yi && dt.getUTCMonth() === mi - 1 && dt.getUTCDate() === di;
+        }
+        function isValidIsoDate(s) {
+            const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return !!(m && isValidYmd(m[1], m[2], m[3]));
+        }
         const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const todayStr = () => ymd(new Date());
         const branchByName = (n) => DATA.branches.find((b) => b.name === n);
@@ -1276,7 +1306,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         const LEGS_KEY = 'elabd_legs_v1';
         let legs = {};
-        try { legs = JSON.parse(localStorage.getItem(LEGS_KEY) || '{}') || {}; } catch (e) { legs = {}; }
+        try { legs = canonLegs(JSON.parse(localStorage.getItem(LEGS_KEY) || '{}') || {}); } catch (e) { legs = {}; }
         const legKey = (a, b) => a + '→' + b;
         const getLeg = (a, b) => (legs[legKey(a, b)] ?? legs[legKey(b, a)] ?? null);
         function saveLeg(a, b, km) {
@@ -1522,11 +1552,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!t || typeof t !== 'object' || !Array.isArray(t.points)) return null;
             const isRenDel = t.opType === 'توصيل طلبات' && t.ownership === 'Rental';
             const points = t.points.map((p) => ({
-                branch: String(p?.branch ?? '').trim().slice(0, 200),
+                branch: canonPlace(String(p?.branch ?? '').trim().slice(0, 200)),
                 km: isRenDel ? 0 : Number(p?.km)
             })).filter((p) => p.branch && (isRenDel || (Number.isFinite(p.km) && p.km >= 0 && p.km <= 100000)));
             if (!points.length) return null;
-            return { ...t, id: String(t.id || ('T' + Date.now() + Math.floor(Math.random() * 1000))).slice(0, 200), date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? String(t.date) : todayStr(), points };
+            return { ...t, id: String(t.id || ('T' + Date.now() + Math.floor(Math.random() * 1000))).slice(0, 200), date: isValidIsoDate(String(t.date || '')) ? String(t.date) : todayStr(), source: canonPlace(t.source), points };
         }
         function normalizeTrips(value) {
             if (!Array.isArray(value)) return null;
@@ -1678,10 +1708,108 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 remove: Object.keys(deletedTrips).filter((k) => !gone[k] || remote[k])
             };
         }
+        // مقارنة بآخر نسخة متزامنة: نرفع فقط ما غيّره هذا الجهاز، وغير ذلك نأخذه من السحابة
+        const SHARED_BASE_KEY = 'elabd_shared_base_v1';
+        const SEP = '\u0001';
+        const badCloudKey = (k) => /[.#$\[\]\/]/.test(k);
+        function flatShared(src) {
+            const out = {};
+            Object.entries(canonLegs(src.legs)).forEach(([k, v]) => { if (!badCloudKey(k)) out['legs' + SEP + k] = JSON.stringify(v); });
+            Object.entries(src.driverHours || {}).forEach(([m, map]) => Object.entries(map || {}).forEach(([c, v]) => {
+                if (v !== null && v !== undefined && !badCloudKey(c)) out['hours' + SEP + m + SEP + c] = JSON.stringify(v);
+            }));
+            const st = src.settings || {};
+            if (Number(st.costPerKm) > 0) out.cost = JSON.stringify([Number(st.costPerKm), st.costPerKmUpdatedAt || '']);
+            if (st.managerPin && st.managerPin !== 'AbdMgr2026') out.pin = JSON.stringify(String(st.managerPin));
+            Object.values(src.sources || {}).forEach((x) => {
+                if (x && x.name) out['src' + SEP + canonPlace(x.name)] = JSON.stringify([Number(x.lat), Number(x.lng)]);
+            });
+            return out;
+        }
+        const localShared = () => flatShared(buildCloudPayload());
+        function loadSharedBase() {
+            try { return JSON.parse(localStorage.getItem(SHARED_BASE_KEY) || 'null'); } catch (e) { return null; }
+        }
+        function saveSharedBase(base) {
+            try { localStorage.setItem(SHARED_BASE_KEY, JSON.stringify(base)); } catch (e) {}
+        }
+        function changedSharedKeys(local, cloud, base) {
+            return [...new Set([...Object.keys(local), ...Object.keys(base || {})])].filter((k) => {
+                if (base && k in base) return local[k] !== base[k];
+                return !(k in cloud) && local[k] !== undefined;
+            });
+        }
+        function mergeShared(data) {
+            const cloud = flatShared(data), local = localShared(), base = loadSharedBase();
+            const mine = new Set(changedSharedKeys(local, cloud, base));
+            const next = { ...(base || {}) };
+            let changed = false;
+            new Set([...Object.keys(cloud), ...Object.keys(base || {})]).forEach((k) => {
+                if (mine.has(k)) return;
+                const [kind, a, b] = k.split(SEP);
+                if (!(k in cloud)) { // حُذف من السحابة
+                    if (kind === 'legs' && data.legs) delete legs[a];
+                    else if (kind === 'hours' && data.driverHours) delete (driverHours[a] || {})[b];
+                    else return;
+                    delete next[k]; changed = true;
+                    return;
+                }
+                next[k] = cloud[k];
+                if (local[k] === cloud[k]) return;
+                const v = JSON.parse(cloud[k]);
+                changed = true;
+                if (kind === 'legs') legs[a] = v;
+                else if (kind === 'hours') (driverHours[a] = driverHours[a] || {})[b] = v;
+                else if (kind === 'cost') {
+                    CONFIG.defaultCostPerKm = round2(v[0]);
+                    appSettings.costPerKm = CONFIG.defaultCostPerKm;
+                    appSettings.costPerKmUpdatedAt = v[1];
+                    if ($('f_costPerKm')) $('f_costPerKm').value = CONFIG.defaultCostPerKm;
+                } else if (kind === 'pin') {
+                    CONFIG.roles.manager.pin = v;
+                    appSettings.managerPin = v;
+                } else if (kind === 'src') {
+                    const t = sourceByName(a);
+                    if (t && Number.isFinite(v[0]) && Number.isFinite(v[1])) { t.lat = v[0]; t.lng = v[1]; }
+                }
+            });
+            saveSharedBase(next);
+            if (changed) {
+                try {
+                    localStorage.setItem(LEGS_KEY, JSON.stringify(legs));
+                    localStorage.setItem(SRC_KEY, JSON.stringify(Object.fromEntries(CONFIG.sources.map((x) => [x.name, { lat: x.lat, lng: x.lng }]))));
+                } catch (e) {}
+                persistDriverHours({ skipCloud: true });
+                persistSettings({ skipCloud: true });
+            }
+            return changed;
+        }
+        function sharedPatch(data) {
+            const local = localShared(), body = {}, sent = {};
+            changedSharedKeys(local, flatShared(data), loadSharedBase()).forEach((k) => {
+                const [kind, a, b] = k.split(SEP);
+                const v = k in local ? JSON.parse(local[k]) : null;
+                sent[k] = local[k];
+                if (kind === 'legs') body['legs/' + a] = v;
+                else if (kind === 'hours') body['driverHours/' + a + '/' + b] = v;
+                else if (kind === 'cost') { body['settings/costPerKm'] = v[0]; body['settings/costPerKmUpdatedAt'] = v[1]; }
+                else if (kind === 'pin') body['settings/managerPin'] = v;
+                else if (kind === 'src') body.sources = CONFIG.sources;
+            });
+            return { body, sent };
+        }
+        function commitShared(sent) {
+            const base = loadSharedBase() || {};
+            Object.entries(sent).forEach(([k, v]) => { if (v === undefined) delete base[k]; else base[k] = v; });
+            saveSharedBase(base);
+        }
+
         function buildCloudPatch(data) {
             const { upload, remove } = tripsNotInCloud(data);
             const body = buildCloudPayload();
             if (data.master) delete body.master; // لا نكتب فوق القائمة العامة
+            delete body.legs; delete body.driverHours; delete body.settings; delete body.sources;
+            Object.assign(body, sharedPatch(data).body);
             Object.assign(body, masterNotInCloud(data));
             body.updatedAt = new Date().toISOString();
             upload.forEach((t) => {
@@ -1756,8 +1884,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             };
         }
 
+        let cloudRetryDelay = 8000;
         function scheduleCloudRetry() {
             if (cloudRetryTimer) return;
+            const delay = cloudRetryDelay;
+            cloudRetryDelay = Math.min(60000, cloudRetryDelay * 2);
             cloudRetryTimer = setTimeout(() => {
                 cloudRetryTimer = null;
                 if (!cloudPendingPush || cloudSyncInFlight) return;
@@ -1769,7 +1900,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 cloudPendingPush = false;
                 cloudPendingClear = false;
                 pushToCloud({ explicitClear: useClear, manual: false });
-            }, 8000);
+            }, delay);
         }
 
         function scheduleCloudPush(opts = {}) {
@@ -1828,19 +1959,22 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const current = await fetch(cloudEndpoint(), { cache: 'no-store' });
                 if (!current.ok) throw new Error('HTTP ' + current.status);
                 const data = (await current.json()) || {};
-                if ([mergeCloudTrips(data), mergeCloudMaster(data)].some(Boolean) && state.role && !state.editingTripId) refreshCurrent();
+                if ([mergeCloudTrips(data), mergeCloudMaster(data), mergeShared(data)].some(Boolean) && state.role && !state.editingTripId) refreshCurrent();
                 const payload = buildCloudPatch(data);
+                const { sent } = sharedPatch(data);
                 const res = await fetch(cloudEndpoint(), {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
+                commitShared(sent);
                 cloudSeenTs = payload.updatedAt;
                 cloudLastSyncAt = payload.updatedAt;
                 localUpdatedAt = payload.updatedAt;
                 try { localStorage.setItem(CLOUD_TS_KEY, payload.updatedAt); } catch (e) {}
                 cloudOfflineNotified = false;
+                cloudRetryDelay = 8000;
                 cloudReady = true;
                 updateCloudStatus('synced', `تم الرفع بنجاح (${trips.length} رحلة)`);
                 if (manual) showToast(`☁️ تم رفع البيانات للسحابة بنجاح (${trips.length} رحلة)`, 'success');
@@ -1877,67 +2011,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
             if (mergeCloudMaster(data)) changed = true;
 
-            if (data.driverHours && typeof data.driverHours === 'object') {
-                Object.keys(data.driverHours).forEach((mk) => {
-                    driverHours[mk] = { ...(driverHours[mk] || {}), ...(data.driverHours[mk] || {}) };
-                });
-                persistDriverHours({ skipCloud: true });
-                changed = true;
-            }
-            if (data.legs && typeof data.legs === 'object') {
-                let legsUpdated = false;
-                Object.keys(data.legs).forEach((k) => {
-                    if (legs[k] !== data.legs[k]) {
-                        legs[k] = data.legs[k];
-                        legsUpdated = true;
-                    }
-                });
-                if (legsUpdated) {
-                    try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
-                    changed = true;
-                }
-            }
-
-            if (data.settings && typeof data.settings === 'object') {
-                const takeSettings = manual || !localStorage.getItem(SETTINGS_KEY) || cloudIsNewer;
-                if (takeSettings) {
-                    const cs = data.settings;
-                    if (Number(cs.costPerKm) > 0) {
-                        CONFIG.defaultCostPerKm = round2(Number(cs.costPerKm));
-                        appSettings.costPerKm = CONFIG.defaultCostPerKm;
-                        if ($('f_costPerKm')) $('f_costPerKm').value = CONFIG.defaultCostPerKm;
-                        changed = true;
-                    }
-                    if (typeof cs.costPerKmUpdatedAt === 'string') {
-                        appSettings.costPerKmUpdatedAt = cs.costPerKmUpdatedAt;
-                    }
-                    if (cs.managerPin && String(cs.managerPin).trim().length >= 4) {
-                        const cloudMgrPin = String(cs.managerPin).trim();
-                        if (cloudMgrPin !== 'AbdMgr2026') {
-                            CONFIG.roles.manager.pin = cloudMgrPin;
-                            appSettings.managerPin = cloudMgrPin;
-                            changed = true;
-                        }
-                    }
-                    persistSettings({ skipCloud: true });
-                }
-            }
-
-            if (Array.isArray(data.sources) && data.sources.length) {
-                const sc = {};
-                data.sources.forEach((cs) => {
-                    const target = sourceByName(cs && cs.name);
-                    if (target && Number.isFinite(Number(cs.lat)) && Number.isFinite(Number(cs.lng))) {
-                        target.lat = Number(cs.lat);
-                        target.lng = Number(cs.lng);
-                        sc[target.name] = { lat: target.lat, lng: target.lng };
-                    }
-                });
-                if (Object.keys(sc).length) {
-                    try { localStorage.setItem(SRC_KEY, JSON.stringify(sc)); } catch (e) {}
-                    changed = true;
-                }
-            }
+            if (mergeShared(data)) changed = true;
 
             if (cloudTs && (cloudIsNewer || manual)) {
                 localUpdatedAt = cloudTs;
@@ -1983,7 +2057,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     else if (notifyOnChange && cloudChanged) showToast('☁️ تم تحديث البيانات تلقائياً من السحابة', 'info');
                     // لو الجهاز المحلي يحتوي على تعديلات أحدث لم تُرفع بعد، ارفعها تلقائياً
                     const missing = tripsNotInCloud(data);
-                    if (cloudPendingPush || localIsNewer || missing.upload.length || missing.remove.length || Object.keys(masterNotInCloud(data)).length) {
+                    if (cloudPendingPush || localIsNewer || missing.upload.length || missing.remove.length || Object.keys(masterNotInCloud(data)).length || Object.keys(sharedPatch(data).body).length) {
                         cloudPendingPush = false;
                         const useClear = cloudPendingClear;
                         cloudPendingClear = false;
@@ -2063,26 +2137,31 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const wholeDays = Math.floor(raw + 1e-5);
                 const dt = new Date(Date.UTC(1899, 11, 30) + wholeDays * 86400000);
                 if (!isNaN(dt)) {
-                    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+                    const out = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+                    return isValidIsoDate(out) ? out : '';
                 }
             }
             if (raw instanceof Date && !isNaN(raw)) {
                 // تعويض فرق التوقيت وتقريب SheetJS (مثل 2026-12-15T22:00Z أو 23:59:59Z -> 2026-12-16)
                 const safe = new Date(raw.getTime() + 12 * 3600000);
-                return safe.getUTCFullYear() + '-' + String(safe.getUTCMonth() + 1).padStart(2, '0') + '-' + String(safe.getUTCDate()).padStart(2, '0');
+                const out = safe.getUTCFullYear() + '-' + String(safe.getUTCMonth() + 1).padStart(2, '0') + '-' + String(safe.getUTCDate()).padStart(2, '0');
+                return isValidIsoDate(out) ? out : '';
             }
-            const s = String(raw).trim();
-            const isoM = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-            if (isoM) return `${isoM[1]}-${isoM[2]}-${isoM[3]}`;
+            const s = normalizeDigits(raw).trim();
+            const isoM = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (isoM) {
+                const mm = isoM[2].padStart(2, '0'), dd = isoM[3].padStart(2, '0');
+                return isValidYmd(isoM[1], mm, dd) ? `${isoM[1]}-${mm}-${dd}` : '';
+            }
             const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
             if (m) {
                 const yr = m[3].length === 2 ? '20' + m[3] : m[3];
                 const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
                 const month = a > 12 ? b : (b > 12 ? a : b);
                 const day = a > 12 ? a : (b > 12 ? b : a);
-                return `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                return isValidYmd(yr, month, day) ? `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '';
             }
-            return todayStr();
+            return '';
         }
 
         function getRowField(row, keys) {
@@ -2122,7 +2201,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         function isGpsWorkbook(wb) {
             for (const sName of wb.SheetNames) {
-                const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1, defval: '' });
+                const aoa = sheetToAoaSmart(wb.Sheets[sName]);
                 const flatText = aoa.slice(0, 6).flat().join(' ');
                 if (flatText.includes('Daily Trip Summary Report') || flatText.includes('Total Distance Travelled') || flatText.includes('Vehicle Plate Number')) {
                     return true;
@@ -2136,7 +2215,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             let detectedDate = '';
 
             wb.SheetNames.forEach((sName) => {
-                const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sName], { header: 1, defval: '' });
+                const aoa = sheetToAoaSmart(wb.Sheets[sName]);
                 let headerIdx = -1;
                 for (let i = 0; i < Math.min(10, aoa.length); i++) {
                     const rowStr = aoa[i].map(x => String(x).trim()).join('|');
@@ -2150,7 +2229,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     }
                 }
                 if (headerIdx === -1) return;
-
+                // بدون عمود المسافة لا نعدّل أي رحلة
                 const headers = aoa[headerIdx].map(h => String(h).trim());
                 const colIdx = (names) => headers.findIndex(h => names.some(n => normQ(h) === normQ(n) || normQ(h).includes(normQ(n))));
                 const iPlate = colIdx(['Vehicle Plate Number', 'رقم السيارة', 'اللوحة']);
@@ -2159,13 +2238,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const iDist = colIdx(['Total Distance Travelled', 'Total Distance', 'إجمالي المسافة']);
                 const iDate = colIdx(['Date', 'التاريخ']);
                 const iDriver = colIdx(['Assigned Driver', 'السائق']);
+                if (iDist < 0) return;
 
                 for (let r = headerIdx + 1; r < aoa.length; r++) {
                     const row = aoa[r];
                     const plate = iPlate >= 0 ? String(row[iPlate] ?? '').trim() : '';
                     const code = iCode >= 0 ? String(row[iCode] ?? '').trim() : '';
                     const distRaw = iDist >= 0 ? row[iDist] : 0;
-                    const gpsKm = round2(parseFloat(String(distRaw).replace(/[^\d.-]/g, '')) || 0);
+                    const gpsKm = round2(Math.max(0, parseNumSmart(distRaw) || 0));
                     if (!plate && !code) continue;
                     if (normQ(plate) === 'total' || normQ(code) === 'total') continue;
 
@@ -2221,7 +2301,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const supKmBefore = round2(vehTrips.reduce((s, t) => s + (t.totalKm || 0), 0));
                 const diffKm = round2(gr.gpsKm - supKmBefore);
 
-                if (vehTrips.length > 0) {
+                const hasGpsKm = gr.gpsKm > 0;
+                if (vehTrips.length > 0 && hasGpsKm) {
                     matchedVehiclesCount++;
                     // توزيع إجمالي كيلومترات GPS الفعلي للسيارة على رحلاتها المسجلة من المشرفين
                     const baseWeights = vehTrips.map(t => (t.totalKm > 0 ? t.totalKm : 1));
@@ -2276,7 +2357,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     gpsKm: gr.gpsKm,
                     diffKm,
                     status: vehTrips.length > 0
-                        ? 'تمت المطابقة وتحديث الرحلات'
+                        ? (hasGpsKm ? 'تمت المطابقة وتحديث الرحلات' : 'مسافة GPS صفر — لم تُعدَّل الرحلات')
                         : (gr.gpsKm > 0 ? 'تحرك GPS بدون رحلة مسجلة' : 'متوقفة (0 كم)')
                 });
             });
@@ -2377,29 +2458,28 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function exportGpsReconciliationExcel() {
-            if (!lastGpsReconciliation || typeof XLSX === 'undefined') return;
+            if (!lastGpsReconciliation) return;
             const rows = lastGpsReconciliation.items.map(x => [
                 x.date, x.code, x.plate, x.vehicleType, x.tripsCount, x.routes, x.supKmBefore, x.gpsKm, x.diffKm, x.status
             ]);
-            const ws = XLSX.utils.aoa_to_sheet([
-                ['التاريخ', 'كود السيارة', 'رقم اللوحة', 'النوع', 'عدد رحلات المشرفين', 'الوجهات المسجلة', 'كم المشرفين (قبل)', 'إجمالي كم GPS', 'الفارق (كم)', 'الحالة'],
-                ...rows
+            const top = rows.slice().sort((a, b) => b[7] - a[7]).slice(0, 20).map((r) => [r[2], r[6], r[7]]);
+            downloadStyledXlsx('GPS_Reconciliation_' + (lastGpsReconciliation.dates[0] || todayStr()) + '.xlsx', [
+                { name: 'مطابقة GPS', title: 'مطابقة GPS مع رحلات المشرفين', sub: 'التاريخ: ' + lastGpsReconciliation.dates.join(' ، '), header: ['التاريخ', 'كود السيارة', 'رقم اللوحة', 'النوع', 'عدد رحلات المشرفين', 'الوجهات المسجلة', 'كم المشرفين (قبل)', 'إجمالي كم GPS', 'الفارق (كم)', 'الحالة'], rows, widths: [12, 12, 16, 16, 18, 44, 18, 16, 14, 34] },
+                chartSheet('رسم المقارنة', 'أعلى 20 سيارة حركة', ['السيارة', 'كم المشرفين', 'كم GPS'], top, [{ type: 'bar', title: 'كم المشرفين مقابل GPS', cols: [1, 2] }])
             ]);
-            ws['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 15 }, { wch: 14 }, { wch: 16 }, { wch: 42 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 26 }];
-            const wb = XLSX.utils.book_new();
-            wb.Workbook = { Views: [{ RTL: true }] };
-            XLSX.utils.book_append_sheet(wb, ws, 'مطابقة GPS');
-            XLSX.writeFile(wb, 'GPS_Reconciliation_' + (lastGpsReconciliation.dates[0] || todayStr()) + '.xlsx');
         }
 
         let pendingRunsheetImport = null;
 
         function extractDateFromText(text) {
-            const s = String(text || '').trim();
+            const s = normalizeDigits(text).trim();
             if (!s) return '';
             // YYYY/MM/DD or YYYY-MM-DD
             let m = s.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-            if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+            if (m) {
+                const mm = m[2].padStart(2, '0'), dd = m[3].padStart(2, '0');
+                return isValidYmd(m[1], mm, dd) ? `${m[1]}-${mm}-${dd}` : '';
+            }
             // DD/MM/YYYY or D/M/YYYY
             m = s.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
             if (m) {
@@ -2407,13 +2487,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const a = parseInt(m[1], 10), b = parseInt(m[2], 10);
                 const month = a > 12 ? b : (b > 12 ? a : b);
                 const day = a > 12 ? a : (b > 12 ? b : a);
-                return `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                return isValidYmd(yr, month, day) ? `${yr}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '';
             }
             return '';
         }
 
         function parseExcelTimeVal(raw) {
-            if (raw === undefined || raw === null || String(raw).trim() === '') return '08:00';
+            if (raw === undefined || raw === null || String(raw).trim() === '') return '';
             if (typeof raw === 'number') {
                 if (raw > 0 && raw < 1) {
                     const totalMin = Math.round(raw * 1440);
@@ -2427,7 +2507,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const s = String(raw).trim();
             const tm = s.match(/(\d{1,2}):(\d{2})/);
             if (tm) return `${tm[1].padStart(2, '0')}:${tm[2]}`;
-            return '08:00';
+            return '';
         }
 
         function cleanRouteStops(branchRaw) {
@@ -2435,12 +2515,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!cleaned) return [];
             return cleaned
                 .split(/\s*[\/+*←=]+\s*/)
-                .map((s) => s.replace(/^([حغ]\s*[\+\.]?\s*)+/g, '').trim())
+                .map((s) => s.replace(/^(?:[حغ](?:\s*[+.]\s*|\s+))+/, '').trim())
                 .filter((s) => s && !['ح', 'غ'].includes(s));
         }
 
         function parseSheetRowsSmart(ws, sheetName) {
-            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const aoa = sheetToAoaSmart(ws);
             if (!aoa || !aoa.length) return null;
 
             // Detect title date from first 3 rows (e.g. "خطه تحميل السيارات يوم الخميس 17/12/2026" or Excel date serial)
@@ -2532,6 +2612,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     driverRaw,
                     routeRaw,
                     kmRaw: get(cols.km),
+                    // سجل صادر من البرنامج: الكيلومترات فيه شاملة العودة
+                    ownLog: headers.some((h) => normQ(h) === normQ('المشرف المسجل')),
                     dateRaw: get(cols.date),
                     sourceRaw: String(get(cols.source)).trim(),
                     opRaw: String(get(cols.op)).trim(),
@@ -2580,13 +2662,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function matchDriverSmart(driverRaw) {
             const dNorm = normQ(driverRaw);
             if (!dNorm) return null;
-            const firstPart = driverRaw.split(/[\/]+/)[0].trim();
-            const fNorm = normQ(firstPart);
-            return (
-                DATA.drivers.find((d) => normQ(d.name) === dNorm || String(d.code) === String(driverRaw).trim()) ||
-                DATA.drivers.find((d) => fNorm && normQ(d.name).includes(fNorm)) ||
-                (dNorm.length >= 3 ? DATA.drivers.find((d) => normQ(d.name).includes(dNorm) || dNorm.includes(normQ(d.name))) : null)
-            );
+            const exact = DATA.drivers.find((d) => normQ(d.name) === dNorm || String(d.code) === String(driverRaw).trim());
+            if (exact) return exact;
+            // الاسم الناقص يُقبل فقط لو يطابق سائقاً واحداً
+            const fNorm = normQ(String(driverRaw).split('/')[0]);
+            if (fNorm.length < 3) return null;
+            const hits = DATA.drivers.filter((d) => normQ(d.name).includes(fNorm) || fNorm.includes(normQ(d.name)));
+            return hits.length === 1 ? hits[0] : null;
         }
 
         function executeImportParsedSheets(selectedSheets, fileName, options = {}) {
@@ -2603,16 +2685,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 sh.rows.forEach((r, idx) => {
                     const stops = cleanRouteStops(r.routeRaw);
                     const rawStops = stops.length ? stops : (r.routeRaw ? [r.routeRaw] : ['غير محدد']);
-                    const kmClean = String(r.kmRaw ?? '').trim().replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d.-]/g, '');
-                    const hasKmVal = kmClean !== '' && !isNaN(parseFloat(kmClean));
-                    const kmVal = hasKmVal ? Math.max(0, parseFloat(kmClean)) : 0;
+                    const kmParsed = parseNumSmart(r.kmRaw);
+                    const hasKmVal = !isNaN(kmParsed);
+                    const kmVal = hasKmVal ? Math.max(0, kmParsed) : 0;
                     const totalKm = kmVal > 0 ? round2(kmVal) : 0;
 
                     const matchedVeh = matchVehicleSmart(r.plateRaw, r.codeRaw);
                     const matchedDrv = matchDriverSmart(r.driverRaw);
 
-                    const dateStr = r.dateRaw ? parseExcelDateVal(r.dateRaw) : fallbackDate;
-                    const matchedSrc = CONFIG.sources.find((s) => normQ(s.name) === normQ(r.sourceRaw) || (r.sourceRaw && normQ(r.sourceRaw).includes(normQ(s.name))));
+                    const parsedRowDate = r.dateRaw ? parseExcelDateVal(r.dateRaw) : fallbackDate;
+                    const invalidDateRaw = !!(r.dateRaw && !parsedRowDate);
+                    const dateStr = parsedRowDate || fallbackDate;
+                    const matchedSrc = CONFIG.sources.find((s) => s.name === canonPlace(r.sourceRaw)) || CONFIG.sources.find((s) => normQ(s.name) === normQ(r.sourceRaw) || (r.sourceRaw && normQ(r.sourceRaw).includes(normQ(s.name))));
                     const srcNorm = normQ(r.sourceRaw);
                     const legacySrcToSharabia = ['جديد', 'قديم', 'المصنع', 'مصنع'].some((k) => srcNorm === normQ(k));
                     const srcStr = options.forceSource || (matchedSrc ? matchedSrc.name : (legacySrcToSharabia || !r.sourceRaw ? 'الشرابية' : r.sourceRaw));
@@ -2634,7 +2718,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         'كايرو فيستيفال': 'كايرو فيستيفال',
                         'مصر والسودان': 'مصر والسودان',
                         'هاب حلوان': 'هاب حلوان',
-                        'هاب وسط البلد': 'فرع طلعت حرب - وسط البلد',
+                        'وسط البلد': WH_NEW,
                         'دايق الاهرام': 'حدائق الأهرام',
                         'حدايق الاهرام': 'حدائق الأهرام',
                         'سيتي ستارز': 'ستي ستارز',
@@ -2777,15 +2861,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         } else {
                             // Calculate estimated distance automatically from source/previous branch when Excel has no km column
                             const savedLeg = targetBranch ? getLeg(prevLocName, targetBranch) : null;
+                            const here = locOf(targetBranch);
                             if (savedLeg) {
                                 pKm = round2(savedLeg);
-                            } else if (matchedBranch && matchedBranch.lat && prevLoc && prevLoc.lat) {
-                                pKm = Math.max(0.1, round2(haversineKm(prevLoc, matchedBranch) * CONFIG.roadFactor));
+                            } else if (samePlace(prevLocName, targetBranch)) {
+                                pKm = 0;
+                            } else if (here && here.lat && prevLoc && prevLoc.lat) {
+                                pKm = Math.max(0.1, round2(haversineKm(prevLoc, here) * CONFIG.roadFactor));
                             } else {
                                 pKm = 0;
                             }
                         }
-                        prevLoc = (matchedBranch && matchedBranch.lat) ? matchedBranch : null;
+                        prevLoc = locOf(targetBranch) || null;
                         prevLocName = targetBranch;
                         return { branch: targetBranch, km: pKm };
                     });
@@ -2803,12 +2890,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     const finalDriver = r.driverRaw || (matchedDrv ? matchedDrv.name : 'غير محدد');
 
                     const candidateRoute = normQ(points.map((p) => p.branch).join(','));
+                    const rawRoute = normQ(rawStops.join(','));
                     const isDup = trips.some((t) => {
                         if (t.date !== dateStr) return false;
                         if (!sameVehicleMatch(t.plate, t.vehicleCode, finalPlate, finalVehCode)) return false;
                         if (normQ(t.driverName) !== normQ(finalDriver)) return false;
                         const existingRoute = normQ((t.points || []).map((p) => p.branch).join(','));
-                        if (existingRoute !== candidateRoute) return false;
+                        const existingCanonRoute = normQ((t.points || []).map((p) => (findBranchSmart(p.branch)?.name || p.branch)).join(','));
+                        if (existingRoute !== candidateRoute && existingRoute !== rawRoute && existingCanonRoute !== candidateRoute) return false;
                         if (!kmVal || kmVal <= 0) return true;
                         const existingOutbound = round2((t.points || []).reduce((s, p) => s + (Number(p.km) || 0), 0));
                         const existingTotal = round2(Number(t.totalKm) || 0);
@@ -2836,7 +2925,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         opType,
                         tripType: points.length > 1 ? 'مشترك' : 'فردي',
                         status: 'مكتملة',
-                        ownership: 'Fleet',
+                        ownership: matchedVeh ? 'Fleet' : 'Rental',
                         vehicleId: matchedVeh ? matchedVeh.id : 'RENTAL',
                         plate: finalPlate,
                         vehicleType: matchedVeh ? matchedVeh.type : (r.vehTypeRaw || 'نقل'),
@@ -2844,6 +2933,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         driverCode: matchedDrv ? matchedDrv.code : '',
                         driverName: finalDriver,
                         source: srcStr,
+                        ...(r.ownLog && totalKm > 0 ? { fixedReturnKm: 0 } : {}),
                         costPerKm: CONFIG.defaultCostPerKm,
                         dailyRate: 0,
                         days: 0,
@@ -2855,6 +2945,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     // رصد أي بيانات ناقصة في الرحلة المستوردة لإشعار المستخدم باستكمالها يدوياً
                     const missing = [];
                     const tags = [];
+                    if (invalidDateRaw) {
+                        missing.push(`تاريخ غير صالح (${String(r.dateRaw)}) — استُخدم ${dateStr}`);
+                        tags.push('date');
+                    }
                     if (!matchedDrv && (!r.driverRaw || normQ(finalDriver) === normQ('غير محدد'))) {
                         missing.push('السائق غير محدد');
                         tags.push('driver');
@@ -2863,7 +2957,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         tags.push('driver');
                     }
                     if (!matchedVeh) {
-                        missing.push(finalPlate === 'غير محدد' ? 'السيارة غير محددة' : `سيارة غير مسجلة (${finalPlate})`);
+                        missing.push(finalPlate === 'غير محدد' ? 'السيارة غير محددة (التكلفة 0 حتى تُستكمل)' : `سيارة غير مسجلة (${finalPlate}) — سُجلت إيجار بتكلفة 0 حتى تُستكمل`);
                         tags.push('vehicle');
                     }
                     if (!startTime) {
@@ -2874,9 +2968,10 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         missing.push('وقت العودة ناقص');
                         tags.push('endTime');
                     }
-                    const hasZeroKm = points.some((p) => !p.km || p.km <= 0);
+                    const zero = (p) => (!p.km || p.km <= 0) && !points.some((q) => samePlace(q.branch, p.branch));
+                    const hasZeroKm = points.some(zero);
                     if (hasZeroKm || (Number(createdTrip.totalKm) || 0) <= 0) {
-                        const zeroNames = points.filter((p) => !p.km || p.km <= 0).map((p) => p.branch);
+                        const zeroNames = points.filter(zero).map((p) => p.branch);
                         missing.push(zeroNames.length ? `مسافة ناقصة (${zeroNames.join('، ')})` : 'إجمالي الكيلومترات 0');
                         tags.push('km');
                     }
@@ -3079,6 +3174,192 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             executeImportParsedSheets(chosen, fname, opts);
         }
 
+        // ==================== قارئ Excel/CSV مدمج يعمل بدون إنترنت (Fallback عند غياب SheetJS) ====================
+        function csvToAoaOffline(text) {
+            const clean = String(text || '').replace(/^\uFEFF/, '');
+            const firstLine = clean.split(/\r?\n/, 1)[0] || '';
+            const delim = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ((firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',');
+            const rows = [];
+            let row = [], cell = '', inQ = false;
+            for (let i = 0; i < clean.length; i++) {
+                const ch = clean[i], nxt = clean[i + 1];
+                if (inQ) {
+                    if (ch === '"' && nxt === '"') { cell += '"'; i++; }
+                    else if (ch === '"') inQ = false;
+                    else cell += ch;
+                } else {
+                    if (ch === '"') inQ = true;
+                    else if (ch === delim) { row.push(cell); cell = ''; }
+                    else if (ch === '\n' || ch === '\r') {
+                        if (ch === '\r' && nxt === '\n') i++;
+                        row.push(cell); rows.push(row); row = []; cell = '';
+                    } else cell += ch;
+                }
+            }
+            if (cell.length || row.length) { row.push(cell); rows.push(row); }
+            return rows.filter((r) => r.some((x) => String(x).trim() !== ''));
+        }
+
+        async function inflateRawBytes(bytes) {
+            if (typeof DecompressionStream === 'undefined') {
+                throw new Error('المتصفح لا يدعم فك ضغط ملفات .xlsx محلياً');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(bytes);
+            writer.close();
+            const res = await new Response(ds.readable).arrayBuffer();
+            return new Uint8Array(res);
+        }
+
+        async function unzipEntriesOffline(arrayBuffer) {
+            const bytes = new Uint8Array(arrayBuffer);
+            const dv = new DataView(arrayBuffer);
+            let eocd = -1;
+            for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+                if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+            }
+            if (eocd < 0) throw new Error('الملف ليس بصيغة .xlsx صالحة');
+            const cdOffset = dv.getUint32(eocd + 16, true);
+            const count = dv.getUint16(eocd + 10, true);
+            const dec = new TextDecoder('utf-8');
+            const entries = {};
+            let p = cdOffset;
+            for (let i = 0; i < count; i++) {
+                if (dv.getUint32(p, true) !== 0x02014b50) break;
+                const method = dv.getUint16(p + 10, true);
+                const compSize = dv.getUint32(p + 20, true);
+                const nameLen = dv.getUint16(p + 28, true);
+                const extraLen = dv.getUint16(p + 30, true);
+                const commentLen = dv.getUint16(p + 32, true);
+                const localOff = dv.getUint32(p + 42, true);
+                const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
+                p += 46 + nameLen + extraLen + commentLen;
+                if (dv.getUint32(localOff, true) !== 0x04034b50) continue;
+                const lNameLen = dv.getUint16(localOff + 26, true);
+                const lExtraLen = dv.getUint16(localOff + 28, true);
+                const start = localOff + 30 + lNameLen + lExtraLen;
+                const slice = bytes.subarray(start, start + compSize);
+                if (method === 0) entries[name] = slice;
+                else if (method === 8) entries[name] = await inflateRawBytes(slice);
+                else throw new Error('طريقة ضغط غير مدعومة داخل ملف .xlsx');
+            }
+            return entries;
+        }
+
+        function colRefToIdx(ref) {
+            const letters = String(ref || '').replace(/\d+/g, '').toUpperCase();
+            let idx = 0;
+            for (let i = 0; i < letters.length; i++) idx = idx * 26 + (letters.charCodeAt(i) - 64);
+            return Math.max(0, idx - 1);
+        }
+
+        function parseXmlOffline(bytes) {
+            return new DOMParser().parseFromString(new TextDecoder('utf-8').decode(bytes), 'application/xml');
+        }
+
+        async function readWorkbookOffline(arrayBuffer, fileName) {
+            const lower = String(fileName || '').toLowerCase();
+            if (lower.endsWith('.csv') || lower.endsWith('.tsv') || lower.endsWith('.txt')) {
+                const aoa = csvToAoaOffline(new TextDecoder('utf-8').decode(new Uint8Array(arrayBuffer)));
+                return { SheetNames: ['CSV'], Sheets: { CSV: { __aoa: aoa } } };
+            }
+            const bytes = new Uint8Array(arrayBuffer);
+            const isOle2 = bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
+            if (isOle2) {
+                throw new Error('ملف .xls القديم أو المشفّر يحتاج اتصالاً بالإنترنت لاستخدام SheetJS، أو احفظه بصيغة .xlsx / .csv للاستيراد بدون إنترنت.');
+            }
+            const entries = await unzipEntriesOffline(arrayBuffer);
+            const getEntry = (p) => entries[p] || entries[p.replace(/^\//, '')];
+            const sharedStrings = [];
+            const ssBytes = getEntry('xl/sharedStrings.xml');
+            if (ssBytes) {
+                const doc = parseXmlOffline(ssBytes);
+                Array.from(doc.getElementsByTagName('si')).forEach((si) => {
+                    const ts = Array.from(si.getElementsByTagName('t')).map((t) => t.textContent || '');
+                    sharedStrings.push(ts.join(''));
+                });
+            }
+            const wbBytes = getEntry('xl/workbook.xml');
+            if (!wbBytes) throw new Error('ملف .xlsx لا يحتوي على workbook.xml');
+            const wbDoc = parseXmlOffline(wbBytes);
+            const relsMap = {};
+            const relsBytes = getEntry('xl/_rels/workbook.xml.rels');
+            if (relsBytes) {
+                const rDoc = parseXmlOffline(relsBytes);
+                Array.from(rDoc.getElementsByTagName('Relationship')).forEach((rel) => {
+                    const id = rel.getAttribute('Id');
+                    let tgt = rel.getAttribute('Target') || '';
+                    if (tgt.startsWith('/')) tgt = tgt.slice(1);
+                    else if (!tgt.startsWith('xl/')) tgt = 'xl/' + tgt.replace(/^\.\//, '');
+                    relsMap[id] = tgt;
+                });
+            }
+            const sheets = {};
+            const names = [];
+            const sheetEls = Array.from(wbDoc.getElementsByTagName('sheet'));
+            sheetEls.forEach((el, si) => {
+                const sName = el.getAttribute('name') || ('Sheet' + (si + 1));
+                const rId = el.getAttribute('r:id') || el.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+                const path = relsMap[rId] || `xl/worksheets/sheet${si + 1}.xml`;
+                const wsBytes = getEntry(path);
+                if (!wsBytes) return;
+                const doc = parseXmlOffline(wsBytes);
+                const aoa = [];
+                Array.from(doc.getElementsByTagName('row')).forEach((rEl) => {
+                    const rNum = parseInt(rEl.getAttribute('r'), 10);
+                    const rIdx = Number.isFinite(rNum) && rNum > 0 ? rNum - 1 : aoa.length;
+                    const rowArr = aoa[rIdx] || (aoa[rIdx] = []);
+                    Array.from(rEl.getElementsByTagName('c')).forEach((cEl) => {
+                        const ref = cEl.getAttribute('r');
+                        const cIdx = ref ? colRefToIdx(ref) : rowArr.length;
+                        const t = cEl.getAttribute('t') || '';
+                        let val = '';
+                        if (t === 'inlineStr') {
+                            val = Array.from(cEl.getElementsByTagName('t')).map((x) => x.textContent || '').join('');
+                        } else {
+                            const vEl = cEl.getElementsByTagName('v')[0];
+                            if (vEl && vEl.textContent !== null) {
+                                const raw = vEl.textContent;
+                                if (t === 's') val = sharedStrings[parseInt(raw, 10)] ?? '';
+                                else if (t === 'str' || t === 'e') val = raw;
+                                else if (t === 'b') val = raw === '1';
+                                else {
+                                    const num = Number(raw);
+                                    val = Number.isFinite(num) && raw.trim() !== '' ? num : raw;
+                                }
+                            }
+                        }
+                        rowArr[cIdx] = val;
+                    });
+                });
+                const maxCols = aoa.reduce((m, r) => Math.max(m, r ? r.length : 0), 0);
+                const normAoa = Array.from({ length: aoa.length }, (_, ri) => {
+                    const r = aoa[ri] || [];
+                    return Array.from({ length: maxCols }, (_, ci) => (r[ci] === undefined || r[ci] === null ? '' : r[ci]));
+                });
+                names.push(sName);
+                sheets[sName] = { __aoa: normAoa };
+            });
+            return { SheetNames: names, Sheets: sheets };
+        }
+
+        async function readWorkbookSmart(arrayBuffer, fileName) {
+            if (typeof XLSX !== 'undefined' && XLSX.read) {
+                return XLSX.read(arrayBuffer, { type: 'array', cellDates: false, WTF: false });
+            }
+            return await readWorkbookOffline(arrayBuffer, fileName);
+        }
+
+        function sheetToAoaSmart(ws) {
+            if (!ws) return [];
+            if (Array.isArray(ws.__aoa)) return ws.__aoa;
+            if (typeof XLSX !== 'undefined' && XLSX.utils && XLSX.utils.sheet_to_json) {
+                return XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            }
+            return [];
+        }
+
         function importExcelTrips(event) {
             if (!can('trip:create')) {
                 showToast('غير مصرح باستيراد الرحلات — استخدم صلاحية مشرف الحركة أو مدير الأسطول', 'error');
@@ -3091,16 +3372,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 event.target.value = '';
                 return;
             }
-            if (typeof XLSX === 'undefined') {
-                showToast('مكتبة Excel غير محملة — تأكد من الاتصال بالإنترنت', 'error');
-                return;
-            }
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     const bytes = new Uint8Array(e.target.result);
                     const isOle2 = bytes.length >= 8 && bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0;
-                    const wb = XLSX.read(e.target.result, { type: 'array', cellDates: false, WTF: false });
+                    const wb = await readWorkbookSmart(e.target.result, file.name);
                     if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
                         if (isOle2) {
                             showToast('🔒 الملف محمي بكلمة سر (مشفر)! افتحه في Excel ← File ← Info ← Protect Workbook ← Encrypt with Password وامسح الباسورد ثم احفظه كـ .xlsx بدون حماية وأعد الاستيراد.', 'error');
@@ -3565,7 +3842,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             return list.filter((t) => t.points.some((p) => p.branch === f)).map((t) => {
                 const pts = t.points.filter((p) => p.branch === f);
                 const al = t.allocations.filter((a) => a.branch === f);
-                return { ...t, points: pts, allocations: al, pointsCount: pts.length, totalKm: round2(pts.reduce((s, p) => s + p.km, 0)), totalCost: round2(al.reduce((s, a) => s + a.cost, 0)) };
+                return { ...t, points: pts, allocations: al, pointsCount: pts.length, totalKm: round2(al.reduce((s, a) => s + a.km, 0)), totalCost: round2(al.reduce((s, a) => s + a.cost, 0)) };
             });
         }
         function modeFilter(list, mode, ref) {
@@ -3589,9 +3866,9 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!valid.length || valid.every((p) => p.km === 0)) return 0;
             const source = sourceByName(sourceName);
             const usable = valid.slice(-1)[0];
-            const last = usable ? branchByName(usable.branch) : null;
+            const last = usable ? locOf(usable.branch) : null;
             if (!source || !last || !source.lat || !last.lat) return 0;
-            const saved = getLeg(last.name, source.name);
+            const saved = getLeg(usable.branch, source.name);
             return round2(saved || (haversineKm(last, source) * CONFIG.roadFactor));
         }
 
@@ -3611,19 +3888,61 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 $('s_grid').classList.toggle('grid-cols-3', !isRenDel);
             }
         }
+        // ==================== دمج الهاب مع فرعه وتوزيع المسافة ====================
+        const HUB_PARENT_EXCEPTIONS = { 'الهرم': 'فيصل' };
+        const hubInfo = (name) => {
+            const s = String(name || '').trim();
+            const m = s.match(/^هاب\s+(.+)$/);
+            const base = m ? (HUB_PARENT_EXCEPTIONS[m[1].trim()] || m[1]) : s;
+            return { isHub: !!m, key: normQ(base) };
+        };
+        const samePlace = (a, b) => { const x = hubInfo(a), y = hubInfo(b); return !!x.key && x.key === y.key && x.isHub !== y.isHub; };
+        // الهاب بلا إحداثيات يأخذ موقع الفرع الذي بداخله
+        function locOf(name) {
+            const b = branchByName(name);
+            if (b && b.lat) return b;
+            const h = hubInfo(name);
+            return (h.isHub && DATA.branches.find((x) => x.lat && normQ(x.name) === h.key)) || b;
+        }
+        // وزن كل نقطة = كيلومتراتها، والفرع وهابه في نفس الرحلة يقتسمان مجموعهما بالتساوي
+        function pointWeights(points) {
+            const info = points.map((p) => hubInfo(p.branch));
+            return points.map((p, i) => {
+                const group = points.map((_, j) => j).filter((j) => info[j].key === info[i].key);
+                const paired = group.some((j) => info[j].isHub) && group.some((j) => !info[j].isHub);
+                return paired ? group.reduce((s, j) => s + (Number(points[j].km) || 0), 0) / group.length : (Number(p.km) || 0);
+            });
+        }
+        function splitByWeight(points, weights, totalKm, totalCost) {
+            let w = weights;
+            if (!(w.reduce((a, b) => a + b, 0) > 0)) w = points.map(() => 1);
+            const sum = w.reduce((a, b) => a + b, 0);
+            let acc = 0, km = 0, cost = 0;
+            return points.map((p, i) => {
+                acc += w[i];
+                const nextKm = round2(totalKm * acc / sum), nextCost = round2(totalCost * acc / sum);
+                const row = { branch: p.branch, km: round2(nextKm - km), cost: round2(nextCost - cost) };
+                km = nextKm; cost = nextCost;
+                return row;
+            });
+        }
+
         function computeTrip(t) {
             const isTransfer = isWarehouseTransfer(t.opType);
             const isDeliveryOp = t.opType === 'توصيل طلبات';
             const isRentalDelivery = isDeliveryOp && t.ownership === 'Rental';
             const rawPoints = (t.points || []).filter((p) => p.branch && (isRentalDelivery ? true : (typeof p.km === 'number' && p.km >= 0)));
             const allocPoints = isTransfer ? rawPoints : rawPoints.filter((p) => !isExitPoint(p.branch));
-            const excludedKm = (isRentalDelivery || isTransfer) ? 0 : rawPoints.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
             const outboundKm = isRentalDelivery ? 0 : rawPoints.reduce((s, p) => s + p.km, 0);
 
             const lastBranchPts = allocPoints.length ? allocPoints : rawPoints;
             const odoS = Number(t.odoStart), odoE = Number(t.odoEnd);
             const isOdoDelivery = isDeliveryOp && !isRentalDelivery && t.odoStart !== '' && t.odoEnd !== '' && t.odoStart != null && t.odoEnd != null && !isNaN(odoS) && !isNaN(odoE) && odoE >= odoS;
-            let returnKm = (t.gpsSynced || isOdoDelivery || isRentalDelivery || isTransfer) ? 0 : calculateReturnKm(t.source, lastBranchPts, t.opType);
+            const noReturn = t.gpsSynced || isOdoDelivery || isRentalDelivery || isTransfer;
+            // كيلومتر العودة يُحسب مرة واحدة ويُحفظ مع الرحلة حتى لا تتغير الأرقام القديمة
+            const hasFixed = typeof t.fixedReturnKm === 'number' && t.fixedReturnKm >= 0;
+            const returnKm = noReturn ? 0 : (hasFixed ? t.fixedReturnKm : calculateReturnKm(t.source, lastBranchPts, t.opType));
+            if (!noReturn && !hasFixed && returnKm > 0) t.fixedReturnKm = round2(returnKm);
             const totalKm = isRentalDelivery ? 0 : (isOdoDelivery ? round2(odoE - odoS) : ((t.gpsSynced || isTransfer) ? round2(outboundKm) : round2(outboundKm + returnKm)));
             const rate = Number(t.costPerKm) > 0 ? Number(t.costPerKm) : CONFIG.defaultCostPerKm;
             const totalCost = round2(t.ownership === 'Fleet' ? totalKm * rate : (Number(t.dailyRate) || 0) * (Number(t.days) || 0));
@@ -3642,50 +3961,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             t.totalKm = round2(totalKm);
             t.totalCost = round2(totalCost);
 
-            const count = allocPoints.length;
-            const lastIdx = count - 1;
-            if (isRentalDelivery && count > 0) {
-                let accCost = 0;
-                t.allocations = allocPoints.map((p, idx) => {
-                    const branchCost = idx === lastIdx ? round2(Math.max(0, totalCost - accCost)) : round2(totalCost / count);
-                    accCost = round2(accCost + branchCost);
-                    return { branch: p.branch, km: 0, cost: branchCost };
-                });
-            } else if (isOdoDelivery && count > 0) {
-                let accKm = 0, accCost = 0;
-                t.allocations = allocPoints.map((p, idx) => {
-                    const branchKm = idx === lastIdx ? round2(Math.max(0, totalKm - accKm)) : round2(totalKm / count);
-                    accKm = round2(accKm + branchKm);
-                    const branchCost = totalKm > 0
-                        ? (idx === lastIdx ? round2(Math.max(0, totalCost - accCost)) : round2(totalCost * branchKm / totalKm))
-                        : 0;
-                    accCost = round2(accCost + branchCost);
-                    return { branch: p.branch, km: branchKm, cost: branchCost };
-                });
-            } else if (isDeliveryOp && count > 0) {
-                const extraTotal = returnKm + excludedKm;
-                let accExtra = 0, accCost = 0;
-                t.allocations = allocPoints.map((p, idx) => {
-                    const shareExtra = idx === lastIdx ? round2(Math.max(0, extraTotal - accExtra)) : round2(extraTotal / count);
-                    accExtra = round2(accExtra + shareExtra);
-                    const branchKm = round2(p.km + shareExtra);
-                    const branchCost = totalKm > 0
-                        ? (idx === lastIdx ? round2(Math.max(0, totalCost - accCost)) : round2(totalCost * branchKm / totalKm))
-                        : 0;
-                    accCost = round2(accCost + branchCost);
-                    return { branch: p.branch, km: branchKm, cost: branchCost };
-                });
-            } else {
-                const extraOnLast = returnKm + excludedKm;
-                t.allocations = allocPoints.map((p, idx) => {
-                    const branchKm = round2(p.km + (idx === lastIdx ? extraOnLast : 0));
-                    return {
-                        branch: p.branch,
-                        km: branchKm,
-                        cost: totalKm > 0 ? round2(totalCost * branchKm / totalKm) : 0
-                    };
-                });
+            // رحلة كل وجهاتها مخازن: تُحمَّل على مركز المخازن حتى لا تضيع من التقارير
+            if (!allocPoints.length && rawPoints.length) {
+                t.allocations = [{ branch: WAREHOUSE_COST_CENTER, km: t.totalKm, cost: t.totalCost }];
+                return t;
             }
+
+            // التوصيل بالعداد أو بالإيجار: بالتساوي. غير ذلك: الذهاب والعودة يتوزعان حسب كيلومتر كل نقطة
+            const weights = (isRentalDelivery || isOdoDelivery) ? allocPoints.map(() => 1) : pointWeights(allocPoints);
+            t.allocations = splitByWeight(allocPoints, weights, t.totalKm, t.totalCost);
             return t;
         }
 
@@ -3702,6 +3986,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('f_dailyRate').value = CONFIG.defaultDailyRate;
             const today = todayStr();
             $('f_date').value = today;
+            if ($('drvkm_month') && !$('drvkm_month').value) $('drvkm_month').value = today.slice(0, 7);
             $('d_date').value = today;
             $('r_from').value = today;
             $('r_to').value = today;
@@ -4087,7 +4372,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function isExitPoint(name) {
-            return ['الشرابية', 'أبو رواش', 'وسط البلد'].includes(String(name || '').trim());
+            return ['الشرابية', 'أبو رواش', WH_NEW, WH_OLD].includes(String(name || '').trim());
         }
 
         function branchOptions(selected) {
@@ -4266,10 +4551,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             let prev = sourceByName($('f_source').value);
             let prevN = $('f_source').value;
             state.points.forEach((p) => {
-                const b = branchByName(p.branch);
+                const b = locOf(p.branch);
                 if (p.est) {
                     const saved = p.branch ? getLeg(prevN, p.branch) : null;
                     if (saved) { p.km = saved; p.src = 'saved'; }
+                    else if (samePlace(prevN, p.branch)) { p.km = 0; p.src = 'est'; }
                     else if (b && b.lat && prev && prev.lat) { p.km = Math.max(0.1, round2(haversineKm(prev, b) * CONFIG.roadFactor)); p.src = 'est'; }
                     else { p.km = ''; p.src = ''; }
                 }
@@ -4278,80 +4564,38 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         const validPoints = () => isRentalDeliveryActive() ? state.points.filter((p) => p.branch) : state.points.filter((p) => p.branch && typeof p.km === 'number' && p.km >= 0);
-        const costParams = () => ({ rental: isRental(), costPerKm: Number(CONFIG.defaultCostPerKm) || 6.5, dailyRate: parseFloat($('f_dailyRate').value), days: parseInt($('f_days').value, 10) });
+        const editingRate = () => {
+            const t = state.editingTripId ? trips.find((x) => x.id === state.editingTripId) : null;
+            return t && Number(t.costPerKm) > 0 ? Number(t.costPerKm) : 0;
+        };
+        const costParams = () => ({ rental: isRental(), costPerKm: editingRate() || Number(CONFIG.defaultCostPerKm) || 6.5, dailyRate: parseFloat($('f_dailyRate').value), days: parseInt($('f_days').value, 10) });
 
         function updateSummary() {
             const pts = validPoints();
-            const isTransfer = isWarehouseTransfer($('f_op') ? $('f_op').value : '');
-            const allocPts = isTransfer ? pts : pts.filter((p) => !isExitPoint(p.branch));
-            const isDel = isDeliveryOrder();
-            const isRenDel = isDel && isRental();
-            const odoActive = isDeliveryOdoActive();
+            const op = $('f_op') ? $('f_op').value : '';
+            const isTransfer = isWarehouseTransfer(op);
+            const isRenDel = isDeliveryOrder() && isRental();
             syncDeliveryUi();
-            const excludedKm = (isRenDel || isTransfer) ? 0 : pts.filter((p) => isExitPoint(p.branch)).reduce((s, p) => s + p.km, 0);
-            const outboundKm = isRenDel ? 0 : pts.reduce((s, p) => s + p.km, 0);
-            const returnKm = (odoActive || isRenDel || isTransfer) ? 0 : calculateReturnKm($('f_source').value, allocPts.length ? allocPts : pts, $('f_op') ? $('f_op').value : '');
-            const km = isRenDel ? 0 : (odoActive ? getDeliveryTotalKm() : (isTransfer ? round2(outboundKm) : round2(outboundKm + returnKm)));
-            const c = costParams();
-            const cost = round2(c.rental ? ((c.dailyRate > 0 && c.days > 0) ? c.dailyRate * c.days : 0) : ((c.costPerKm > 0) ? km * c.costPerKm : 0));
-            const count = allocPts.length;
-            const lastIdx = count - 1;
-            $('s_points').textContent = count;
-            $('s_km').textContent = fmt(km);
-            $('s_cost').textContent = fmt(cost);
-            const modeNote = $('s_mode_note');
-            if (modeNote) {
-                if (isTransfer) {
-                    modeNote.textContent = `🏭 نقل بين المخازن — ذهاب فقط (بدون عودة) · تُحمّل المسافة والتكلفة على: ${WAREHOUSE_COST_CENTER}`;
-                    modeNote.classList.remove('hidden');
-                } else {
-                    modeNote.classList.add('hidden');
-                }
+            const c = costParams(), source = $('f_source').value;
+            const ed = state.editingTripId ? trips.find((x) => x.id === state.editingTripId) : null;
+            const sameRoute = !!ed && ed.source === source && ed.opType === op && ed.points.length === pts.length
+                && ed.points.every((p, i) => p.branch === pts[i].branch && round2(Number(p.km) || 0) === round2(Number(pts[i].km) || 0));
+            const t = computeTrip({
+                opType: op, ownership: c.rental ? 'Rental' : 'Fleet', source, costPerKm: c.costPerKm,
+                dailyRate: c.dailyRate > 0 ? c.dailyRate : 0, days: c.days > 0 ? c.days : 0,
+                points: pts.map((p) => ({ branch: p.branch, km: isRenDel ? 0 : p.km })),
+                odoStart: $('f_odoStart')?.value ?? '', odoEnd: $('f_odoEnd')?.value ?? '',
+                gpsSynced: sameRoute && ed.gpsSynced, fixedReturnKm: sameRoute ? ed.fixedReturnKm : undefined
+            });
+            $('s_points').textContent = t.pointsCount;
+            $('s_km').textContent = fmt(t.totalKm);
+            $('s_cost').textContent = fmt(t.totalCost);
+            const note = $('s_mode_note');
+            if (note) {
+                note.textContent = isTransfer ? `🏭 نقل بين المخازن — ذهاب فقط (بدون عودة) · تُحمّل المسافة والتكلفة على: ${WAREHOUSE_COST_CENTER}` : '';
+                note.classList.toggle('hidden', !isTransfer);
             }
-            if (isTransfer && pts.length > 0) {
-                $('s_alloc').innerHTML = `<div class="flex justify-between"><span class="font-bold">🏭 ${esc(WAREHOUSE_COST_CENTER)}</span><span>${fmt(km)} كم (ذهاب فقط) ← <b>${fmt(cost)} ج.م</b></span></div>`;
-                return;
-            }
-            if (isRenDel && count > 0) {
-                let accCost = 0;
-                $('s_alloc').innerHTML = allocPts.map((p, idx) => {
-                    const bCost = idx === lastIdx ? round2(Math.max(0, cost - accCost)) : round2(cost / count);
-                    accCost = round2(accCost + bCost);
-                    return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span><b>${fmt(bCost)} ج.م</b></span></div>`;
-                }).join('');
-            } else if (km > 0 && count > 0) {
-                if (odoActive) {
-                    let accKm = 0, accCost = 0;
-                    const rowsHtml = allocPts.map((p, idx) => {
-                        const bKm = idx === lastIdx ? round2(Math.max(0, km - accKm)) : round2(km / count);
-                        accKm = round2(accKm + bKm);
-                        const bCost = idx === lastIdx ? round2(Math.max(0, cost - accCost)) : round2(cost * bKm / km);
-                        accCost = round2(accCost + bCost);
-                        return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span>${fmt(bKm)} كم ← <b>${fmt(bCost)} ج.م</b></span></div>`;
-                    }).join('');
-                    $('s_alloc').innerHTML = rowsHtml;
-                } else if (isDel) {
-                    const extraTotal = returnKm + excludedKm;
-                    let accExtra = 0, accCost = 0;
-                    const rowsHtml = allocPts.map((p, idx) => {
-                        const shareExtra = idx === lastIdx ? round2(Math.max(0, extraTotal - accExtra)) : round2(extraTotal / count);
-                        accExtra = round2(accExtra + shareExtra);
-                        const bKm = round2(p.km + shareExtra);
-                        const bCost = idx === lastIdx ? round2(Math.max(0, cost - accCost)) : round2(cost * bKm / km);
-                        accCost = round2(accCost + bCost);
-                        return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span>${fmt(bKm)} كم ← <b>${fmt(bCost)} ج.م</b></span></div>`;
-                    }).join('');
-                    $('s_alloc').innerHTML = rowsHtml;
-                } else {
-                    const extraOnLast = returnKm + excludedKm;
-                    $('s_alloc').innerHTML = allocPts.map((p, idx) => {
-                        const bKm = p.km + (idx === lastIdx ? extraOnLast : 0);
-                        return `<div class="flex justify-between"><span class="font-bold">${esc(p.branch)}</span><span>${fmt(bKm)} كم ← <b>${fmt(cost * bKm / km)} ج.م</b></span></div>`;
-                    }).join('');
-                }
-            } else {
-                $('s_alloc').innerHTML = '';
-            }
+            $('s_alloc').innerHTML = (t.totalKm > 0 || t.totalCost > 0) ? t.allocations.map((a) => `<div class="flex justify-between"><span class="font-bold">${esc(a.branch)}</span><span>${isRenDel ? '' : fmt(a.km) + ' كم ← '}<b>${fmt(a.cost)} ج.م</b></span></div>`).join('') : '';
         }
 
         function resetTripForm() {
@@ -4448,8 +4692,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
             const startTime = $('f_start').value, endTime = $('f_end').value;
             const existing = state.editingTripId ? trips.find((x) => x.id === state.editingTripId) : null;
+            const newPoints = pts.map((p) => ({ branch: p.branch, km: isRenDel ? 0 : round2(p.km) }));
+            // لو المسار لم يتغير نحتفظ بكيلومتر العودة ومطابقة GPS، ولو تغيّر يُعاد الحساب
+            const routeKey = (src, o, list) => JSON.stringify([src, o, list.map((p) => [p.branch, round2(Number(p.km) || 0)])]);
+            const base = existing ? { ...existing } : {};
+            if (existing && routeKey(existing.source, existing.opType, existing.points) !== routeKey(source, op, newPoints)) {
+                delete base.fixedReturnKm; delete base.gpsSynced; delete base.gpsReportedKm;
+            }
             const trip = computeTrip({
-                ...(existing || {}),
+                ...base,
                 id: existing ? existing.id : 'T' + Date.now() + Math.floor(Math.random() * 1000),
                 date, createdAt: existing ? existing.createdAt : new Date().toISOString(), updatedAt: new Date().toISOString(), createdBy: existing ? existing.createdBy : currentRecorder(),
                 startTime, endTime, durationMin: calcDurationMin(startTime, endTime),
@@ -4462,7 +4713,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 costPerKm: vSel === 'RENTAL' ? 0 : c.costPerKm,
                 dailyRate: vSel === 'RENTAL' ? c.dailyRate : 0,
                 days: vSel === 'RENTAL' ? c.days : 0,
-                points: pts.map((p) => ({ branch: p.branch, km: isRenDel ? 0 : round2(p.km) })),
+                points: newPoints,
                 odoStart: (isDel && !isRenDel && odoStart != null && !isNaN(odoStart)) ? odoStart : null,
                 odoEnd: (isDel && !isRenDel && odoEnd != null && !isNaN(odoEnd)) ? odoEnd : null,
                 notes: $('f_notes').value.trim()
@@ -4614,13 +4865,23 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         if (data.master) {
                             if (Array.isArray(data.master.vehicles)) DATA.vehicles = data.master.vehicles;
                             if (Array.isArray(data.master.drivers)) DATA.drivers = data.master.drivers;
-                            if (Array.isArray(data.master.branches)) DATA.branches = data.master.branches;
+                            if (Array.isArray(data.master.branches)) { DATA.branches = data.master.branches; canonBranchList(); }
                             if (Array.isArray(data.master.supervisors)) DATA.supervisors = data.master.supervisors;
                             persistMaster();
                         }
                         if (data.legs) {
-                            legs = data.legs;
+                            legs = canonLegs(data.legs);
                             try { localStorage.setItem(LEGS_KEY, JSON.stringify(legs)); } catch (e) {}
+                        }
+                        if (data.driverHours && typeof data.driverHours === 'object') {
+                            const restoredHours = {};
+                            Object.keys(data.driverHours).forEach((mk) => {
+                                if (data.driverHours[mk] && typeof data.driverHours[mk] === 'object') {
+                                    restoredHours[mk] = { ...data.driverHours[mk] };
+                                }
+                            });
+                            driverHours = restoredHours;
+                            persistDriverHours({ skipCloud: true });
                         }
                         if (Array.isArray(data.sources) && data.sources.length) {
                             const sc = {};
@@ -4932,8 +5193,6 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 });
             } else if (e === 'branches') {
                 const oldName = item.name;
-                const oldLat = item.lat;
-                const oldLng = item.lng;
                 const name = $('ed-branch-name').value.trim();
                 if (!name) return showToast('أدخل اسم الفرع', 'error');
                 if (DATA.branches.some((b, idx) => idx !== index && b.name === name)) return showToast('هذا الفرع موجود بالفعل', 'error');
@@ -4944,7 +5203,6 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 const rawLng = $('ed-branch-lng').value.trim();
                 const newLat = Number.isFinite(parseFloat(rawLat)) ? parseFloat(rawLat) : null;
                 const newLng = Number.isFinite(parseFloat(rawLng)) ? parseFloat(rawLng) : null;
-                const coordsChanged = (oldLat !== newLat || oldLng !== newLng);
                 const nameChanged = (oldName !== name);
 
                 DATA.branches[index] = {
@@ -4991,23 +5249,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             if (p.branch === oldName || (oldBNorm && normQ(p.branch) === oldBNorm)) p.branch = name;
                         });
                     }
-                    // إعادة حساب المسافات للرحلات غير المطابقة مع GPS وغير الإيجار/العداد عند تعديل الإحداثيات
-                    const canRecalcKm = coordsChanged && !t.gpsSynced && !(t.opType === 'توصيل طلبات' && t.ownership === 'Rental') && !(t.opType === 'توصيل طلبات' && t.odoStart != null && t.odoEnd != null);
-                    if (canRecalcKm) {
-                        let prevLoc = sourceByName(t.source) || null;
-                        let prevLocName = t.source || '';
-                        pts.forEach((p) => {
-                            const bObj = branchByName(p.branch);
-                            const saved = p.branch ? getLeg(prevLocName, p.branch) : null;
-                            if (saved && !(p.branch === name && coordsChanged)) {
-                                p.km = round2(saved);
-                            } else if (bObj && bObj.lat && prevLoc && prevLoc.lat) {
-                                p.km = Math.max(0.1, round2(haversineKm(prevLoc, bObj) * CONFIG.roadFactor));
-                            }
-                            prevLoc = (bObj && bObj.lat) ? bObj : null;
-                            prevLocName = p.branch;
-                        });
-                    }
+                    // تعديل موقع الفرع يسري على الرحلات الجديدة فقط، والقديمة تحتفظ بمسافاتها
                     computeTrip(t);
                     updatedTripsCount++;
                 });
@@ -5064,7 +5306,6 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         // ==================== لوحة الإدارة ====================
-        function setKpiMode(m) { state.kpiMode = m; document.querySelectorAll('#seg-kpi button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderDash(); }
         function setDayMode(m) { state.dayMode = m; document.querySelectorAll('#seg-day button').forEach((b) => b.classList.toggle('on', b.dataset.m === m)); renderDash(); }
         function setDashTab(t) {
             state.dashTab = t || 'overview';
@@ -5084,21 +5325,12 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             document.querySelectorAll('#dash-tabs .dtab').forEach((b) => b.classList.toggle('on', b.dataset.dtab === dtab));
             if ($('dash-settings-panel')) $('dash-settings-panel').classList.toggle('hidden', dtab !== 'settings');
             if ($('dash-driverkm-panel')) $('dash-driverkm-panel').classList.toggle('hidden', dtab !== 'driverkm');
-            if ($('kpiB')) $('kpiB').classList.toggle('hidden', dtab !== 'overview');
 
             const ref = $('d_date').value || todayStr();
-            const A = scoped(modeFilter(trips, state.kpiMode, ref));
-            const aFleet = A.filter((t) => t.ownership === 'Fleet').reduce((s, t) => s + t.totalCost, 0);
-            const aRent = A.filter((t) => t.ownership === 'Rental').reduce((s, t) => s + t.totalCost, 0);
-            $('kpiA').innerHTML =
-                kpiClick('إجمالي الرحلات', '🚚', fmt0(A.length), '', false, '#059669', 'overview') +
-                kpiClick('تكلفة سيارات الأسطول', '⛽', money(aFleet, '#be123c'), '', false, '#be123c', 'costs') +
-                kpiClick('تكلفة سيارات الإيجار', '🚛', money(aRent, '#b45309'), '', false, '#b45309', 'costs') +
-                kpiClick('إجمالي تكلفة النقل', '⚖️', money(aFleet + aRent), '', true, '', 'costs');
-
             const B = scoped(modeFilter(trips, state.dayMode, ref));
-            const modeLbl = { day: 'اليوم', month: 'الشهر', all: 'الفترة' }[state.dayMode];
             const bKm = B.reduce((s, t) => s + t.totalKm, 0), bCost = B.reduce((s, t) => s + t.totalCost, 0);
+            const aFleet = B.filter((t) => t.ownership === 'Fleet').reduce((s, t) => s + t.totalCost, 0);
+            const aRent = bCost - aFleet;
 
             const activeBranches = DATA.branches.filter((b) => !isExitPoint(b.name));
             const visits = {};
@@ -5106,11 +5338,14 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             B.forEach((t) => (t.allocations || []).forEach((a) => { if (a.branch) visits[a.branch] = (visits[a.branch] || 0) + 1; }));
             const served = Object.entries(visits).filter(([, v]) => v > 0);
 
-            $('kpiB').innerHTML =
-                kpiClick('إجمالي رحلات ' + modeLbl, '🛣️', fmt0(B.length), '', false, '#059669', 'sources') +
-                kpiClick('التكلفة ' + (state.dayMode === 'day' ? 'اليومية' : '') + ' للنقل', '💵', money(bCost, '#be123c'), '', false, '#be123c', 'costs') +
+            const servedCount = served.filter(([n]) => n !== WAREHOUSE_COST_CENTER).length;
+            $('kpiA').innerHTML =
+                kpiClick('إجمالي الرحلات', '🚚', fmt0(B.length), '', false, '', 'sources') +
+                kpiClick('إجمالي تكلفة النقل', '💰', money(bCost), '', true, '', 'costs') +
                 kpiClick('إجمالي الكيلومترات', '📏', fmt(bKm, 1) + ' <small>كم</small>', '', false, '', 'vehicles') +
-                kpiClick('الفروع المخدومة ' + modeLbl, '🏪', fmt0(served.length), '', true, '', 'ranking');
+                kpiClick('تكلفة الأسطول', '⛽', money(aFleet), '', false, '', 'costs') +
+                kpiClick('تكلفة الإيجار', '🚛', money(aRent), '', false, '', 'costs') +
+                kpiClick('الفروع المخدومة', '🏪', fmt0(servedCount), '', false, '', 'ranking');
 
             const bySrc = {};
             B.forEach((t) => { const o = bySrc[t.source] = bySrc[t.source] || { trips: 0, cost: 0 }; o.trips++; o.cost += t.totalCost; });
@@ -5159,7 +5394,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const vrows = Object.entries(byVeh).sort((a, b) => b[1].km - a[1].km);
 
             const dayName = new Date(ref + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long' });
-            const title = state.dayMode === 'day' ? `يوم ${ref} (${dayName})` : state.dayMode === 'month' ? `شهر ${ref.slice(0, 7)}` : 'كل الفترات';
+            const title = state.dayMode === 'day' ? `يوم ${ref} (${dayName})` : state.dayMode === 'month' ? `شهر ${ref.slice(0, 7)}` : state.dayMode === 'year' ? `سنة ${ref.slice(0, 4)}` : 'كل الفترات';
             const hubNote = state.hub ? ` · الفرع: ${esc(state.hub)}` : '';
 
             if (dtab === 'settings') {
@@ -5173,59 +5408,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
 
             if (dtab === 'overview') {
-                const topBranch = prow[0];
-                const topVeh = vrows[0];
-                const zeroCount = allV.filter(([, v]) => v === 0).length;
-                const rateNow = fmt(Number(CONFIG.defaultCostPerKm) || 6.5, 2);
-                const cloudPct = $('dash-cloud-pct')?.textContent || '0%';
+                // المنحنى: أيام الفترة، وفي العرض اليومي آخر 14 يوماً
+                const trendList = state.dayMode === 'day' ? scoped(trips).filter((t) => t.date <= ref) : B;
+                let trend = dailyTotals(trendList);
+                if (state.dayMode === 'day') trend = trend.slice(-14);
+                const panel = (t, body, extra = '') => `<div class="panel ${extra}"><div class="sec-title mb-3">${t}</div>${body}</div>`;
                 $('analysis').innerHTML = `
-                    <div class="panel !py-3 !px-4 flex flex-wrap items-center justify-between gap-2">
-                        <div class="text-sm font-extrabold">📌 ملخص تقرير الرحلات والفروع — ${title}${hubNote}</div>
-                        <span class="text-[11px] font-bold text-stone-500">اضغط على أي بطاقة أو تبويب لفتح التفاصيل</span>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                        <button type="button" class="sum-card" onclick="setDashTab('sources')">
-                            <div class="sc-head"><span class="sc-title">📍 مواقع الخروج</span><span class="ic-sq">1</span></div>
-                            <div class="sc-val">${topSrc ? esc(topSrc[0]) : '—'}</div>
-                            <div class="sc-desc">${topSrc ? `الأعلى خروجاً بـ ${topSrc[1].trips} رحلة من إجمالي ${srcRows.length} موقع خروج` : 'لا توجد رحلات في هذه الفترة'}</div>
-                            <span class="sc-link">فتح التفاصيل ←</span>
-                        </button>
-                        <button type="button" class="sum-card" onclick="setDashTab('ranking')">
-                            <div class="sc-head"><span class="sc-title">🏆 أعلى وأقل الفروع</span><span class="ic-sq">2</span></div>
-                            <div class="sc-val">${top5.length ? esc(top5[0][0]) : '—'}</div>
-                            <div class="sc-desc">${served.length ? `الأعلى: ${top5[0][1]} رحلة · إجمالي المخدوم: ${served.length} فرع` : 'لا توجد بيانات فروع حالياً'}</div>
-                            <span class="sc-link">فتح التفاصيل ←</span>
-                        </button>
-                        <button type="button" class="sum-card" onclick="setDashTab('buckets')">
-                            <div class="sc-head"><span class="sc-title">🗂️ تصنيف الفروع</span><span class="ic-sq">3</span></div>
-                            <div class="sc-val">${fmt0(activeBranches.length)} فرع</div>
-                            <div class="sc-desc">موزعة على 4 فئات · فروع بدون رحلات: ${zeroCount} فرع</div>
-                            <span class="sc-link">فتح التفاصيل ←</span>
-                        </button>
-                        <button type="button" class="sum-card" onclick="setDashTab('costs')">
-                            <div class="sc-head"><span class="sc-title">💰 تكلفة الفروع</span><span class="ic-sq">4</span></div>
-                            <div class="sc-val">${fmt(bCost)} ج.م</div>
-                            <div class="sc-desc">${topBranch ? `الأعلى تكلفة: ${esc(topBranch.b)} (${fmt(topBranch.total)} ج.م)` : 'لا توجد تكاليف مسجلة في هذه الفترة'}</div>
-                            <span class="sc-link">فتح التفاصيل ←</span>
-                        </button>
-                        <button type="button" class="sum-card" onclick="setDashTab('vehicles')">
-                            <div class="sc-head"><span class="sc-title">🚚 أداء السيارات</span><span class="ic-sq">5</span></div>
-                            <div class="sc-val">${vrows.length} سيارة عاملة</div>
-                            <div class="sc-desc">${topVeh ? `الأعلى مسافة: ${esc(topVeh[0])} (${fmt(topVeh[1].km)} كم)` : 'لا توجد حركة سيارات في هذه الفترة'}</div>
-                            <span class="sc-link">فتح التفاصيل ←</span>
-                        </button>
-                        <button type="button" class="sum-card" onclick="setDashTab('driverkm')">
-                            <div class="sc-head"><span class="sc-title">⏱️ كم السائقين الشهري</span><span class="ic-sq">6</span></div>
-                            <div class="sc-val">${DATA.drivers.length} سائق</div>
-                            <div class="sc-desc">تقرير الكيلومتر والساعات والمعدل الشهري (بند 2) · تصدير Excel</div>
-                            <span class="sc-link">فتح التقرير ←</span>
-                        </button>
-                        <button type="button" class="sum-card" onclick="setDashTab('settings')">
-                            <div class="sc-head"><span class="sc-title">⚙️ الإعدادات والسحابة</span><span class="ic-sq">7</span></div>
-                            <div class="sc-val">${rateNow} ج.م/كم</div>
-                            <div class="sc-desc">تعديل سعر الكيلومتر الشهري · استهلاك السحابة: ${esc(cloudPct)}</div>
-                            <span class="sc-link">فتح التفاصيل ←</span>
-                        </button>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        ${panel(`📈 منحنى التكلفة اليومية — ${state.dayMode === 'day' ? 'آخر 14 يوم حركة' : title}${hubNote}`, trendSvg(trend), 'lg:col-span-2')}
+                        ${panel('⚖️ الأسطول والإيجار', barList([['أسطول', aFleet], ['إيجار', aRent]], 'ج.م'))}
+                        ${panel('🏪 أعلى 8 فروع تكلفة', barList(prow.slice(0, 8).map((r) => [r.b, r.total]), 'ج.م'))}
+                        ${panel('🚚 أعلى 8 سيارات مسافة', barList(vrows.slice(0, 8).map(([p, v]) => [p, v.km]), 'كم'))}
+                        ${panel('📍 مواقع الخروج', barList(srcRows.map(([n, v]) => [n, v.trips]), 'رحلة'))}
                     </div>`;
                 return;
             }
@@ -5277,7 +5471,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 $('analysis').innerHTML = `
                 <div class="panel overflow-x-auto">
                     <div class="sec-title mb-3"><span class="ic-sq">💰</span>تكلفة النقل الموزعة على الفروع — ${title}${hubNote}</div>
-                    <table class="tbl w-full text-right text-sm min-w-[600px]"><thead><tr><th class="p-2.5 rounded-tr-xl">الفرع</th><th class="p-2.5">كم إضافي</th><th class="p-2.5">أسطول</th><th class="p-2.5">إيجار</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 w-36 rounded-tl-xl"></th></tr></thead><tbody>
+                    <table class="tbl w-full text-right text-sm min-w-[600px]"><thead><tr><th class="p-2.5 rounded-tr-xl">الفرع</th><th class="p-2.5">إجمالي الكيلومترات</th><th class="p-2.5">أسطول</th><th class="p-2.5">إيجار</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 w-36 rounded-tl-xl"></th></tr></thead><tbody>
                     ${prow.length ? prow.map((r) => `<tr><td class="p-2.5 font-bold">${esc(r.b)}</td><td class="p-2.5">${fmt(r.km)}</td><td class="p-2.5">${fmt(r.fleet)}</td><td class="p-2.5">${fmt(r.rental)}</td><td class="p-2.5 font-extrabold">${fmt(r.total)} ج.م</td><td class="p-2.5"><div class="bar" style="width:${pmax ? Math.max(4, r.total / pmax * 100) : 0}%"></div></td></tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-stone-400">لا توجد بيانات</td></tr>'}
                     </tbody></table>
                 </div>`;
@@ -5705,25 +5899,238 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             showToast('تم تحميل ' + samples.length + ' رحلات تجريبية وحفظها مع باقي الرحلات', 'success');
         }
 
+        // ==================== مسح رحلات مختارة ====================
+        let clearSelected = new Set();
+        function clearPickerList() {
+            const from = $('clr-from').value, to = $('clr-to').value, q = normQ($('clr-q').value);
+            return trips.filter((t) => (!from || t.date >= from) && (!to || t.date <= to)
+                && (!q || normQ([t.plate, t.driverName, t.opType, ...t.points.map((p) => p.branch)].join(' ')).includes(q)))
+                .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
+        }
+        function renderClearPicker() {
+            const list = clearPickerList();
+            $('clr-list').innerHTML = list.length ? list.map((t) => `
+                <label class="flex items-start gap-3 p-2.5 border-b border-[#f3d9de] cursor-pointer hover:bg-[#fdf3f4]">
+                    <input type="checkbox" class="clr-cb w-4 h-4 mt-1 accent-[#4a1f2b]" data-id="${esc(t.id)}" ${clearSelected.has(String(t.id)) ? 'checked' : ''}>
+                    <span class="text-xs"><b>${esc(t.date)} · ${esc(t.plate)} · ${esc(t.driverName)}</b><br><span class="text-stone-500">${esc(t.opType)} — ${esc(t.points.map((p) => p.branch).join(' ← '))} · ${fmt(t.totalCost)} ج.م</span></span>
+                </label>`).join('') : '<p class="text-center text-stone-400 text-xs py-8">لا توجد رحلات مطابقة</p>';
+            updateClearCount();
+        }
+        function updateClearCount() {
+            const list = clearPickerList();
+            $('clr-all').checked = list.length > 0 && list.every((t) => clearSelected.has(String(t.id)));
+            $('clr-delete').textContent = `🗑️ مسح المحدد (${clearSelected.size})`;
+            $('clr-delete').disabled = !clearSelected.size;
+            $('clr-delete').style.opacity = clearSelected.size ? '1' : '.5';
+        }
+        function closeClearPicker() { const m = $('clear-modal'); if (m) m.remove(); }
         function askClear() {
             if (!can('trip:delete')) { showToast('مسح الرحلات متاح لمدير الأسطول فقط', 'error'); return; }
-            openConfirm('مسح الرحلات', 'هل أنت متأكد من مسح جميع الرحلات المسجلة؟ لا يمكن التراجع.', () => {
-                trips = []; userCleared = true; persist({ explicitClear: true }); refreshCurrent(); showToast('تم مسح جميع الرحلات بنجاح', 'info');
+            closeClearPicker();
+            clearSelected = new Set();
+            const m = document.createElement('div');
+            m.id = 'clear-modal';
+            m.className = 'fixed inset-0 bg-stone-900/50 z-[55] flex items-center justify-center p-3';
+            m.innerHTML = `
+                <div class="panel w-full max-w-2xl flex flex-col gap-3" style="max-height:90vh">
+                    <div class="flex items-center justify-between"><div class="sec-title">🗑️ اختر الرحلات المراد مسحها</div><button type="button" onclick="closeClearPicker()" class="px-3 py-1 rounded-full bg-stone-100 font-extrabold text-xs">✖</button></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div><label class="lbl">من تاريخ</label><input id="clr-from" type="date" class="field"></div>
+                        <div><label class="lbl">إلى تاريخ</label><input id="clr-to" type="date" class="field"></div>
+                        <div class="col-span-2 sm:col-span-1"><label class="lbl">بحث</label><input id="clr-q" type="text" class="field" placeholder="سيارة / سائق / فرع"></div>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-extrabold"><input id="clr-all" type="checkbox" class="w-4 h-4 accent-[#4a1f2b]"> تحديد كل المعروض</label>
+                    <div id="clr-list" class="overflow-y-auto flex-1 rounded-xl border border-[#f3d9de]" style="min-height:8rem"></div>
+                    <div class="flex justify-end gap-2"><button type="button" onclick="closeClearPicker()" class="px-4 py-2 rounded-full bg-stone-100 font-bold text-sm">إلغاء</button><button type="button" id="clr-delete" class="px-5 py-2 rounded-full bg-red-700 text-white font-extrabold text-sm"></button></div>
+                </div>`;
+            document.body.appendChild(m);
+            // تغيير الفلتر يلغي التحديد حتى لا تُمسح رحلة غير ظاهرة
+            ['clr-from', 'clr-to', 'clr-q'].forEach((id) => $(id).addEventListener('input', () => { clearSelected.clear(); renderClearPicker(); }));
+            $('clr-all').addEventListener('change', (e) => { clearPickerList().forEach((t) => e.target.checked ? clearSelected.add(String(t.id)) : clearSelected.delete(String(t.id))); renderClearPicker(); });
+            $('clr-list').addEventListener('change', (e) => {
+                const id = e.target.dataset.id;
+                if (e.target.checked) clearSelected.add(id); else clearSelected.delete(id);
+                updateClearCount();
             });
+            $('clr-delete').addEventListener('click', () => {
+                const ids = new Set(clearSelected);
+                if (!ids.size) return;
+                closeClearPicker();
+                openConfirm('مسح الرحلات المحددة', `سيتم مسح ${ids.size} رحلة نهائياً. لا يمكن التراجع.`, () => {
+                    trips = trips.filter((t) => !ids.has(String(t.id)));
+                    persist(); refreshCurrent(); showToast(`تم مسح ${ids.size} رحلة`, 'info');
+                });
+            });
+            renderClearPicker();
+        }
+
+        // ==================== مُصدِّر Excel منسَّق برسوم بيانية (بألوان البرنامج) ====================
+        const XL = { maroon: '4A1F2B', rose: 'E9AAB4', head: 'FBE8EC', pink: 'B5385A', line: 'F3D9DE' };
+        const XL_PALETTE = ['4A1F2B', 'B5385A', 'E9AAB4', 'D97706', '0F766E', '6B4A53'];
+        const xmlEsc = (s) => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+        const xlCol = (i) => (i >= 26 ? xlCol(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+        const xlRef = (sheet, col, r1, r2) => `'${sheet.replace(/'/g, "''")}'!$${xlCol(col)}$${r1}:$${xlCol(col)}$${r2}`;
+
+        function zipStore(files) {
+            const enc = new TextEncoder();
+            const table = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+            const crc = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = table[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+            const head = (size, fields) => { const b = new Uint8Array(size), v = new DataView(b.buffer); fields.forEach(([o, n, x]) => (n === 2 ? v.setUint16(o, x, true) : v.setUint32(o, x, true))); return b; };
+            const parts = [], central = [];
+            let offset = 0;
+            Object.entries(files).forEach(([name, text]) => {
+                const n = enc.encode(name), d = enc.encode(text), c = crc(d);
+                parts.push(head(30, [[0, 4, 0x04034b50], [4, 2, 20], [6, 2, 0x800], [12, 2, 33], [14, 4, c], [18, 4, d.length], [22, 4, d.length], [26, 2, n.length]]), n, d);
+                central.push(head(46, [[0, 4, 0x02014b50], [4, 2, 20], [6, 2, 20], [8, 2, 0x800], [14, 2, 33], [16, 4, c], [20, 4, d.length], [24, 4, d.length], [28, 2, n.length], [42, 4, offset]]), n);
+                offset += 30 + n.length + d.length;
+            });
+            const size = central.reduce((s, b) => s + b.length, 0), count = central.length / 2;
+            const end = head(22, [[0, 4, 0x06054b50], [8, 2, count], [10, 2, count], [12, 4, size], [16, 4, offset]]);
+            return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        }
+
+        // أنماط الخلايا: 0 عادي، 1 عنوان، 2 عنوان فرعي، 3 رأس جدول، 4 نص، 5 رقم، 6 صحيح، 7 نص مظلل، 8 رقم مظلل، 9 صحيح مظلل، 10 إجمالي نص، 11 إجمالي رقم، 12 إجمالي صحيح
+        function xlStyles() {
+            const font = (sz, color, bold) => `<font>${bold ? '<b/>' : ''}<sz val="${sz}"/><color rgb="FF${color}"/><name val="Calibri"/></font>`;
+            const fill = (c) => `<fill><patternFill patternType="solid"><fgColor rgb="FF${c}"/></patternFill></fill>`;
+            const xf = (num, f, fl, b, wrap) => `<xf numFmtId="${num}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"${wrap ? ' wrapText="1"' : ''}/></xf>`;
+            const side = (t) => `<${t} style="thin"><color rgb="FF${XL.rose}"/></${t}>`;
+            const xfs = [xf(0, 0, 0, 0), xf(0, 1, 2, 0), xf(0, 2, 3, 0), xf(0, 3, 4, 1, true), xf(0, 0, 0, 1, true), xf(4, 0, 0, 1), xf(3, 0, 0, 1),
+                xf(0, 0, 5, 1, true), xf(4, 0, 5, 1), xf(3, 0, 5, 1), xf(0, 4, 6, 1, true), xf(4, 4, 6, 1), xf(3, 4, 6, 1)];
+            return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="5">${font(11, '2D1A1F')}${font(16, 'FFFFFF', true)}${font(11, XL.maroon, true)}${font(11, 'FFFFFF', true)}${font(11, XL.maroon, true)}</fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill(XL.maroon)}${fill(XL.rose)}${fill(XL.pink)}${fill('FDF6F7')}${fill(XL.head)}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side('left')}${side('right')}${side('top')}${side('bottom')}<diagonal/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+        }
+
+        function xlChart(ch) {
+            const solid = (c) => `<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`;
+            const cache = (tag, ref, arr, num) => `<c:${tag}><c:${num ? 'num' : 'str'}Ref><c:f>${xmlEsc(ref)}</c:f><c:${num ? 'num' : 'str'}Cache>${num ? '<c:formatCode>General</c:formatCode>' : ''}<c:ptCount val="${arr.length}"/>${arr.map((v, i) => `<c:pt idx="${i}"><c:v>${xmlEsc(num ? Number(v) || 0 : v)}</c:v></c:pt>`).join('')}</c:${num ? 'num' : 'str'}Cache></c:${num ? 'num' : 'str'}Ref></c:${tag}>`;
+            const isPie = ch.type === 'pie', isLine = ch.type === 'line';
+            const sers = ch.series.map((s, i) => {
+                const color = XL_PALETTE[i % XL_PALETTE.length];
+                const look = isLine ? `<c:spPr><a:ln w="31750">${solid(color)}</a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>${solid(color)}</c:spPr></c:marker>`
+                    : (isPie ? s.values.map((_, p) => `<c:dPt><c:idx val="${p}"/><c:bubble3D val="0"/><c:spPr>${solid(XL_PALETTE[p % XL_PALETTE.length])}</c:spPr></c:dPt>`).join('') : `<c:spPr>${solid(color)}</c:spPr><c:invertIfNegative val="0"/>`);
+                return `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:v>${xmlEsc(s.name)}</c:v></c:tx>${look}${cache('cat', ch.catRef, ch.cats, false)}${cache('val', s.ref, s.values, true)}${isLine ? '<c:smooth val="1"/>' : ''}</c:ser>`;
+            }).join('');
+            const labels = '<c:dLbls><c:showLegendKey val="0"/><c:showVal val="0"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="1"/><c:showBubbleSize val="0"/></c:dLbls>';
+            const axes = '<c:axId val="1"/><c:axId val="2"/>';
+            const body = isPie ? `<c:doughnutChart><c:varyColors val="1"/>${sers}${labels}<c:firstSliceAng val="0"/><c:holeSize val="55"/></c:doughnutChart>`
+                : isLine ? `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${sers}<c:marker val="1"/>${axes}</c:lineChart>`
+                    : `<c:barChart><c:barDir val="${ch.type === 'barH' ? 'bar' : 'col'}"/><c:grouping val="clustered"/><c:varyColors val="0"/>${sers}<c:gapWidth val="60"/>${axes}</c:barChart>`;
+            const ax = isPie ? '' : `<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="${ch.type === 'barH' ? 'maxMin' : 'minMax'}"/></c:scaling><c:delete val="0"/><c:axPos val="${ch.type === 'barH' ? 'r' : 'b'}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:tickLblPos val="nextTo"/><c:crossAx val="2"/></c:catAx><c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${ch.type === 'barH' ? 'b' : 'l'}"/><c:majorGridlines><c:spPr><a:ln>${solid(XL.line)}</a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="#,##0" sourceLinked="0"/><c:tickLblPos val="nextTo"/><c:crossAx val="1"/></c:valAx>`;
+            return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:pPr rtl="1"><a:defRPr sz="1300" b="1">${solid(XL.maroon)}</a:defRPr></a:pPr><a:r><a:rPr lang="ar-EG" sz="1300" b="1">${solid(XL.maroon)}</a:rPr><a:t>${xmlEsc(ch.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${body}${ax}</c:plotArea>${isPie || ch.series.length > 1 ? '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' : ''}<c:plotVisOnly val="1"/></c:chart><c:spPr>${solid('FFFFFF')}<a:ln>${solid(XL.rose)}</a:ln></c:spPr></c:chartSpace>`;
+        }
+
+        // sheets: [{ name, title, sub, header, rows, total, widths, charts, plain }] — الخلية قيمة أو { f }
+        function downloadStyledXlsx(fileName, sheets) {
+            const files = {}, types = [], wbSheets = [], wbRels = [];
+            const rel = (id, type, target) => `<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/${type}" Target="${target}"/>`;
+            const rels = (x) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${x}</Relationships>`;
+            let chartNo = 0;
+            sheets.forEach((sh, si) => {
+                const n = si + 1, last = sh.header.length - 1;
+                const xmlRows = [], merges = [];
+                let r = 0;
+                const addRow = (cells, styleOf, ht) => {
+                    r++;
+                    xmlRows.push(`<row r="${r}"${ht ? ` ht="${ht}" customHeight="1"` : ''}>${cells.map((v, c) => {
+                        const ref = xlCol(c) + r, st = styleOf(v, c);
+                        if (v && typeof v === 'object') return `<c r="${ref}" s="${st}"><f>${xmlEsc(v.f)}</f></c>`;
+                        if (typeof v === 'number' && Number.isFinite(v)) return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;
+                        if (v === null || v === undefined || v === '') return `<c r="${ref}" s="${st}"/>`;
+                        return `<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+                    }).join('')}</row>`);
+                };
+                const banner = (text, st, ht) => { addRow(sh.header.map((_, i) => (i ? '' : text)), () => st, ht); if (last > 0) merges.push(`A${r}:${xlCol(last)}${r}`); };
+                if (!sh.plain) { banner(sh.title, 1, 30); banner(sh.sub || 'شركة العبد للأغذية — حركة الأسطول', 2, 20); }
+                addRow(sh.header, () => 3, 26);
+                const headerRow = r;
+                const style = (base) => (v) => base + (typeof v === 'number' ? (Number.isInteger(v) ? 2 : 1) : (v && typeof v === 'object' ? 1 : 0));
+                sh.rows.forEach((row, i) => addRow(row, style(i % 2 ? 7 : 4)));
+                if (sh.total) addRow(sh.total, style(10), 22);
+
+                let drawing = '';
+                if (sh.charts && sh.charts.length) {
+                    const anchors = [], dRels = [];
+                    sh.charts.forEach((ch, ci) => {
+                        chartNo++;
+                        files[`xl/charts/chart${chartNo}.xml`] = xlChart(ch);
+                        types.push(`<Override PartName="/xl/charts/chart${chartNo}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`);
+                        dRels.push(rel(`rId${ci + 1}`, 'chart', `../charts/chart${chartNo}.xml`));
+                        const col = last + 2, row = ci * 19;
+                        const pt = (tag, c, rr) => `<xdr:${tag}><xdr:col>${c}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${rr}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:${tag}>`;
+                        anchors.push(`<xdr:twoCellAnchor>${pt('from', col, row)}${pt('to', col + 10, row + 18)}<xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${ci + 2}" name="Chart ${ci + 1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" r:id="rId${ci + 1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`);
+                    });
+                    files[`xl/drawings/drawing${n}.xml`] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors.join('')}</xdr:wsDr>`;
+                    files[`xl/drawings/_rels/drawing${n}.xml.rels`] = rels(dRels.join(''));
+                    files[`xl/worksheets/_rels/sheet${n}.xml.rels`] = rels(rel('rId1', 'drawing', `../drawings/drawing${n}.xml`));
+                    types.push(`<Override PartName="/xl/drawings/drawing${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`);
+                    drawing = '<drawing r:id="rId1"/>';
+                }
+                const widths = sh.header.map((_, i) => `<col min="${i + 1}" max="${i + 1}" width="${(sh.widths || [])[i] || 18}" customWidth="1"/>`).join('');
+                const filter = !sh.plain && sh.rows.length ? `<autoFilter ref="A${headerRow}:${xlCol(last)}${headerRow + sh.rows.length}"/>` : '';
+                files[`xl/worksheets/sheet${n}.xml`] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="${headerRow}" topLeftCell="A${headerRow + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols>${widths}</cols><sheetData>${xmlRows.join('')}</sheetData>${filter}${merges.length ? `<mergeCells count="${merges.length}">${merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : ''}<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>${drawing}</worksheet>`;
+                types.push(`<Override PartName="/xl/worksheets/sheet${n}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+                wbSheets.push(`<sheet name="${xmlEsc(sh.name)}" sheetId="${n}" r:id="rId${n}"/>`);
+                wbRels.push(rel(`rId${n}`, 'worksheet', `worksheets/sheet${n}.xml`));
+            });
+            files['[Content_Types].xml'] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${types.join('')}</Types>`;
+            files['_rels/.rels'] = rels(rel('rId1', 'officeDocument', 'xl/workbook.xml'));
+            files['xl/workbook.xml'] = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView/></bookViews><sheets>${wbSheets.join('')}</sheets></workbook>`;
+            files['xl/_rels/workbook.xml.rels'] = rels(wbRels.join('') + rel(`rId${sheets.length + 1}`, 'styles', 'styles.xml'));
+            files['xl/styles.xml'] = xlStyles();
+            const url = URL.createObjectURL(zipStore(files));
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        // ورقة رسم بياني مستقلة: جدول صغير وبجانبه الرسم
+        function chartSheet(name, title, header, rows, charts) {
+            const r1 = 4, r2 = 3 + rows.length;
+            return {
+                name, title, header, rows, widths: header.map((_, i) => (i ? 18 : 30)),
+                charts: rows.length ? charts.map((c) => ({
+                    type: c.type, title: c.title, cats: rows.map((x) => x[0]), catRef: xlRef(name, 0, r1, r2),
+                    series: c.cols.map((col) => ({ name: header[col], ref: xlRef(name, col, r1, r2), values: rows.map((x) => x[col]) }))
+                })) : []
+            };
+        }
+
+        // ==================== رسوم لوحة المدير ====================
+        function trendSvg(points) {
+            if (!points.length) return '<p class="text-center text-stone-400 text-xs py-8">لا توجد بيانات</p>';
+            const W = 600, H = 200, pad = 24, max = Math.max(...points.map((p) => p[1]), 1);
+            const xy = points.map((p, i) => [points.length === 1 ? W / 2 : pad + i * (W - 2 * pad) / (points.length - 1), H - pad - (p[1] / max) * (H - 2 * pad)]);
+            const path = xy.map(([x, y], i) => { if (!i) return `M${x},${y}`; const [px, py] = xy[i - 1], mx = (px + x) / 2; return `C${mx},${py} ${mx},${y} ${x},${y}`; }).join(' ');
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full" direction="ltr">
+                <path d="${path} L${xy[xy.length - 1][0]},${H - pad} L${xy[0][0]},${H - pad} Z" fill="#fbe8ec"/>
+                <path d="${path}" fill="none" stroke="#b5385a" stroke-width="3"/>
+                ${xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="#4a1f2b"><title>${esc(points[i][0])}: ${fmt(points[i][1])} ج.م</title></circle>`).join('')}
+                <text x="${pad}" y="${H - 5}" font-size="12" fill="#6b4a53">${esc(points[0][0])}</text>
+                <text x="${W - pad}" y="${H - 5}" font-size="12" fill="#6b4a53" text-anchor="end">${esc(points[points.length - 1][0])}</text>
+                <text x="${pad}" y="14" font-size="12" font-weight="bold" fill="#4a1f2b">أعلى قيمة: ${fmt0(max)}</text>
+            </svg>`;
+        }
+        function barList(rows, unit) {
+            const max = rows.length ? Math.max(...rows.map((r) => r[1]), 1) : 1;
+            return rows.length ? rows.map(([n, v]) => `<div class="mb-2"><div class="flex justify-between gap-2 text-xs font-bold"><span>${esc(n)}</span><span class="whitespace-nowrap">${fmt0(v)} ${unit}</span></div><div class="bar" style="width:${Math.max(3, v / max * 100)}%"></div></div>`).join('') : '<p class="text-center text-stone-400 text-xs py-8">لا توجد بيانات</p>';
+        }
+        function dailyTotals(list) {
+            const m = {};
+            list.forEach((t) => { const d = m[t.date] = m[t.date] || [t.date, 0, 0, 0]; d[1] += t.totalCost; d[2] += t.totalKm; d[3]++; });
+            return Object.values(m).sort((a, b) => a[0].localeCompare(b[0])).map((d) => [d[0], round2(d[1]), round2(d[2]), d[3]]);
         }
 
         // ==================== تصدير Excel ====================
         function exportExcel() {
             if (!can('report:export')) { showToast('غير مصرح بالتصدير', 'error'); return; }
-            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel لم تُحمّل. تأكد من الاتصال بالإنترنت', 'error'); return; }
-            let list = [];
+                        let list = [];
             let fileLabel = todayStr();
             if (state.tab === 'dash') {
                 const ref = $('d_date').value || todayStr();
                 list = scoped(modeFilter(trips, state.dayMode, ref))
                     .slice()
                     .sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
-                fileLabel = state.dayMode === 'day' ? ref : (state.dayMode === 'month' ? ref.slice(0, 7) : 'ALL');
+                fileLabel = state.dayMode === 'day' ? ref : (state.dayMode === 'month' ? ref.slice(0, 7) : state.dayMode === 'year' ? ref.slice(0, 4) : 'ALL');
             } else if (state.tab === 'branchrpt') {
                 const from = $('b_from').value || todayStr(), to = $('b_to').value || from;
                 const fBranch = ($('b_branch') && $('b_branch').value) || state.hub || '';
@@ -5751,33 +6158,36 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const pnl = Object.entries(byBranch).map(([b, v]) => [b, round2(v.km), round2(v.fleet), round2(v.rental), round2(v.fleet + v.rental)]).sort((a, b) => b[4] - a[4]);
             const tot = pnl.reduce((s, r) => [s[0], s[1] + r[1], s[2] + r[2], s[3] + r[3], s[4] + r[4]], ['الإجمالي', 0, 0, 0, 0]).map((v, i) => i ? round2(v) : v);
 
-            const ws1 = XLSX.utils.aoa_to_sheet([['الفرع', 'الكيلومترات الإضافية', 'تكلفة الأسطول (ج.م)', 'تكلفة الإيجار (ج.م)', 'إجمالي التكلفة (ج.م)'], ...pnl, tot]);
-            ws1['!cols'] = [{ wch: 36 }, { wch: 20 }, { wch: 22 }, { wch: 22 }, { wch: 22 }];
-
-            const ws2 = XLSX.utils.aoa_to_sheet([
-                ['التاريخ', 'نوع التشغيل', 'المنطقة', 'رقم السيارة', 'نوع السيارة', 'كود السيارة', 'ملكية', 'كود السائق', 'السائق', 'المصدر', 'وقت الانطلاق', 'وقت الانتهاء', 'مدة الرحلة', 'عدد النقاط', 'الوجهات', 'إجمالي كم', 'التكلفة (ج.م)', 'المشرف المسجل', 'ملاحظات', 'عداد بداية', 'عداد نهاية'],
-                ...list.map((t) => [t.date, t.opType, t.region || '', t.plate, t.vehicleType, t.vehicleCode, own(t), t.driverCode, t.driverName, t.source, t.startTime || '', t.endTime || '', t.durationMin == null ? '' : fmtDur(t.durationMin), t.pointsCount, t.points.map((p) => p.branch).join(' ← '), isRenDelTrip(t) ? '' : t.totalKm, t.totalCost, t.createdBy || '', t.notes || '', isRenDelTrip(t) ? '' : (t.odoStart ?? ''), isRenDelTrip(t) ? '' : (t.odoEnd ?? '')])
-            ]);
-            ws2['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 14 }, { wch: 10 }, { wch: 8 }, { wch: 10 }, { wch: 28 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 50 }, { wch: 12 }, { wch: 14 }, { wch: 24 }, { wch: 30 }, { wch: 12 }, { wch: 12 }];
-
+            const sum = (rows, i) => round2(rows.reduce((a, r) => a + (Number(r[i]) || 0), 0));
+            const period = `الفترة: ${fileLabel} · ${list.length} رحلة`;
+            const logRows = list.map((t) => [t.date, t.opType, t.region || '', t.plate, t.vehicleType, t.vehicleCode, own(t), t.driverCode, t.driverName, t.source, t.startTime || '', t.endTime || '', t.durationMin == null ? '' : fmtDur(t.durationMin), t.pointsCount, t.points.map((p) => p.branch).join(' ← '), isRenDelTrip(t) ? '' : t.totalKm, t.totalCost, t.createdBy || '', t.notes || '', isRenDelTrip(t) ? '' : (t.odoStart ?? ''), isRenDelTrip(t) ? '' : (t.odoEnd ?? '')]);
+            const logTotal = Array(21).fill('');
+            logTotal[0] = 'الإجمالي'; logTotal[13] = sum(logRows, 13); logTotal[15] = sum(logRows, 15); logTotal[16] = sum(logRows, 16);
             const det = [];
             list.forEach((t) => t.allocations.forEach((a) => det.push([t.date, t.plate, own(t), t.driverName, a.branch, isRenDelTrip(t) ? '' : a.km, isRenDelTrip(t) ? '' : t.totalKm, isRenDelTrip(t) ? round2(t.allocations.length ? 100 / t.allocations.length : 0) : round2(t.totalKm ? a.km / t.totalKm * 100 : 0), t.totalCost, a.cost])));
-            const ws3 = XLSX.utils.aoa_to_sheet([['التاريخ', 'السيارة', 'ملكية', 'السائق', 'الفرع', 'كم الفرع', 'إجمالي كم الرحلة', 'نسبة الفرع %', 'تكلفة الرحلة', 'نصيب الفرع (ج.م)'], ...det]);
-            ws3['!cols'] = [{ wch: 12 }, { wch: 14 }, { wch: 8 }, { wch: 28 }, { wch: 36 }, { wch: 10 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 16 }];
 
-            const wb = XLSX.utils.book_new();
-            wb.Workbook = { Views: [{ RTL: true }] };
-            XLSX.utils.book_append_sheet(wb, ws1, 'ملخص الفروع');
-            XLSX.utils.book_append_sheet(wb, ws2, 'سجل الرحلات');
-            XLSX.utils.book_append_sheet(wb, ws3, 'تفاصيل التوزيع');
-            XLSX.writeFile(wb, 'ElAbd_Fleet_Report_' + fileLabel + '.xlsx');
+            const veh = {};
+            list.forEach((t) => { const v = veh[t.plate] = veh[t.plate] || [t.plate, 0, 0]; v[1] += t.totalKm; v[2] += t.totalCost; });
+            const vehRows = Object.values(veh).map((v) => [v[0], round2(v[1]), round2(v[2])]).sort((a, b) => b[1] - a[1]).slice(0, 15);
+            const ownRows = [['أسطول', 'Fleet'], ['إيجار', 'Rental']].map(([l, k]) => [l, round2(list.filter((t) => t.ownership === k).reduce((a, t) => a + t.totalCost, 0))]);
+
+            downloadStyledXlsx('ElAbd_Fleet_Report_' + fileLabel + '.xlsx', [
+                { name: 'ملخص الفروع', title: 'تكلفة النقل الموزعة على الفروع', sub: period, header: ['الفرع', 'إجمالي الكيلومترات', 'تكلفة الأسطول (ج.م)', 'تكلفة الإيجار (ج.م)', 'إجمالي التكلفة (ج.م)'], rows: pnl, total: tot, widths: [36, 20, 22, 22, 22],
+                    charts: [{ type: 'barH', title: 'أعلى 15 فرع تكلفة', cats: pnl.slice(0, 15).map((r) => r[0]), catRef: xlRef('ملخص الفروع', 0, 4, 3 + Math.min(15, pnl.length)), series: [{ name: 'إجمالي التكلفة', ref: xlRef('ملخص الفروع', 4, 4, 3 + Math.min(15, pnl.length)), values: pnl.slice(0, 15).map((r) => r[4]) }] }] },
+                chartSheet('المنحنى اليومي', 'التكلفة والكيلومترات يوم بيوم', ['التاريخ', 'التكلفة (ج.م)', 'الكيلومترات', 'عدد الرحلات'], dailyTotals(list),
+                    [{ type: 'line', title: 'منحنى التكلفة اليومية', cols: [1] }, { type: 'line', title: 'منحنى الكيلومترات', cols: [2] }, { type: 'bar', title: 'عدد الرحلات', cols: [3] }]),
+                chartSheet('أداء السيارات', 'أعلى 15 سيارة مسافة', ['السيارة', 'الكيلومترات', 'التكلفة (ج.م)'], vehRows,
+                    [{ type: 'bar', title: 'الكيلومترات لكل سيارة', cols: [1] }, { type: 'bar', title: 'التكلفة لكل سيارة', cols: [2] }]),
+                chartSheet('الأسطول والإيجار', 'توزيع التكلفة حسب الملكية', ['الملكية', 'التكلفة (ج.م)'], ownRows, [{ type: 'pie', title: 'نسبة الأسطول إلى الإيجار', cols: [1] }]),
+                { name: 'سجل الرحلات', title: 'سجل الرحلات', sub: period, header: ['التاريخ', 'نوع التشغيل', 'المنطقة', 'رقم السيارة', 'نوع السيارة', 'كود السيارة', 'ملكية', 'كود السائق', 'السائق', 'المصدر', 'وقت الانطلاق', 'وقت الانتهاء', 'مدة الرحلة', 'عدد النقاط', 'الوجهات', 'إجمالي كم', 'التكلفة (ج.م)', 'المشرف المسجل', 'ملاحظات', 'عداد بداية', 'عداد نهاية'], rows: logRows, total: logTotal, widths: [12, 18, 14, 16, 16, 12, 9, 11, 30, 18, 12, 12, 12, 11, 52, 12, 14, 26, 32, 12, 12] },
+                { name: 'تفاصيل التوزيع', title: 'تفاصيل توزيع الرحلات على الفروع', sub: period, header: ['التاريخ', 'السيارة', 'ملكية', 'السائق', 'الفرع', 'كم الفرع', 'إجمالي كم الرحلة', 'نسبة الفرع %', 'تكلفة الرحلة', 'نصيب الفرع (ج.م)'], rows: det, widths: [12, 16, 9, 30, 30, 12, 18, 14, 14, 18] }
+            ]);
             showToast(`تم تصدير التقرير (${list.length} رحلة)`, 'success');
         }
 
 
         // ==================== استيراد قواعد البيانات من Excel / CSV ====================
         function downloadMasterTemplate() {
-            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); return; }
             const e = state.adminEntity;
             const templates = {
                 vehicles: { file: 'Template_Vehicles.xlsx', sheet: 'السيارات', rows: [['رقم اللوحة', 'نوع السيارة', 'الموديل', 'الكود'], ['أ ب ج 1234', 'Jumbo 7000', 2024, 90]] },
@@ -5786,12 +6196,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 supervisors: { file: 'Template_Supervisors.xlsx', sheet: 'المشرفون', rows: [['اسم المشرف', 'اسم المستخدم', 'الرقم السري'], ['اسم المشرف', '9999', '1234']] }
             };
             const t = templates[e] || templates.drivers;
-            const ws = XLSX.utils.aoa_to_sheet(t.rows);
-            ws['!cols'] = t.rows[0].map(() => ({ wch: 22 }));
-            const wb = XLSX.utils.book_new();
-            wb.Workbook = { Views: [{ RTL: true }] };
-            XLSX.utils.book_append_sheet(wb, ws, t.sheet);
-            XLSX.writeFile(wb, t.file);
+            downloadStyledXlsx(t.file, [{ name: t.sheet, plain: true, header: t.rows[0], rows: t.rows.slice(1), widths: t.rows[0].map(() => 22) }]);
             showToast('تم تحميل نموذج ' + t.sheet, 'success');
         }
 
@@ -5799,14 +6204,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!can('data:manage')) { showToast('غير مصرح بإدارة البيانات', 'error'); return; }
             const file = event.target.files[0];
             if (!file) return;
-            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); event.target.value = ''; return; }
             const e = state.adminEntity;
             const reader = new FileReader();
-            reader.onload = (ev) => {
+            reader.onload = async (ev) => {
                 try {
-                    const wb = XLSX.read(ev.target.result, { type: 'array' });
+                    const wb = await readWorkbookSmart(ev.target.result, file.name);
                     const ws = wb.Sheets[wb.SheetNames[0]];
-                    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    const aoa = sheetToAoaSmart(ws);
                     if (!aoa || !aoa.length) { showToast('الملف فارغ', 'warn'); return; }
 
                     // البحث عن صف العناوين في أول 8 صفوف (لتجاوز العناوين المدمجة مثل الصف 1 في شيت كم السائقين)
@@ -5841,7 +6245,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     };
 
                     let added = 0, skipped = 0;
-                    const monthKey = $('drvkm_month')?.value || '2026-12';
+                    const monthKey = $('drvkm_month')?.value || todayStr().slice(0, 7);
                     let hoursUpdated = 0;
 
                     for (let r = headerIdx + 1; r < aoa.length; r++) {
@@ -5853,7 +6257,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             const iCode = colIdx(['الكود', 'كود السائق', 'كود', 'code']);
                             const iName = colIdx(['الاسم', 'اسم السائق', 'السائق', 'name']);
                             const iHrs = colIdx(['عدد ساعات العمل', 'ساعات العمل', 'الساعات', 'hours']);
-                            const codeStr = get(iCode);
+                            const codeStr = normalizeDigits(get(iCode));
                             const nameStr = get(iName);
                             if (!nameStr) continue;
                             if (normQ(nameStr) === normQ('الاجمالي') || normQ(nameStr) === 'total') continue;
@@ -5869,7 +6273,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                                 added++;
                             }
                             if (iHrs >= 0 && row[iHrs] !== '' && row[iHrs] !== null) {
-                                const hVal = parseFloat(String(row[iHrs]).replace(/[^\d.-]/g, ''));
+                                const hVal = parseNumSmart(row[iHrs]);
                                 const targetCode = exists ? String(exists.code) : String(codeVal);
                                 if (!isNaN(hVal) && hVal >= 0 && targetCode) {
                                     driverHours[monthKey] = driverHours[monthKey] || {};
@@ -5886,8 +6290,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             const type = get(iType) || 'نقل';
                             if (!plate || normQ(plate) === normQ('الاجمالي')) continue;
                             if (DATA.vehicles.some((v) => normQ(v.plate) === normQ(plate))) { skipped++; continue; }
-                            const rawModel = get(iModel);
-                            const rawCode = get(iCode);
+                            const rawModel = normalizeDigits(get(iModel));
+                            const rawCode = normalizeDigits(get(iCode));
                             DATA.vehicles.push({
                                 id: 'V' + Date.now() + r,
                                 plate,
@@ -5909,8 +6313,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                                 name,
                                 addr: get(iAddr),
                                 region: get(iReg) || 'غير مصنف',
-                                lat: parseFloat(get(iLat)) || null,
-                                lng: parseFloat(get(iLng)) || null
+                                lat: Number.isFinite(parseNumSmart(get(iLat))) ? parseNumSmart(get(iLat)) : null,
+                                lng: Number.isFinite(parseNumSmart(get(iLng))) ? parseNumSmart(get(iLng)) : null
                             });
                             added++;
                         } else if (e === 'supervisors') {
@@ -5953,7 +6357,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ==================== تقرير الكيلومتر الشهري للسائقين (بند 2) ====================
         function getDriverKmRows(monthKey) {
-            const mKey = monthKey || ($('drvkm_month')?.value) || '2026-12';
+            const mKey = monthKey || ($('drvkm_month')?.value) || todayStr().slice(0, 7);
             const hrsMap = driverHours[mKey] || {};
             const monthTrips = trips.filter((t) => (t.date || '').slice(0, 7) === mKey);
 
@@ -6009,7 +6413,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function updateDriverHourInline(codeStr, val) {
-            const mKey = $('drvkm_month')?.value || '2026-12';
+            const mKey = $('drvkm_month')?.value || todayStr().slice(0, 7);
             driverHours[mKey] = driverHours[mKey] || {};
             if (val === '' || val === null) {
                 delete driverHours[mKey][String(codeStr)];
@@ -6024,7 +6428,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function renderDriverKmTab() {
             const body = $('drvkm_body');
             if (!body) return;
-            const mKey = $('drvkm_month')?.value || '2026-12';
+            const mKey = $('drvkm_month')?.value || todayStr().slice(0, 7);
             const target = parseFloat($('drvkm_target')?.value) || 12;
             const q = normQ($('drvkm_search')?.value || '');
             if ($('drvkm_title')) $('drvkm_title').textContent = `شيت الكيلومتر الشهري — بند 2 (الشهر: ${mKey} | المستهدف: ${target} كم/ساعة)`;
@@ -6065,14 +6469,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function importDriverHoursExcel(event) {
             const file = event.target.files[0];
             if (!file) return;
-            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); event.target.value = ''; return; }
-            const mKey = $('drvkm_month')?.value || '2026-12';
+            const mKey = $('drvkm_month')?.value || todayStr().slice(0, 7);
             const reader = new FileReader();
-            reader.onload = (ev) => {
+            reader.onload = async (ev) => {
                 try {
-                    const wb = XLSX.read(ev.target.result, { type: 'array' });
+                    const wb = await readWorkbookSmart(ev.target.result, file.name);
                     const ws = wb.Sheets[wb.SheetNames[0]];
-                    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    const aoa = sheetToAoaSmart(ws);
                     let headerIdx = -1;
                     for (let r = 0; r < Math.min(8, aoa.length); r++) {
                         const rowStr = (aoa[r] || []).map(normQ);
@@ -6090,7 +6493,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     let updated = 0, addedDrv = 0;
                     for (let r = headerIdx + 1; r < aoa.length; r++) {
                         const row = aoa[r] || [];
-                        const codeStr = iCode >= 0 ? String(row[iCode] ?? '').trim() : '';
+                        const codeStr = iCode >= 0 ? normalizeDigits(row[iCode]).trim() : '';
                         const nameStr = iName >= 0 ? String(row[iName] ?? '').trim() : '';
                         const hrsRaw = iHrs >= 0 ? row[iHrs] : '';
                         if (!codeStr && !nameStr) continue;
@@ -6098,7 +6501,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             DATA.drivers.push({ code: /^\d+$/.test(codeStr) ? parseInt(codeStr, 10) : codeStr, name: nameStr });
                             addedDrv++;
                         }
-                        const hNum = parseFloat(String(hrsRaw).replace(/[^\d.-]/g, ''));
+                        const hNum = parseNumSmart(hrsRaw);
                         if (codeStr && !isNaN(hNum) && hNum >= 0) {
                             driverHours[mKey][codeStr] = round2(hNum);
                             updated++;
@@ -6118,44 +6521,20 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function exportDriverKmExcel() {
-            if (typeof XLSX === 'undefined') { showToast('مكتبة Excel غير محملة', 'error'); return; }
-            const mKey = $('drvkm_month')?.value || '2026-12';
+            const mKey = $('drvkm_month')?.value || todayStr().slice(0, 7);
             const target = parseFloat($('drvkm_target')?.value) || 12;
             const rows = getDriverKmRows(mKey);
 
-            const title = `شيت الكيلومتر الشهري — بند 2 (الشهر: ${mKey} | المستهدف: ${target} كم/ساعة)`;
-            const aoa = [
-                [title, null, null, null, null, null],
-                ['م', 'الكود', 'الاسم', 'عدد ساعات العمل', 'الكيلومتر', 'المعدل']
-            ];
-            rows.forEach((r, i) => {
-                aoa.push([
-                    i + 1,
-                    String(r.code),
-                    r.name,
-                    r.hrs === '' ? null : r.hrs,
-                    r.km > 0 ? r.km : null,
-                    null
-                ]);
+            const data = rows.map((r, i) => {
+                const n = i + 4;
+                return [i + 1, String(r.code), r.name, r.hrs === '' ? '' : r.hrs, r.km > 0 ? r.km : '', { f: `IF(AND(ISNUMBER(D${n}),ISNUMBER(E${n}),D${n}>0,E${n}>0),ROUND(E${n}/D${n},2),"")` }];
             });
-
-            const ws = XLSX.utils.aoa_to_sheet(aoa);
-            ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }];
-            ws['!cols'] = [{ wch: 6 }, { wch: 10 }, { wch: 36 }, { wch: 18 }, { wch: 14 }, { wch: 12 }];
-
-            // وضع معادلة الإكسيل الأصلية لعمود المعدل (=IF(AND(ISNUMBER(D3),ISNUMBER(E3),D3>0,E3>0),ROUND(E3/D3,2),""))
-            rows.forEach((r, i) => {
-                const excelRow = i + 3;
-                ws['F' + excelRow] = {
-                    t: 'n',
-                    f: `IF(AND(ISNUMBER(D${excelRow}),ISNUMBER(E${excelRow}),D${excelRow}>0,E${excelRow}>0),ROUND(E${excelRow}/D${excelRow},2),"")`
-                };
-            });
-
-            const wb = XLSX.utils.book_new();
-            wb.Workbook = { Views: [{ RTL: true }] };
-            XLSX.utils.book_append_sheet(wb, ws, 'Monthly_Km_' + mKey);
-            XLSX.writeFile(wb, `Monthly_Km_${mKey}.xlsx`);
+            const top = rows.filter((r) => r.km > 0).sort((a, b) => b.km - a.km).slice(0, 15).map((r) => [r.name, r.km, r.rate || 0, target]);
+            downloadStyledXlsx(`Monthly_Km_${mKey}.xlsx`, [
+                { name: 'Monthly_Km_' + mKey, title: `شيت الكيلومتر الشهري — بند 2 (الشهر: ${mKey} | المستهدف: ${target} كم/ساعة)`, header: ['م', 'الكود', 'الاسم', 'عدد ساعات العمل', 'الكيلومتر', 'المعدل'], rows: data, widths: [8, 12, 40, 20, 16, 12] },
+                chartSheet('رسم السائقين', 'أعلى 15 سائق كيلومترات', ['السائق', 'الكيلومتر', 'المعدل (كم/س)', 'المستهدف'], top,
+                    [{ type: 'barH', title: 'كيلومترات السائقين', cols: [1] }, { type: 'line', title: 'المعدل مقابل المستهدف', cols: [2, 3] }])
+            ]);
             showToast(`✅ تم تصدير شيت الكيلومتر الشهري (Monthly_Km_${mKey}.xlsx)`, 'success');
         }
 
