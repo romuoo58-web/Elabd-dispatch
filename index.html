@@ -836,8 +836,11 @@
             <div id="import-report-filters" class="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#f3d9de]"></div>
             <div id="import-report-list" class="flex-1 overflow-y-auto py-3 space-y-2.5"></div>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#f3d9de]">
-                <span class="text-[11px] text-stone-500">اضغط «إكمال يدوي» لفتح الرحلة واستكمال بياناتها</span>
-                <button type="button" onclick="closeImportReportModal()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">إغلاق</button>
+                <span class="text-[11px] text-stone-500">القائمة محفوظة تلقائياً حتى تنتهي من تعديل كل الرحلات — اضغط «إكمال يدوي» للتعديل ثم ستعود إليها تلقائياً</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="clearSavedImportReport()" class="px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-extrabold text-xs">🗑️ مسح القائمة</button>
+                    <button type="button" onclick="closeImportReportModal()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">إخفاء مؤقت</button>
+                </div>
             </div>
         </div>
     </div>
@@ -893,6 +896,7 @@
 
                 <!-- يسار: مؤشر الحفظ + الإعدادات + خروج -->
                 <div class="flex items-center gap-1.5 sm:gap-2 flex-none relative">
+                    <button id="import-report-pill" type="button" onclick="reopenImportReportModal()" title="فتح قائمة البيانات الناقصة للاستكمال" class="hidden px-2.5 sm:px-3 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[11px] font-extrabold shadow-sm transition whitespace-nowrap">⚠️ النواقص (<span id="import-report-pill-count">0</span>)</button>
                     <div id="save-indicator" class="save-ind" title="حالة الحفظ التلقائي">
                         <span class="save-dot"></span>
                         <span id="save-indicator-text">تم الحفظ</span>
@@ -974,6 +978,7 @@
                             <button id="form-change-pin-btn" type="button" onclick="openPinModal()" class="hidden pill !py-1.5 !text-xs">🔑 تغيير الرمز</button>
                             <button id="form-first-order-btn" type="button" onclick="triggerExcelImport('first_order')" class="pill excel !py-1.5 !text-xs flex-1 sm:flex-none">📤 الطلب الأول</button>
                             <button id="form-excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill !py-1.5 !text-xs flex-1 sm:flex-none">📤 Excel / GPS</button>
+                            <button id="back-to-import-report-btn" type="button" onclick="returnToImportReport()" class="hidden px-3.5 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-extrabold">↩️ رجوع لقائمة النواقص</button>
                             <button id="cancel-edit-btn" type="button" onclick="cancelEdit()" class="hidden px-4 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-extrabold">✖ إلغاء</button>
                         </div>
                     </div>
@@ -1128,6 +1133,7 @@
 
                         <div class="flex flex-col sm:flex-row gap-2">
                             <button id="trip-submit-btn" onclick="submitTrip()" class="btn-brand flex-1 py-3.5 rounded-full font-extrabold text-sm shadow-md">✅ حفظ الرحلة</button>
+                            <button id="back-to-import-report-btn2" type="button" onclick="returnToImportReport()" class="hidden px-5 py-3 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-sm">↩️ رجوع لقائمة النواقص</button>
                             <button id="cancel-edit-btn2" type="button" onclick="cancelEdit()" class="hidden px-6 py-3 rounded-full bg-white hover:bg-stone-100 border border-[#e7cdd2] font-extrabold text-sm">إلغاء</button>
                         </div>
                     </div>
@@ -1909,7 +1915,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             scheduleCloudPush();
         }
 
-        let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', dashTab: 'overview', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, adminEntity: 'vehicles', adminSearch: '' };
+        let state = { role: null, userName: '', supervisorUsername: '', tab: 'trips', dashTab: 'overview', points: [{ branch: '', km: '', est: true }], kpiMode: 'month', dayMode: 'day', hub: '', editingTripId: null, returnToImportReport: false, adminEntity: 'vehicles', adminSearch: '' };
 
         // ==================== رصد الـ 120 رحلة المستخرجة من شيت الإكسيل (1-12.xlsx) بتاريخ 2026-12-01 ====================
         const DEFAULT_DATE_1_12 = '2026-12-01';
@@ -2794,10 +2800,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         function isGpsWorkbook(wb) {
             for (const sName of wb.SheetNames) {
                 const aoa = sheetToAoaSmart(wb.Sheets[sName]);
-                const flatText = aoa.slice(0, 6).flat().join(' ');
-                if (flatText.includes('Daily Trip Summary Report') || flatText.includes('Total Distance Travelled') || flatText.includes('Vehicle Plate Number')) {
-                    return true;
-                }
+                const flatText = aoa.slice(0, 8).flat().join(' ');
+                const hasGpsMarker = flatText.includes('Daily Trip Summary Report') || flatText.includes('Total Distance Travelled');
+                const hasRouteCol = ['ترتيب المحلات', 'خط السير', 'الوجهة', 'الوجهات', 'الفرع', 'الفروع', 'Route', 'Destination', 'Branch'].some((k) => normQ(flatText).includes(normQ(k)));
+                if (hasGpsMarker && !hasRouteCol) return true;
+                if (flatText.includes('Vehicle Plate Number') && flatText.includes('Total Distance') && !hasRouteCol) return true;
             }
             return false;
         }
@@ -3106,19 +3113,164 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const cleaned = String(branchRaw || '').replace(/\s+/g, ' ').trim();
             if (!cleaned) return [];
             return cleaned
-                .split(/\s*[\/+*←=]+\s*/)
+                .split(/\s*(?:[\/+*←=،,\\|]| - |\n)+\s*/)
                 .map((s) => s.replace(/^(?:[حغ](?:\s*[+.]\s*|\s+))+/, '').trim())
-                .filter((s) => s && !['ح', 'غ'].includes(s));
+                .filter((s) => s && !['ح', 'غ', '-', '—'].includes(s));
         }
 
-        function parseSheetRowsSmart(ws, sheetName) {
+        function colMatchesKeywords(text, keywords) {
+            const nt = normQ(text);
+            if (!nt) return false;
+            return keywords.some((kw) => {
+                const nk = normQ(kw);
+                return nk && (nt === nk || nt.includes(nk));
+            });
+        }
+
+        function editDistAr(a, b) {
+            const m = a.length, n = b.length;
+            if (!m) return n;
+            if (!n) return m;
+            let prev = Array.from({ length: n + 1 }, (_, j) => j);
+            for (let i = 1; i <= m; i++) {
+                const curr = [i];
+                for (let j = 1; j <= n; j++) {
+                    curr[j] = a[i - 1] === b[j - 1]
+                        ? prev[j - 1]
+                        : 1 + Math.min(prev[j - 1], prev[j], curr[j - 1]);
+                }
+                prev = curr;
+            }
+            return prev[n];
+        }
+
+        const HEADER_ALIASES = {
+            plate: ['رقم السيارة', 'رقم السياره', 'رقم اللوحة', 'رقم اللوحه', 'اللوحة', 'اللوحه', 'رقم العربية', 'رقم العربيه', 'العربية', 'العربيه', 'عربية', 'عربيه', 'المركبة', 'لوحة السيارة', 'السيارة', 'السياره', 'سيارة', 'سياره', 'vehicle plate number', 'vehicle plate', 'plate number', 'plate no', 'plate', 'car no', 'truck no', 'car', 'truck', 'vehicle'],
+            code: ['كود السيارة', 'كود السياره', 'كود العربية', 'كود العربيه', 'كود المركبة', 'رقم العربة', 'vehicle code', 'car code', 'truck code', 'veh code', 'الكود', 'كود', 'code'],
+            driver: ['اسم السائق', 'اسم السواق', 'السائق', 'السواق', 'سائق', 'سواق', 'المندوب', 'مندوب', 'قائد السيارة', 'قائد المركبة', 'سائق السيارة', 'driver name', 'assigned driver', 'driver', 'chauffeur', 'employee', 'emp name'],
+            driverCode: ['كود السائق', 'كود السواق', 'رقم السائق', 'رقم السواق', 'كود المندوب', 'driver code', 'driver id', 'emp code', 'emp id'],
+            route: ['ترتيب المحلات', 'خط السير / الوجهة', 'خط السير', 'خط اليسر', 'خط التوزيع', 'الخط', 'المسار', 'مسار', 'الوجهات', 'الوجهة', 'وجهة', 'الفروع', 'الفرع', 'فرع', 'فروع', 'المحلات', 'المحل', 'محل', 'محلات', 'نقطة التوزيع', 'نقاط التوزيع', 'نقطة', 'النقاط', 'تفاصيل الرحلة', 'بيان الرحلة', 'الرحلة', 'بيان', 'route', 'branches', 'branch', 'destinations', 'destination', 'stops', 'stop', 'stores', 'store', 'locations', 'location', 'shops', 'shop', 'itinerary', ' خط'],
+            km: ['إجمالي كم', 'اجمالي كم', 'إجمالي المسافة', 'اجمالي المسافة', 'total distance gps', 'total distance travelled', 'total distance', 'distance', 'mileage', 'odometer', 'المسافة', 'مسافة', 'الكيلومترات', 'كيلومترات', 'كيلومتر', 'كيلو', 'كم', 'kms', 'km'],
+            date: ['تاريخ الرحلة', 'التاريخ', 'تاريخ', 'اليوم', 'trip date', 'date', 'day'],
+            source: ['موقع الخروج', 'نقطة الانطلاق', 'المصدر', 'مصدر', 'المصنع', 'مصنع', 'المخزن', 'مخزن', 'جهة التحميل', 'خروج من', 'source', 'factory', 'origin', 'depot', 'warehouse', 'from'],
+            op: ['نوع التشغيل', 'التشغيل', 'تشغيل', 'الجهة', 'نوع الرحلة', 'العملية', 'الحركة', 'النشاط', 'operation', 'op type', 'party', 'trip type', 'activity'],
+            start: ['مواعيد الخروج', 'وقت الانطلاق', 'وقت الخروج', 'ميعاد الخروج', 'ساعة الخروج', 'بداية الرحلة', 'من الساعة', 'خروج', 'start time', 'departure', 'out time', 'start'],
+            end: ['وقت العودة', 'وقت الانتهاء', 'ميعاد العودة', 'ساعة العودة', 'العودة', 'نهاية الرحلة', 'إلى الساعة', 'دخول', 'end time', 'return time', 'arrival', 'in time', 'end'],
+            region: ['المنطقة', 'منطقة', 'المحافظة', 'محافظة', 'region', 'area', 'zone'],
+            notes: ['ملاحظات', 'ملاحظة', 'بيان إضافي', 'تعليق', 'notes', 'note', 'remarks', 'comment', 'comments'],
+            vehType: ['نوع السيارة', 'نوع العربية', 'نوع المركبة', 'الماركة', 'vehicle type', 'car type', 'truck type'],
+            costPerKm: ['تكلفة الكيلومتر', 'سعر الكيلو', 'سعر الكم', 'cost per km', 'rate'],
+            door: ['باب التحميل', 'الباب', 'door', 'gate']
+        };
+
+        function isLikelyDriverCell(val) {
+            const s = String(val ?? '').trim();
+            if (!s || s.length < 2) return false;
+            return !!matchDriverSmart(s);
+        }
+        function isLikelyVehicleCell(val) {
+            const s = String(val ?? '').trim();
+            if (!s || s.length < 1) return false;
+            return !!matchVehicleSmart(s, s);
+        }
+        function isLikelyBranchCell(val) {
+            const s = String(val ?? '').trim();
+            if (!s || s.length < 2) return false;
+            const stops = cleanRouteStops(s);
+            if (!stops.length) return false;
+            return stops.some((st) => {
+                const sn = normQ(st);
+                if (sn.length < 3) return false;
+                return DATA.branches.some((b) => {
+                    const bn = normQ(b.name);
+                    return bn === sn || (bn.length >= 3 && (bn.includes(sn) || sn.includes(bn)));
+                });
+            });
+        }
+        function isLikelyDateCell(val) {
+            if (typeof val === 'number' && val > 40000 && val < 60000) return true;
+            return !!extractDateFromText(val);
+        }
+        function isLikelyTimeCell(val) {
+            if (typeof val === 'number' && val > 0 && val < 1) return true;
+            return /^\d{1,2}:\d{2}/.test(String(val ?? '').trim());
+        }
+        function isLikelyKmCell(val) {
+            if (val === '' || val === null || val === undefined) return false;
+            const n = parseNumSmart(val);
+            return Number.isFinite(n) && n >= 0 && n <= 2000;
+        }
+
+        function detectColsByContent(aoa) {
+            const maxCols = aoa.reduce((m, r) => Math.max(m, (r || []).length), 0);
+            const sampleRows = aoa.slice(0, Math.min(aoa.length, 150));
+            const scores = Array.from({ length: maxCols }, () => ({
+                driver: 0, plate: 0, code: 0, route: 0, date: 0, time: 0, km: 0, nonEmpty: 0
+            }));
+            sampleRows.forEach((row) => {
+                for (let c = 0; c < maxCols; c++) {
+                    const v = row[c];
+                    const s = String(v ?? '').trim();
+                    if (!s) continue;
+                    scores[c].nonEmpty++;
+                    if (isLikelyDateCell(v)) scores[c].date++;
+                    else if (isLikelyTimeCell(v)) scores[c].time++;
+                    if (isLikelyBranchCell(s)) scores[c].route++;
+                    if (isLikelyDriverCell(s)) scores[c].driver++;
+                    if (isLikelyVehicleCell(s)) {
+                        const isPureNum = /^\d{1,4}$/.test(normalizeDigits(s).trim());
+                        if (isPureNum) scores[c].code++;
+                        else scores[c].plate++;
+                    }
+                    if (isLikelyKmCell(v)) scores[c].km++;
+                }
+            });
+            const pickBest = (field, used, minCount = 1) => {
+                let bestC = -1, bestS = minCount - 1;
+                scores.forEach((sc, c) => {
+                    if (used.has(c)) return;
+                    if (sc[field] > bestS) { bestS = sc[field]; bestC = c; }
+                });
+                if (bestC >= 0) used.add(bestC);
+                return bestC;
+            };
+            const used = new Set();
+            const cols = {
+                plate: -1, code: -1, driver: -1, driverCode: -1, route: -1, km: -1,
+                date: -1, source: -1, op: -1, start: -1, end: -1, region: -1,
+                notes: -1, vehType: -1, costPerKm: -1, door: -1
+            };
+            cols.date = pickBest('date', used, 1);
+            cols.route = pickBest('route', used, 1);
+            cols.driver = pickBest('driver', used, 1);
+            cols.plate = pickBest('plate', used, 1);
+            cols.code = pickBest('code', used, 1);
+            cols.start = pickBest('time', used, 1);
+            cols.end = pickBest('time', used, 1);
+            cols.km = pickBest('km', used, 2);
+            // Must find at least one meaningful column (route, driver, plate, or code)
+            if (cols.route < 0 && cols.driver < 0 && cols.plate < 0 && cols.code < 0) return null;
+            // Find first row that actually looks like data
+            let startRow = 0;
+            for (let r = 0; r < aoa.length; r++) {
+                const row = aoa[r] || [];
+                const hits = (cols.route >= 0 && isLikelyBranchCell(row[cols.route]) ? 1 : 0)
+                    + (cols.driver >= 0 && isLikelyDriverCell(row[cols.driver]) ? 1 : 0)
+                    + (cols.plate >= 0 && isLikelyVehicleCell(row[cols.plate]) ? 1 : 0)
+                    + (cols.code >= 0 && isLikelyVehicleCell(row[cols.code]) ? 1 : 0);
+                if (hits >= 1) { startRow = r; break; }
+            }
+            return { cols, startRow, headers: [], byContent: true };
+        }
+
+        function parseSheetRowsSmart(ws, sheetName, fallbackFileName = '') {
             const aoa = sheetToAoaSmart(ws);
             if (!aoa || !aoa.length) return null;
 
-            // Detect title date from first 3 rows (e.g. "خطه تحميل السيارات يوم الخميس 17/12/2026" or Excel date serial)
+            // Detect title date from first 6 rows or filename
             let sheetDate = '';
-            for (let r = 0; r < Math.min(3, aoa.length); r++) {
-                for (let c = 0; c < Math.min(6, (aoa[r] || []).length); c++) {
+            for (let r = 0; r < Math.min(6, aoa.length); r++) {
+                for (let c = 0; c < Math.min(10, (aoa[r] || []).length); c++) {
                     const cell = aoa[r][c];
                     if (typeof cell === 'number' && cell > 40000 && cell < 60000) {
                         sheetDate = parseExcelDateVal(cell);
@@ -3129,82 +3281,160 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 }
                 if (sheetDate) break;
             }
+            if (!sheetDate && sheetName) sheetDate = extractDateFromText(sheetName);
+            if (!sheetDate && fallbackFileName) sheetDate = extractDateFromText(fallbackFileName);
 
-            // Detect real header row within first 15 rows (more flexible across Excel formats)
-            const headerKeywords = [
-                'رقم السيارة', 'رقم السياره', 'السيارة', 'السياره', 'كود السيارة', 'كود السياره', 'Vehicle Code', 'Vehicle Plate', 'لوحة', 'لوحه',
-                'ترتيب المحلات', 'خط السير', 'المسار', 'الخط', 'الوجهة', 'الوجهات', 'الفرع', 'الفروع', 'المحل', 'المحلات', 'Route', 'Branch', 'Destination',
-                'اسم السائق', 'السائق', 'سائق', 'Driver'
-            ];
+            // Scan up to 60 rows (or entire sheet if smaller) for header row, supporting 2-row merged/stacked headers
+            const allHeaderGroups = Object.keys(HEADER_ALIASES);
+            const scanLimit = Math.min(60, aoa.length);
             let headerIdx = -1;
+            let headerRowsUsed = 1;
             let bestScore = 0;
-            for (let r = 0; r < Math.min(15, aoa.length); r++) {
-                const rowCells = (aoa[r] || []).map((x) => normQ(x));
+
+            const scoreHeaderArr = (arr) => {
+                const cells = arr.map((x) => normQ(x));
                 let score = 0;
-                headerKeywords.forEach((kw) => {
-                    const nkw = normQ(kw);
-                    if (rowCells.some((c) => c && (c === nkw || c.includes(nkw)))) score++;
+                const matchedGroups = new Set();
+                allHeaderGroups.forEach((grp) => {
+                    if (colMatchesKeywords(cells.join(' | '), HEADER_ALIASES[grp])) {
+                        // check cell-level match to avoid false cross-cell hits
+                        if (cells.some((c) => c && HEADER_ALIASES[grp].some((kw) => {
+                            const nk = normQ(kw);
+                            return nk && (c === nk || (nk.length >= 3 && c.includes(nk)));
+                        }))) {
+                            score++;
+                            matchedGroups.add(grp);
+                        }
+                    }
                 });
-                if (score >= 2 && score > bestScore) {
-                    bestScore = score;
+                return { score, matchedGroups };
+            };
+
+            for (let r = 0; r < scanLimit; r++) {
+                const row1 = (aoa[r] || []).map((x) => String(x ?? '').trim());
+                const nonEmpty1 = row1.filter(Boolean).length;
+                if (nonEmpty1 < 2) continue;
+                const s1 = scoreHeaderArr(row1);
+                if (s1.score >= 2 && s1.score > bestScore) {
+                    bestScore = s1.score;
                     headerIdx = r;
+                    headerRowsUsed = 1;
+                }
+                if (r + 1 < scanLimit) {
+                    const row2 = (aoa[r + 1] || []).map((x) => String(x ?? '').trim());
+                    const maxLen = Math.max(row1.length, row2.length);
+                    const merged = Array.from({ length: maxLen }, (_, ci) => `${row1[ci] || ''} ${row2[ci] || ''}`.trim());
+                    const s2 = scoreHeaderArr(merged);
+                    if (s2.score >= 3 && s2.score > bestScore + 1) {
+                        bestScore = s2.score;
+                        headerIdx = r;
+                        headerRowsUsed = 2;
+                    }
                 }
             }
-            if (headerIdx === -1) return null;
 
-            const headers = (aoa[headerIdx] || []).map((h) => String(h ?? '').trim());
-            const findCol = (aliases) => {
-                for (const al of aliases) {
-                    const na = normQ(al);
-                    const exact = headers.findIndex((h) => normQ(h) === na);
-                    if (exact >= 0) return exact;
-                }
-                for (const al of aliases) {
-                    const na = normQ(al);
-                    const part = headers.findIndex((h) => normQ(h).includes(na));
-                    if (part >= 0) return part;
-                }
-                return -1;
-            };
+            let headers = [];
+            let cols = null;
+            let dataStartRow = 0;
+            let byContent = false;
 
-            const cols = {
-                plate: findCol(['رقم السيارة', 'رقم السياره', 'اللوحة', 'Vehicle Plate Number', 'Plate', 'السيارة']),
-                code: findCol(['كود السيارة', 'كود السياره', 'Vehicle Code', 'الكود', 'كود']),
-                driver: findCol(['اسم السائق', 'السائق', 'Driver Name', 'Driver']),
-                route: findCol(['ترتيب المحلات', 'خط السير / الوجهة', 'خط السير', 'خط اليسر', 'الوجهات', 'الوجهة', 'الفرع', 'المحل', 'Route', 'Branch', 'Destination']),
-                km: findCol(['إجمالي كم', 'إجمالي المسافة', 'Total Distance  GPS', 'Total Distance', 'كم', 'المسافة', 'الكيلومترات', 'Distance', 'KM']),
-                date: findCol(['التاريخ', 'تاريخ الرحلة', 'Date']),
-                source: findCol(['المصدر', 'موقع الخروج', 'المصنع', 'Source', 'Factory']),
-                op: findCol(['نوع التشغيل', 'التشغيل', 'الجهة', 'Operation', 'Party']),
-                start: findCol(['مواعيد الخروج', 'وقت الانطلاق', 'وقت الخروج', 'Start Time']),
-                end: findCol(['وقت العودة', 'وقت الانتهاء', 'End Time']),
-                region: findCol(['المنطقة', 'Region']),
-                notes: findCol(['ملاحظات', 'Notes']),
-                vehType: findCol(['نوع السيارة', 'Vehicle Type']),
-                costPerKm: findCol(['تكلفة الكيلومتر', 'سعر الكيلو']),
-                door: findCol(['باب التحميل'])
-            };
+            if (headerIdx >= 0) {
+                const row1 = (aoa[headerIdx] || []).map((h) => String(h ?? '').trim());
+                if (headerRowsUsed === 2 && headerIdx + 1 < aoa.length) {
+                    const row2 = (aoa[headerIdx + 1] || []).map((h) => String(h ?? '').trim());
+                    const maxLen = Math.max(row1.length, row2.length);
+                    headers = Array.from({ length: maxLen }, (_, ci) => `${row1[ci] || ''} ${row2[ci] || ''}`.trim());
+                } else {
+                    headers = row1;
+                }
+                const usedCols = new Set();
+                const findCol = (aliases, opts = {}) => {
+                    const excl = (opts.exclude || []).map(normQ);
+                    const okHeader = (h, idx) => {
+                        if (usedCols.has(idx) && !opts.allowReuse) return false;
+                        const nh = normQ(h);
+                        if (!nh) return false;
+                        if (excl.some((ex) => nh.includes(ex))) return false;
+                        return true;
+                    };
+                    for (const al of aliases) {
+                        const na = normQ(al);
+                        if (!na) continue;
+                        const exact = headers.findIndex((h, idx) => okHeader(h, idx) && normQ(h) === na);
+                        if (exact >= 0) { if (!opts.allowReuse) usedCols.add(exact); return exact; }
+                    }
+                    for (const al of aliases) {
+                        const na = normQ(al);
+                        if (!na) continue;
+                        const part = headers.findIndex((h, idx) => okHeader(h, idx) && normQ(h).includes(na));
+                        if (part >= 0) { if (!opts.allowReuse) usedCols.add(part); return part; }
+                    }
+                    return -1;
+                };
+
+                cols = {
+                    driverCode: findCol(HEADER_ALIASES.driverCode),
+                    driver: findCol(HEADER_ALIASES.driver, { exclude: ['كود السائق', 'كود السواق', 'رقم السائق'] }),
+                    vehType: findCol(HEADER_ALIASES.vehType),
+                    plate: findCol(HEADER_ALIASES.plate, { exclude: ['نوع السيارة', 'نوع العربية', 'نوع المركبة', 'كود', 'السائق', 'السواق', 'vehicle type', 'vehicle code'] }),
+                    code: findCol(HEADER_ALIASES.code, { exclude: ['السائق', 'السواق', 'المندوب', 'الفرع', 'driver', 'emp'] }),
+                    route: findCol(HEADER_ALIASES.route, { exclude: ['كود'] }),
+                    km: findCol(HEADER_ALIASES.km, { exclude: ['تكلفة', 'سعر', 'cost', 'rate'] }),
+                    date: findCol(HEADER_ALIASES.date),
+                    source: findCol(HEADER_ALIASES.source),
+                    op: findCol(HEADER_ALIASES.op, { exclude: ['نوع السيارة', 'نوع العربية', 'vehicle type'] }),
+                    start: findCol(HEADER_ALIASES.start),
+                    end: findCol(HEADER_ALIASES.end),
+                    region: findCol(HEADER_ALIASES.region),
+                    notes: findCol(HEADER_ALIASES.notes),
+                    costPerKm: findCol(HEADER_ALIASES.costPerKm),
+                    door: findCol(HEADER_ALIASES.door)
+                };
+                dataStartRow = headerIdx + headerRowsUsed;
+
+                // If header matched weakly and missed key columns (driver/plate/route), enrich from content scan!
+                if (cols.route < 0 || (cols.driver < 0 && cols.plate < 0 && cols.code < 0)) {
+                    const guessed = detectColsByContent(aoa.slice(dataStartRow));
+                    if (guessed) {
+                        if (cols.route < 0 && guessed.cols.route >= 0) cols.route = guessed.cols.route;
+                        if (cols.driver < 0 && guessed.cols.driver >= 0) cols.driver = guessed.cols.driver;
+                        if (cols.plate < 0 && guessed.cols.plate >= 0) cols.plate = guessed.cols.plate;
+                        if (cols.code < 0 && guessed.cols.code >= 0) cols.code = guessed.cols.code;
+                        if (cols.date < 0 && guessed.cols.date >= 0) cols.date = guessed.cols.date;
+                        if (cols.km < 0 && guessed.cols.km >= 0) cols.km = guessed.cols.km;
+                    }
+                }
+            } else {
+                // Full content-based fallback when no header keywords matched!
+                const guessed = detectColsByContent(aoa);
+                if (!guessed) return null;
+                cols = guessed.cols;
+                dataStartRow = guessed.startRow;
+                byContent = true;
+            }
 
             const rows = [];
-            for (let r = headerIdx + 1; r < aoa.length; r++) {
+            for (let r = dataStartRow; r < aoa.length; r++) {
                 const row = aoa[r] || [];
                 const get = (ci) => (ci >= 0 && row[ci] !== undefined && row[ci] !== null ? row[ci] : '');
                 const plateRaw = String(get(cols.plate)).trim();
                 const codeRaw = String(get(cols.code)).trim();
                 const driverRaw = String(get(cols.driver)).trim();
+                const driverCodeRaw = String(get(cols.driverCode)).trim();
                 const routeRaw = String(get(cols.route)).trim();
-                if (!plateRaw && !codeRaw && !driverRaw && !routeRaw) continue;
-                if (normQ(plateRaw) === 'total' || normQ(plateRaw) === 'الاجمالي') continue;
+                if (!plateRaw && !codeRaw && !driverRaw && !driverCodeRaw && !routeRaw) continue;
+                const pNorm = normQ(plateRaw), rNorm = normQ(routeRaw), dNorm = normQ(driverRaw);
+                if (['total', 'الاجمالي', 'اجمالي', 'المجموع'].includes(pNorm) || ['total', 'الاجمالي', 'اجمالي', 'المجموع'].includes(dNorm) || ['total', 'الاجمالي', 'اجمالي', 'المجموع'].includes(rNorm)) continue;
                 // Skip repeated header rows inside long sheets
-                if (normQ(plateRaw) === normQ('رقم السيارة') || normQ(routeRaw) === normQ('ترتيب المحلات')) continue;
+                if (pNorm === normQ('رقم السيارة') || rNorm === normQ('ترتيب المحلات') || dNorm === normQ('اسم السائق') || dNorm === normQ('اسم السواق')) continue;
 
                 rows.push({
                     plateRaw,
                     codeRaw,
                     driverRaw,
+                    driverCodeRaw,
                     routeRaw,
                     kmRaw: get(cols.km),
-                    // سجل صادر من البرنامج: الكيلومترات فيه شاملة العودة
                     ownLog: headers.some((h) => normQ(h) === normQ('المشرف المسجل')),
                     dateRaw: get(cols.date),
                     sourceRaw: String(get(cols.source)).trim(),
@@ -3221,13 +3451,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
 
             if (!rows.length) return null;
-            return { sheetName, sheetDate, rows };
+            return { sheetName, sheetDate, rows, byContent };
         }
 
         function matchVehicleSmart(plateRaw, codeRaw) {
-            const codeClean = String(codeRaw || '').replace(/[^\d٠-٩]/g, '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-            if (codeClean) {
-                const byCode = DATA.vehicles.find((v) => String(v.code || '') === codeClean);
+            const rawCodeClean = normalizeDigits(codeRaw).replace(/[^\d]/g, '');
+            if (rawCodeClean) {
+                const byCode = DATA.vehicles.find((v) => v.code !== null && v.code !== undefined && String(v.code).trim() === rawCodeClean);
                 if (byCode) return byCode;
             }
             const pNorm = normQ(plateRaw);
@@ -3242,28 +3472,73 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     const vl = extractPlateLetters(v.plate);
                     if (vd !== pDigits) return false;
                     if (!pLetters) return true;
-                    return vl.includes(pLetters) || pLetters.includes(vl);
+                    return vl === pLetters || vl.includes(pLetters) || pLetters.includes(vl) || vl.split('').sort().join('') === pLetters.split('').sort().join('');
                 });
                 if (byDigitsAndLetters) return byDigitsAndLetters;
+                // Unique digits-only fallback (e.g. sheet has "5271" without letters)
+                if (pDigits.length >= 3) {
+                    const digitHits = DATA.vehicles.filter((v) => extractPlateDigits(v.plate) === pDigits);
+                    if (digitHits.length === 1) return digitHits[0];
+                }
             }
-            return pNorm.length >= 3
-                ? DATA.vehicles.find((v) => normQ(v.plate).includes(pNorm) || pNorm.includes(normQ(v.plate)))
-                : null;
+            if (pNorm.length >= 3) {
+                const subHits = DATA.vehicles.filter((v) => normQ(v.plate).includes(pNorm) || pNorm.includes(normQ(v.plate)));
+                if (subHits.length === 1) return subHits[0];
+            }
+            return null;
         }
 
-        function matchDriverSmart(driverRaw) {
-            const dNorm = normQ(driverRaw);
+        function matchDriverSmart(driverRaw, driverCodeRaw) {
+            const cClean = normalizeDigits(driverCodeRaw || '').replace(/[^\d]/g, '');
+            if (cClean) {
+                const byCode = DATA.drivers.find((d) => String(d.code).trim() === cClean);
+                if (byCode) return byCode;
+            }
+            const rawStr = String(driverRaw ?? '').trim();
+            if (!rawStr) return null;
+            const dDigits = normalizeDigits(rawStr).replace(/[^\d]/g, '');
+            if (dDigits && /^\d+$/.test(normalizeDigits(rawStr).trim())) {
+                const byCode = DATA.drivers.find((d) => String(d.code).trim() === dDigits);
+                if (byCode) return byCode;
+            }
+            const dNorm = normQ(rawStr);
             if (!dNorm) return null;
-            const exact = DATA.drivers.find((d) => normQ(d.name) === dNorm || String(d.code) === String(driverRaw).trim());
+            const exact = DATA.drivers.find((d) => normQ(d.name) === dNorm || String(d.code) === rawStr);
             if (exact) return exact;
-            // الاسم الناقص يُقبل فقط لو يطابق سائقاً واحداً
-            const fNorm = normQ(String(driverRaw).split('/')[0]);
-            if (fNorm.length < 3) return null;
-            const hits = DATA.drivers.filter((d) => normQ(d.name).includes(fNorm) || fNorm.includes(normQ(d.name)));
-            return hits.length === 1 ? hits[0] : null;
+            // Unique partial match
+            const fNorm = normQ(rawStr.split('/')[0]);
+            if (fNorm.length >= 3) {
+                const hits = DATA.drivers.filter((d) => normQ(d.name).includes(fNorm) || fNorm.includes(normQ(d.name)));
+                if (hits.length === 1) return hits[0];
+            }
+            // Token-based match (e.g., "احمد شاهين" matches "ماهر سيد احمد شاهين" uniquely)
+            const tokens = rawStr.split(/[\s\/\-_]+/).map((t) => normQ(t)).filter((t) => t.length >= 2);
+            if (tokens.length >= 2) {
+                const tokHits = DATA.drivers.filter((d) => {
+                    const dn = normQ(d.name);
+                    return tokens.every((tk) => dn.includes(tk));
+                });
+                if (tokHits.length === 1) return tokHits[0];
+            }
+            // Fuzzy edit distance fallback for minor Arabic spelling typos (must be uniquely best)
+            if (dNorm.length >= 5) {
+                let best = null, bestD = Infinity, tie = false;
+                const maxAllowed = dNorm.length >= 10 ? 2 : 1;
+                for (const d of DATA.drivers) {
+                    const dn = normQ(d.name);
+                    if (Math.abs(dn.length - dNorm.length) > maxAllowed) continue;
+                    const dist = editDistAr(dNorm, dn);
+                    if (dist <= maxAllowed) {
+                        if (dist < bestD) { bestD = dist; best = d; tie = false; }
+                        else if (dist === bestD) tie = true;
+                    }
+                }
+                if (best && !tie) return best;
+            }
+            return null;
         }
 
-        function executeImportParsedSheets(selectedSheets, fileName, options = {}) {
+                function executeImportParsedSheets(selectedSheets, fileName, options = {}) {
             let added = 0;
             let skippedDup = 0;
             let skippedUnmatchedStops = 0;
@@ -3283,7 +3558,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                     const totalKm = kmVal > 0 ? round2(kmVal) : 0;
 
                     const matchedVeh = matchVehicleSmart(r.plateRaw, r.codeRaw);
-                    const matchedDrv = matchDriverSmart(r.driverRaw);
+                    const matchedDrv = matchDriverSmart(r.driverRaw, r.driverCodeRaw);
 
                     const parsedRowDate = r.dateRaw ? parseExcelDateVal(r.dateRaw) : fallbackDate;
                     const invalidDateRaw = !!(r.dateRaw && !parsedRowDate);
@@ -3426,31 +3701,24 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                             if (stopName && stopName !== 'غير محدد') rowUnmatchedStops.push(stopName);
                         }
                     });
-                    if (!matchedStops.length) {
-                        skippedEmptyRows++;
-                        skippedRowsList.push({
-                            sheetName: sh.sheetName,
-                            rowNum: idx + 1,
-                            date: dateStr,
-                            driver: r.driverRaw || (matchedDrv ? matchedDrv.name : 'غير محدد'),
-                            plate: matchedVeh ? matchedVeh.plate : (r.plateRaw || (r.codeRaw ? 'كود ' + r.codeRaw : 'غير محدد')),
-                            rawRoute: r.routeRaw || rawStops.join(' / ')
-                        });
-                        return;
-                    }
+                    // لا تُسقِط أي رحلة: لو لم تتطابق الوجهات مع القاعدة، أنزلها بالرحلات كما هي وعلّمها للمراجعة والتعديل
+                    const hasUnmatchedOnly = matchedStops.length === 0;
+                    const stopsToSave = hasUnmatchedOnly
+                        ? rawStops.map((nm) => ({ name: nm || 'غير محدد', unmatched: true }))
+                        : matchedStops.map((b) => ({ name: b.name, unmatched: false }));
 
                     let accKm = 0;
                     let prevLoc = sourceByName(srcStr) || null;
                     let prevLocName = srcStr;
-                    const points = matchedStops.map((matchedBranch, si) => {
-                        const targetBranch = matchedBranch.name;
+                    const points = stopsToSave.map((stopObj, si) => {
+                        const targetBranch = stopObj.name;
                         let pKm = 0;
                         if (totalKm > 0) {
-                            pKm = si === matchedStops.length - 1
+                            pKm = si === stopsToSave.length - 1
                                 ? round2(Math.max(0, totalKm - accKm))
-                                : round2(totalKm / matchedStops.length);
+                                : round2(totalKm / stopsToSave.length);
                             accKm = round2(accKm + pKm);
-                        } else {
+                        } else if (!stopObj.unmatched) {
                             // Calculate estimated distance automatically from source/previous branch when Excel has no km column
                             const savedLeg = targetBranch ? getLeg(prevLocName, targetBranch) : null;
                             const here = locOf(targetBranch);
@@ -3464,7 +3732,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                                 pKm = 0;
                             }
                         }
-                        prevLoc = locOf(targetBranch) || null;
+                        prevLoc = stopObj.unmatched ? null : (locOf(targetBranch) || null);
                         prevLocName = targetBranch;
                         return { branch: targetBranch, km: pKm };
                     });
@@ -3567,8 +3835,11 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         missing.push(zeroNames.length ? `مسافة ناقصة (${zeroNames.join('، ')})` : 'إجمالي الكيلومترات 0');
                         tags.push('km');
                     }
-                    if (rowUnmatchedStops.length) {
-                        missing.push(`وجهات غير مسجلة تم تجاهلها: ${rowUnmatchedStops.join('، ')}`);
+                    if (hasUnmatchedOnly) {
+                        missing.push(`وجهات غير مسجلة بالقاعدة (اختر الفرع الصحيح): ${rowUnmatchedStops.length ? rowUnmatchedStops.join('، ') : (r.routeRaw || 'غير محدد')}`);
+                        tags.push('unmatched');
+                    } else if (rowUnmatchedStops.length) {
+                        missing.push(`وجهات غير مسجلة لم تُطابق: ${rowUnmatchedStops.join('، ')}`);
                         tags.push('unmatched');
                     }
                     if (missing.length) {
@@ -3618,15 +3889,65 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
         }
 
+        const IMPORT_REPORT_KEY = 'elabd_last_import_report_v1';
         let lastImportReport = null;
         let importReportFilter = 'all';
+        try {
+            const savedRep = JSON.parse(localStorage.getItem(IMPORT_REPORT_KEY) || 'null');
+            if (savedRep && Array.isArray(savedRep.incompleteItems)) lastImportReport = savedRep;
+        } catch (e) {}
+
+        function saveImportReportState() {
+            try {
+                if (lastImportReport) localStorage.setItem(IMPORT_REPORT_KEY, JSON.stringify(lastImportReport));
+                else localStorage.removeItem(IMPORT_REPORT_KEY);
+            } catch (e) {}
+            updateImportReportPill();
+        }
+
+        function updateImportReportPill() {
+            const pill = $('import-report-pill');
+            const cnt = $('import-report-pill-count');
+            if (!pill || !cnt) return;
+            const unresolved = (lastImportReport && Array.isArray(lastImportReport.incompleteItems))
+                ? lastImportReport.incompleteItems.filter((x) => !x.resolved).length
+                : 0;
+            const skpLen = (lastImportReport && Array.isArray(lastImportReport.skippedRowsList))
+                ? lastImportReport.skippedRowsList.length
+                : 0;
+            const total = unresolved + skpLen;
+            cnt.textContent = total;
+            pill.classList.toggle('hidden', total <= 0);
+        }
+
+        function syncBackToImportButtons() {
+            const show = !!(state.returnToImportReport && lastImportReport);
+            const b1 = $('back-to-import-report-btn');
+            const b2 = $('back-to-import-report-btn2');
+            if (b1) b1.classList.toggle('hidden', !show);
+            if (b2) b2.classList.toggle('hidden', !show);
+        }
 
         function openImportReportModal(report) {
-            lastImportReport = report;
-            importReportFilter = 'all';
+            if (report) {
+                lastImportReport = report;
+                importReportFilter = 'all';
+                saveImportReportState();
+            }
+            if (!lastImportReport) return;
             const modal = $('import-report-modal');
             if (!modal) return;
-            $('import-report-sub').textContent = `الملف: ${report.fileName || ''} — راجع الرحلات التالية لاستكمال بياناتها الناقصة يدوياً`;
+            $('import-report-sub').textContent = `الملف: ${lastImportReport.fileName || ''} — اضغط «إكمال يدوي» لتعديل أي رحلة وستعود للقائمة تلقائياً`;
+            renderImportReportModal();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function reopenImportReportModal() {
+            if (!lastImportReport) { showToast('لا توجد قائمة نواقص محفوظة حالياً', 'info'); return; }
+            const modal = $('import-report-modal');
+            if (!modal) return;
+            $('import-report-sub').textContent = `الملف: ${lastImportReport.fileName || ''} — اضغط «إكمال يدوي» لتعديل أي رحلة وستعود للقائمة تلقائياً`;
             renderImportReportModal();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -3637,6 +3958,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            updateImportReportPill();
+        }
+
+        function clearSavedImportReport() {
+            openConfirm('مسح قائمة النواقص', 'سيتم إغلاق القائمة ومسح تذكير البيانات الناقصة (لن تُحذف أي رحلة من قاعدة البيانات). هل تريد المتابعة؟', () => {
+                lastImportReport = null;
+                state.returnToImportReport = false;
+                saveImportReportState();
+                syncBackToImportButtons();
+                closeImportReportModal();
+                showToast('تم مسح قائمة النواقص', 'info');
+            });
         }
 
         function setImportReportFilter(f) {
@@ -3645,42 +3978,110 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function openTripFromImportReport(tripId) {
+            if (!trips.some((t) => t.id === tripId)) {
+                showToast('لم يتم العثور على هذه الرحلة — ربما تم حذفها', 'warn');
+                return;
+            }
+            state.returnToImportReport = true;
             closeImportReportModal();
             editTrip(tripId);
+            syncBackToImportButtons();
+        }
+
+        function returnToImportReport() {
+            state.returnToImportReport = false;
+            resetTripForm();
+            syncBackToImportButtons();
+            reopenImportReportModal();
+        }
+
+        function reconcileImportReportTrip(tripId) {
+            if (!lastImportReport || !Array.isArray(lastImportReport.incompleteItems)) return;
+            const item = lastImportReport.incompleteItems.find((x) => x.tripId === tripId);
+            if (!item) return;
+            const t = trips.find((x) => x.id === tripId);
+            if (!t) { item.resolved = true; item.missing = []; item.tags = []; saveImportReportState(); return; }
+
+            const missing = [];
+            const tags = [];
+            const hasDrv = t.driverCode && DATA.drivers.some((d) => String(d.code) === String(t.driverCode));
+            if (!hasDrv && (!t.driverName || normQ(t.driverName) === normQ('غير محدد'))) {
+                missing.push('السائق غير محدد');
+                tags.push('driver');
+            } else if (!hasDrv && t.driverCode !== 'MANUAL') {
+                // If user manually selected a valid driver name from DB or entered a valid rental/manual driver name keep it clean unless still matching "غير مسجل"
+                const nameMatch = DATA.drivers.find((d) => normQ(d.name) === normQ(t.driverName));
+                if (!nameMatch) {
+                    missing.push(`سائق غير مسجل بالقاعدة (${t.driverName})`);
+                    tags.push('driver');
+                }
+            }
+            const hasVeh = t.vehicleId && t.vehicleId !== 'RENTAL' && vehicleById(t.vehicleId);
+            const isValidRental = t.ownership === 'Rental' && t.plate && normQ(t.plate) !== normQ('غير محدد') && Number(t.dailyRate) > 0 && Number(t.days) > 0;
+            if (!hasVeh && !isValidRental) {
+                missing.push(normQ(t.plate) === normQ('غير محدد') ? 'السيارة غير محددة' : `سيارة غير مسجلة (${t.plate})`);
+                tags.push('vehicle');
+            }
+            if (!t.startTime) { missing.push('وقت الانطلاق ناقص'); tags.push('time'); }
+            if (!t.endTime) { missing.push('وقت العودة ناقص'); tags.push('endTime'); }
+            const pts = t.points || [];
+            const unmatchedStops = pts.filter((p) => !DATA.branches.some((b) => normQ(b.name) === normQ(p.branch)));
+            if (unmatchedStops.length) {
+                missing.push(`وجهات غير مسجلة بالقاعدة: ${unmatchedStops.map((p) => p.branch).join('، ')}`);
+                tags.push('unmatched');
+            }
+            const isRenDel = t.opType === 'توصيل طلبات' && t.ownership === 'Rental';
+            if (!isRenDel && (Number(t.totalKm) || 0) <= 0) {
+                missing.push('إجمالي الكيلومترات 0');
+                tags.push('km');
+            }
+
+            item.date = t.date;
+            item.driver = t.driverName;
+            item.plate = t.plate;
+            item.route = pts.map((p) => p.branch).join(' ← ');
+            item.missing = missing;
+            item.tags = tags;
+            item.resolved = missing.length === 0;
+            saveImportReportState();
         }
 
         function renderImportReportModal() {
             const r = lastImportReport;
             if (!r) return;
-            const inc = r.incompleteItems || [];
+            const allInc = r.incompleteItems || [];
+            const pendingInc = allInc.filter((x) => !x.resolved);
+            const resolvedInc = allInc.filter((x) => x.resolved);
             const skp = r.skippedRowsList || [];
             $('import-report-stats').innerHTML = `
                 <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-2">
                     <div class="text-lg font-extrabold text-emerald-700">${r.added}</div>
-                    <div class="text-[10px] font-bold text-emerald-800">رحلة مضافة</div>
+                    <div class="text-[10px] font-bold text-emerald-800">رحلة بالقاعدة</div>
                 </div>
                 <div class="rounded-2xl bg-amber-50 border border-amber-200 p-2">
-                    <div class="text-lg font-extrabold text-amber-700">${inc.length}</div>
-                    <div class="text-[10px] font-bold text-amber-800">رحلة ببيانات ناقصة</div>
+                    <div class="text-lg font-extrabold text-amber-700">${pendingInc.length}</div>
+                    <div class="text-[10px] font-bold text-amber-800">متبقية للمراجعة</div>
                 </div>
-                <div class="rounded-2xl bg-rose-50 border border-rose-200 p-2">
-                    <div class="text-lg font-extrabold text-rose-700">${r.skippedUnmatchedStops || 0}</div>
-                    <div class="text-[10px] font-bold text-rose-800">وجهة غير مسجلة</div>
+                <div class="rounded-2xl bg-sky-50 border border-sky-200 p-2">
+                    <div class="text-lg font-extrabold text-sky-700">${resolvedInc.length}</div>
+                    <div class="text-[10px] font-bold text-sky-800">تم إصلاحها</div>
                 </div>
                 <div class="rounded-2xl bg-stone-100 border border-stone-200 p-2">
                     <div class="text-lg font-extrabold text-stone-700">${skp.length}</div>
-                    <div class="text-[10px] font-bold text-stone-600">صف متخطى بالكامل</div>
+                    <div class="text-[10px] font-bold text-stone-600">صف متخطى</div>
                 </div>`;
 
             const filters = [
-                { id: 'all', label: `الكل (${inc.length})` },
-                { id: 'driver', label: `سائق (${inc.filter((x) => x.tags.includes('driver')).length})` },
-                { id: 'vehicle', label: `سيارة (${inc.filter((x) => x.tags.includes('vehicle')).length})` },
-                { id: 'endTime', label: `وقت عودة (${inc.filter((x) => x.tags.includes('endTime')).length})` },
-                { id: 'km', label: `مسافة (${inc.filter((x) => x.tags.includes('km')).length})` },
-                { id: 'unmatched', label: `وجهات متجاهَلة (${inc.filter((x) => x.tags.includes('unmatched')).length})` },
-                { id: 'skipped', label: `صفوف متخطاة (${skp.length})` }
+                { id: 'all', label: `المتبقية (${pendingInc.length})` },
+                { id: 'driver', label: `سائق (${pendingInc.filter((x) => x.tags.includes('driver')).length})` },
+                { id: 'vehicle', label: `سيارة (${pendingInc.filter((x) => x.tags.includes('vehicle')).length})` },
+                { id: 'endTime', label: `وقت عودة (${pendingInc.filter((x) => x.tags.includes('endTime')).length})` },
+                { id: 'km', label: `مسافة (${pendingInc.filter((x) => x.tags.includes('km')).length})` },
+                { id: 'unmatched', label: `وجهات غير مسجلة (${pendingInc.filter((x) => x.tags.includes('unmatched')).length})` },
+                { id: 'resolved', label: `✅ تم إصلاحها (${resolvedInc.length})` }
             ];
+            if (skp.length) filters.push({ id: 'skipped', label: `صفوف متخطاة (${skp.length})` });
+
             $('import-report-filters').innerHTML = filters.map((f) => {
                 const active = importReportFilter === f.id;
                 return `<button type="button" onclick="setImportReportFilter('${f.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold border transition ${active ? 'bg-[#4a1f2b] text-white border-[#4a1f2b]' : 'bg-white text-stone-700 border-[#f3d9de] hover:bg-[#fdf3f4]'}">${f.label}</button>`;
@@ -3689,20 +4090,24 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             const canEdit = can('trip:edit');
             const parts = [];
             if (importReportFilter !== 'skipped') {
-                const shown = importReportFilter === 'all' ? inc : inc.filter((x) => x.tags.includes(importReportFilter));
+                const shown = importReportFilter === 'resolved'
+                    ? resolvedInc
+                    : (importReportFilter === 'all' ? pendingInc : pendingInc.filter((x) => x.tags.includes(importReportFilter)));
                 shown.forEach((item) => {
                     parts.push(`
-                        <div class="rounded-2xl border border-[#f3d9de] bg-[#fffafb] p-3 space-y-1.5">
+                        <div class="rounded-2xl border ${item.resolved ? 'border-emerald-200 bg-emerald-50/40' : 'border-[#f3d9de] bg-[#fffafb]'} p-3 space-y-1.5">
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="text-xs font-extrabold text-[#4a1f2b]">
-                                    ${esc(item.sheetName)} · صف #${item.rowNum} · ${esc(item.date)}
+                                    ${item.resolved ? '✅ ' : ''}${esc(item.sheetName)} · صف #${item.rowNum} · ${esc(item.date)}
                                     <span class="font-bold text-stone-500">(${esc(item.plate)} — ${esc(item.driver)})</span>
                                 </div>
-                                ${canEdit ? `<button type="button" onclick="openTripFromImportReport('${esc(item.tripId)}')" class="px-3 py-1 rounded-full bg-[#4a1f2b] text-white hover:opacity-90 text-[11px] font-extrabold">✏️ إكمال يدوي</button>` : ''}
+                                ${canEdit ? `<button type="button" onclick="openTripFromImportReport('${esc(item.tripId)}')" class="px-3 py-1 rounded-full ${item.resolved ? 'bg-emerald-700' : 'bg-[#4a1f2b]'} text-white hover:opacity-90 text-[11px] font-extrabold">${item.resolved ? '✏️ تعديل' : '✏️ إكمال يدوي'}</button>` : ''}
                             </div>
                             <div class="text-[11px] text-stone-600 truncate" title="${esc(item.route)}">المسار: ${esc(item.route)}</div>
                             <div class="flex flex-wrap gap-1 pt-0.5">
-                                ${item.missing.map((m) => `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold">${esc(m)}</span>`).join('')}
+                                ${item.resolved
+                                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200 text-[10px] font-bold">✅ تم استكمال وتصحيح بيانات الرحلة</span>'
+                                    : item.missing.map((m) => `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold">${esc(m)}</span>`).join('')}
                             </div>
                         </div>`);
                 });
@@ -3719,10 +4124,13 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             }
             $('import-report-list').innerHTML = parts.length
                 ? parts.join('')
-                : '<div class="text-center text-xs text-stone-500 py-8">لا توجد عناصر ضمن هذا الفلتر</div>';
+                : (importReportFilter === 'all' && pendingInc.length === 0 && resolvedInc.length > 0
+                    ? '<div class="text-center text-xs text-emerald-700 font-extrabold py-8">🎉 أحسنت! تم استكمال جميع الرحلات الناقصة</div>'
+                    : '<div class="text-center text-xs text-stone-500 py-8">لا توجد عناصر ضمن هذا الفلتر</div>');
+            updateImportReportPill();
         }
 
-        function openSheetPicker(parsedSheets, fileName, options = {}) {
+                function openSheetPicker(parsedSheets, fileName, options = {}) {
             pendingRunsheetImport = { parsedSheets, fileName, options };
             // Pre-select the sheet with the latest detected date
             let defaultIdx = 0;
@@ -3987,24 +4395,32 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                         return;
                     }
 
+                    const skipExportTabs = ['ملخص الفروع', 'تفاصيل التوزيع', 'رسم السائقين', 'رسم المقارنة', 'المنحنى اليومي', 'أداء السيارات', 'الأسطول والإيجار'];
                     const hasMainLogSheet = wb.SheetNames.some((n) => normQ(n) === normQ('سجل الرحلات'));
                     const hasRsSheet = wb.SheetNames.some((n) => normQ(n) === 'rs');
-                    const candidateNames = hasMainLogSheet
+                    let candidateNames = hasMainLogSheet
                         ? wb.SheetNames.filter((n) => normQ(n) === normQ('سجل الرحلات'))
                         : (hasRsSheet
                             ? wb.SheetNames.filter((n) => normQ(n) === 'rs')
-                            : wb.SheetNames.filter((n) => !['ملخص الفروع', 'تفاصيل التوزيع', 'source', 'sheet1', 'sheet2', 'sheet3'].some((sk) => normQ(n) === normQ(sk))));
+                            : wb.SheetNames.filter((n) => !skipExportTabs.some((sk) => normQ(n) === normQ(sk))));
 
-                    const parsedSheets = candidateNames
-                        .map((sName) => parseSheetRowsSmart(wb.Sheets[sName], sName))
+                    let parsedSheets = candidateNames
+                        .map((sName) => parseSheetRowsSmart(wb.Sheets[sName], sName, file.name))
                         .filter(Boolean);
+
+                    // لو لم نجد بيانات في الأوراق المرشحة، افحص جميع أوراق الملف بالكامل بدون استثناء
+                    if (!parsedSheets.length) {
+                        parsedSheets = wb.SheetNames
+                            .map((sName) => parseSheetRowsSmart(wb.Sheets[sName], sName, file.name))
+                            .filter(Boolean);
+                    }
 
                     const importOpts = mode === 'first_order'
                         ? { forceSource: 'الشرابية', notePrefix: 'الطلب الأول' }
                         : {};
 
                     if (!parsedSheets.length) {
-                        showToast('لم يتم العثور على أعمدة بيانات صالحة (اسم السائق / رقم أو كود السيارة / الفرع أو خط السير)', 'warn');
+                        showToast('لم يتم العثور على أي بيانات رحلات قابلة للقراءة داخل أوراق ملف Excel', 'warn');
                     } else if (parsedSheets.length === 1) {
                         executeImportParsedSheets(parsedSheets, file.name, importOpts);
                     } else {
@@ -5226,7 +5642,15 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
 
         function cancelEdit() {
+            const goBackToReport = state.returnToImportReport && !!lastImportReport;
+            state.returnToImportReport = false;
             resetTripForm();
+            syncBackToImportButtons();
+            if (goBackToReport) {
+                reopenImportReportModal();
+                showToast('تم الرجوع لقائمة النواقص', 'info');
+                return;
+            }
             if (state.role === 'manager') setTab('reports');
             showToast('تم إلغاء التعديل', 'info');
         }
@@ -5315,9 +5739,18 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 trips = trips.map((x) => x.id === trip.id ? trip : x); persist();
             } else if (!addTripToStore(trip)) return;
 
+            const goBackToReport = existing && state.returnToImportReport && !!lastImportReport;
+            if (existing) reconcileImportReportTrip(trip.id);
+            state.returnToImportReport = false;
             showToast((existing ? 'تم تعديل الرحلة' : 'تم حفظ الرحلة') + ': ' + trip.pointsCount + ' نقطة' + (isRenDel ? '' : ' — ' + fmt(trip.totalKm) + ' كم') + ' — ' + fmt(trip.totalCost) + ' ج.م', 'success');
             resetTripForm();
+            syncBackToImportButtons();
             renderHero();
+            if (goBackToReport) {
+                refreshCurrent();
+                reopenImportReportModal();
+                return;
+            }
             if (existing && state.role === 'manager') setTab('reports');
             else renderTripsView();
         }
@@ -7148,6 +7581,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
             $('login-role').innerHTML = Object.entries(CONFIG.roles).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join('');
             onLoginRoleChange();
             initForm();
+            updateImportReportPill();
             updateCloudStorageMeter();
             pullFromCloud({ silent: true }).finally(() => startCloudAutoSync());
             let saved = null, savedUser = '', savedSup = '';
