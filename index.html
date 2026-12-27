@@ -2,13 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>شركة العبد للأغذية — Dispatch Management</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* ألوان الهوية — غيّرها من هنا فقط */
+        .hidden { display: none; }
+        /* ألوان الهوية — ثابتة بدون أي تغيير */
         :root {
             --rose: #e9aab4;
             --rose-light: #f6cdd4;
@@ -19,154 +20,685 @@
             --title: #b5385a;
             --bg: #fdf3f4;
         }
-        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--maroon); }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { max-width: 100%; overflow-x: hidden; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--maroon);
+            -webkit-font-smoothing: antialiased;
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
 
-        /* الهيدر بحافة مسنّنة */
-        .hdr { background: var(--rose); position: sticky; top: 0; z-index: 40; padding: .7rem 0 .55rem; margin-bottom: 14px; }
-        .hdr::after { content: ''; position: absolute; left: 0; right: 0; bottom: -11px; height: 12px;
-            background: radial-gradient(circle at 10px -1px, var(--rose) 9px, transparent 10px) 0 0 / 20px 12px repeat-x; }
-        .navwrap { background: rgba(255, 255, 255, .38); border-radius: 999px; padding: .35rem; display: flex; gap: .25rem; }
-        .npill { padding: .5rem 1.1rem; border-radius: 999px; font-weight: 700; font-size: .82rem; color: #5a2a37; transition: .15s; white-space: nowrap; }
-        .npill:hover { background: rgba(255, 255, 255, .5); }
-        .npill.active { background: #fff; color: var(--maroon); box-shadow: 0 2px 8px rgba(0, 0, 0, .08); }
-        .searchbox { background: #fff; border-radius: 999px; padding: .55rem 1rem; display: flex; align-items: center; gap: .5rem; min-width: 220px; }
-        .searchbox input { border: 0; outline: 0; font-family: inherit; font-weight: 600; font-size: .85rem; width: 100%; background: transparent; }
-        .hubsel { background: transparent; border: 0; border-bottom: 1px solid rgba(74, 31, 43, .25); font-family: inherit; font-weight: 800; font-size: 1.05rem; color: var(--maroon); outline: 0; padding: .1rem .2rem; max-width: 190px; }
+        /* شريط تمرير ناعم بنفس الهوية */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--rose); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--title); }
 
-        /* البانر */
-        .hero { background: linear-gradient(110deg, var(--rose-light), var(--rose)); border-radius: 28px; padding: 1.5rem 1.75rem; border: 1px solid #f0c2ca; }
-        .tag { display: inline-block; background: #fff; border-radius: 999px; padding: .15rem .75rem; font-size: .7rem; font-weight: 800; color: var(--maroon-soft); }
-        .pill { background: #fff; border-radius: 999px; padding: .6rem 1.15rem; font-weight: 800; font-size: .85rem; color: var(--maroon); box-shadow: 0 1px 5px rgba(0, 0, 0, .06); transition: .15s; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
-        .pill:hover { transform: translateY(-1px); }
-        .pill.dark { background: var(--maroon); color: #fff; }
-        .pill.excel { background: #047857; color: #fff; }
-        .pill.excel:hover { background: #065f46; }
+        /* ===== الهيدر الاحترافي (كمبيوتر وموبايل) ===== */
+        .hdr {
+            background: var(--rose);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid rgba(74, 31, 43, .10);
+            box-shadow: 0 4px 18px rgba(74, 31, 43, .08);
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+        .navwrap {
+            background: rgba(255, 255, 255, .48);
+            border: 1px solid rgba(255, 255, 255, .65);
+            border-radius: 999px;
+            padding: .26rem;
+            display: flex;
+            gap: .2rem;
+            backdrop-filter: blur(6px);
+        }
+        .npill {
+            padding: .45rem .95rem;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: .8rem;
+            color: var(--maroon);
+            transition: all .18s ease;
+            white-space: nowrap;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: .32rem;
+        }
+        .npill:hover { background: rgba(255, 255, 255, .68); }
+        .npill.active {
+            background: var(--maroon);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(74, 31, 43, .22);
+        }
 
-        /* بطاقات */
-        .panel { background: #fff; border: 1px solid var(--rose-line); border-radius: 22px; padding: 1rem 1.25rem; box-shadow: 0 2px 10px rgba(74, 31, 43, .04); }
-        .kpi { background: #fff; border: 1px solid var(--rose-line); border-radius: 24px; padding: 1.1rem 1.25rem; box-shadow: 0 2px 10px rgba(74, 31, 43, .05); }
-        .kpi.dark { background: var(--maroon); color: #fff; border-color: var(--maroon); }
-        .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .9rem; }
-        .kpi-l { font-size: .78rem; font-weight: 700; color: var(--maroon-soft); }
-        .kpi.dark .kpi-l { color: #f3b8c3; }
-        .kpi-ic { width: 2.4rem; height: 2.4rem; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: var(--rose-head); font-size: 1.05rem; }
-        .kpi.dark .kpi-ic { background: rgba(255, 255, 255, .13); }
-        .kpi-v { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
-        .kpi-v small { font-size: .9rem; font-weight: 800; }
-        .kpi-s { font-size: .72rem; font-weight: 700; margin-top: .45rem; color: #9a7480; }
+        .searchbox {
+            background: #fff;
+            border-radius: 999px;
+            padding: .48rem .85rem;
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            min-width: 180px;
+        }
+        .searchbox input {
+            border: 0;
+            outline: 0;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: .82rem;
+            width: 100%;
+            background: transparent;
+            color: var(--maroon);
+        }
+        .hubsel {
+            background: transparent;
+            border: 0;
+            border-bottom: 1px solid rgba(74, 31, 43, .25);
+            font-family: inherit;
+            font-weight: 800;
+            font-size: .95rem;
+            color: var(--maroon);
+            outline: 0;
+            padding: .1rem .2rem;
+            max-width: 190px;
+        }
+
+        /* ===== البانر والأزرار ===== */
+        .hero {
+            background: linear-gradient(115deg, var(--rose-light), var(--rose));
+            border-radius: 22px;
+            padding: 1.25rem 1.5rem;
+            border: 1px solid var(--rose-line);
+        }
+        .pill {
+            background: #fff;
+            border: 1px solid var(--rose-line);
+            border-radius: 999px;
+            padding: .48rem .95rem;
+            font-weight: 700;
+            font-size: .79rem;
+            color: var(--maroon);
+            box-shadow: 0 1px 4px rgba(74, 31, 43, .05);
+            transition: all .16s ease;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: .35rem;
+            min-height: 38px;
+            white-space: nowrap;
+        }
+        .pill:hover {
+            background: var(--rose-head);
+            border-color: var(--rose);
+            transform: translateY(-1px);
+        }
+        .pill.dark {
+            background: var(--maroon);
+            color: #ffffff;
+            border-color: var(--maroon);
+        }
+        .pill.dark:hover { background: #351520; color: #ffffff; }
+        .pill.excel {
+            background: #047857;
+            color: #ffffff;
+            border-color: #047857;
+        }
+        .pill.excel:hover { background: #065f46; color: #ffffff; }
+
+        /* ===== البطاقات واللوحات ===== */
+        .panel {
+            background: #fff;
+            border: 1px solid var(--rose-line);
+            border-radius: 20px;
+            padding: 1.15rem 1.25rem;
+            box-shadow: 0 2px 12px rgba(74, 31, 43, .04);
+        }
+        .step-card {
+            background: #fff;
+            border: 1px solid var(--rose-line);
+            border-radius: 18px;
+            padding: 1.05rem 1.15rem;
+            transition: border-color .15s ease;
+        }
+        .step-card:focus-within { border-color: var(--rose); }
+        .step-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: .6rem;
+            margin-bottom: .85rem;
+            padding-bottom: .6rem;
+            border-bottom: 1px solid #f7e9ec;
+        }
+        .step-num {
+            width: 1.65rem;
+            height: 1.65rem;
+            border-radius: 999px;
+            background: var(--maroon);
+            color: #ffffff;
+            font-size: .78rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: none;
+        }
+
+        /* ===== بطاقات المؤشرات (KPI) ===== */
+        .kpi {
+            background: #fff;
+            border: 1px solid var(--rose-line);
+            border-radius: 18px;
+            padding: .95rem 1.1rem;
+            box-shadow: 0 2px 10px rgba(74, 31, 43, .04);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 108px;
+        }
+        .kpi.dark {
+            background: var(--maroon);
+            color: #ffffff;
+            border-color: var(--maroon);
+            box-shadow: 0 6px 18px rgba(74, 31, 43, .16);
+        }
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: .4rem;
+            margin-bottom: .55rem;
+        }
+        .kpi-l {
+            font-size: .75rem;
+            font-weight: 700;
+            color: var(--maroon-soft);
+            line-height: 1.25;
+        }
+        .kpi.dark .kpi-l { color: #f3d9de; }
+        .kpi-ic {
+            width: 2.05rem;
+            height: 2.05rem;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--rose-head);
+            font-size: .95rem;
+            flex: none;
+        }
+        .kpi.dark .kpi-ic { background: rgba(255, 255, 255, .14); }
+        .kpi-v {
+            font-size: 1.48rem;
+            font-weight: 800;
+            line-height: 1.15;
+            font-variant-numeric: tabular-nums;
+            word-break: break-word;
+        }
+        .kpi-v small { font-size: .8rem; font-weight: 700; opacity: .88; }
+        .kpi-s {
+            font-size: .69rem;
+            font-weight: 700;
+            margin-top: .32rem;
+            color: var(--maroon-soft);
+        }
         .kpi.dark .kpi-s { color: #9be3b8; }
+        .kpi.clickable { cursor: pointer; transition: all .16s ease; }
+        .kpi.clickable:hover {
+            transform: translateY(-2px);
+            border-color: var(--title);
+            box-shadow: 0 8px 20px rgba(74, 31, 43, .10);
+        }
 
-        .seg { display: inline-flex; background: #fff; border: 1px solid var(--rose-line); border-radius: 999px; padding: .25rem; gap: .15rem; }
-        .seg button { padding: .35rem 1rem; border-radius: 999px; font-size: .8rem; font-weight: 700; color: var(--maroon-soft); }
-        .seg button.on { background: var(--maroon); color: #fff; }
+        /* ===== محدد الفترات / الفئات ===== */
+        .seg {
+            display: inline-flex;
+            background: var(--bg);
+            border: 1px solid var(--rose-line);
+            border-radius: 999px;
+            padding: .2rem;
+            gap: .12rem;
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .seg::-webkit-scrollbar { display: none; }
+        .seg button {
+            padding: .36rem .85rem;
+            border-radius: 999px;
+            font-size: .77rem;
+            font-weight: 700;
+            color: var(--maroon-soft);
+            transition: all .15s ease;
+            cursor: pointer;
+            white-space: nowrap;
+            flex: none;
+        }
+        .seg button:hover { color: var(--maroon); background: rgba(255, 255, 255, .7); }
+        .seg button.on {
+            background: var(--maroon);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(74, 31, 43, .18);
+        }
+        .seg-cnt {
+            display: inline-block;
+            font-size: .68rem;
+            font-weight: 800;
+            margin-right: .22rem;
+            opacity: .82;
+        }
 
-        .field { width: 100%; padding: .65rem .8rem; border: 1px solid #e7cdd2; border-radius: .85rem; font-size: .875rem; font-weight: 600; background: #fff; outline: none; font-family: inherit; color: var(--maroon); }
-        .field:focus { border-color: var(--title); box-shadow: 0 0 0 3px rgba(181, 56, 90, .15); }
-        .lbl { display: block; font-size: .72rem; font-weight: 700; color: var(--maroon-soft); margin-bottom: .25rem; }
-        .btn-brand { background: var(--maroon); color: #fff; }
-        .btn-brand:hover { background: #351520; }
-        .sec-title { font-weight: 800; font-size: 1.02rem; display: flex; align-items: center; gap: .5rem; }
-        .ic-sq { width: 2rem; height: 2rem; border-radius: .7rem; background: var(--rose-head); display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; }
-        table.tbl thead tr { background: var(--rose-head); color: var(--maroon-soft); }
-        table.tbl tbody tr { border-bottom: 1px solid #f8e9ec; }
+        /* ===== حقول الإدخال ===== */
+        .field {
+            width: 100%;
+            padding: .56rem .78rem;
+            border: 1px solid #e7cdd2;
+            border-radius: 12px;
+            font-size: .84rem;
+            font-weight: 600;
+            background: #fff;
+            outline: none;
+            font-family: inherit;
+            color: var(--maroon);
+            transition: border-color .15s ease, box-shadow .15s ease;
+            min-height: 42px;
+        }
+        .field:focus {
+            border-color: var(--title);
+            box-shadow: 0 0 0 3px rgba(181, 56, 90, .13);
+        }
+        .lbl {
+            display: block;
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--maroon-soft);
+            margin-bottom: .26rem;
+        }
+        .btn-brand {
+            background: var(--maroon);
+            color: #ffffff;
+            transition: all .16s ease;
+            cursor: pointer;
+            min-height: 42px;
+        }
+        .btn-brand:hover { background: #351520; transform: translateY(-1px); }
+
+        .sec-title {
+            font-weight: 800;
+            font-size: .95rem;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            color: var(--maroon);
+        }
+        .ic-sq {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 10px;
+            background: var(--rose-head);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .95rem;
+            flex: none;
+        }
+
+        /* ===== الجداول والتمرير السلس ===== */
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            max-width: 100%;
+        }
+        table.tbl { border-collapse: separate; border-spacing: 0; }
+        table.tbl thead tr { background: var(--rose-head); color: var(--maroon); }
+        table.tbl thead th {
+            font-weight: 800;
+            font-size: .75rem;
+            border-bottom: 1px solid var(--rose-line);
+            white-space: nowrap;
+        }
+        table.tbl tbody td {
+            border-bottom: 1px solid #f7e9ec;
+            font-variant-numeric: tabular-nums;
+        }
         table.tbl tbody tr:hover { background: #fff8f9; }
+        table.tbl tbody tr:last-child td { border-bottom: 0; }
         th { white-space: nowrap; }
-        .bar { height: 6px; border-radius: 999px; background: var(--title); opacity: .75; }
-        .donut { width: 150px; height: 150px; border-radius: 50%; position: relative; flex: none; }
+
+        .bar-track {
+            width: 100%;
+            height: 7px;
+            border-radius: 999px;
+            background: var(--rose-head);
+            overflow: hidden;
+        }
+        .bar {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--title);
+            transition: width .28s ease;
+        }
+        .bar.dark { background: var(--maroon); }
+
+        .donut { width: 152px; height: 152px; border-radius: 50%; position: relative; flex: none; }
         .donut::after { content: ''; position: absolute; inset: 28px; background: #fff; border-radius: 50%; }
         .donut-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 2; }
-        .mtab { flex: 1; padding: .55rem 0 .45rem; font-size: .7rem; font-weight: 700; color: #9a7480; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-        .mtab .ic { font-size: 1.15rem; line-height: 1; }
-        .mtab.active { color: var(--maroon); }
+
+        /* ===== شريط الموبايل السفلي ===== */
+        #mobile-nav {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .mtab {
+            flex: 1;
+            padding: .5rem .15rem .45rem;
+            font-size: .67rem;
+            font-weight: 700;
+            color: var(--maroon-soft);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            position: relative;
+            transition: color .15s ease;
+            min-height: 54px;
+            white-space: nowrap;
+        }
+        .mtab .ic { font-size: 1.15rem; line-height: 1.1; }
+        .mtab.active { color: var(--maroon); font-weight: 800; }
+        .mtab.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 28px;
+            height: 3px;
+            border-radius: 999px;
+            background: var(--title);
+        }
+
+        /* ===== قائمة الإجراءات السريعة ===== */
+        .qa-menu {
+            position: absolute;
+            left: 0;
+            top: calc(100% + 8px);
+            width: 240px;
+            max-width: calc(100vw - 24px);
+            background: #fff;
+            border: 1px solid var(--rose-line);
+            border-radius: 16px;
+            box-shadow: 0 12px 32px rgba(74, 31, 43, .15);
+            padding: .45rem;
+            z-index: 50;
+        }
+        .qa-group {
+            font-size: .65rem;
+            font-weight: 800;
+            color: var(--maroon-soft);
+            padding: .35rem .65rem .15rem;
+        }
+        .qa-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: .55rem;
+            padding: .52rem .65rem;
+            border-radius: 10px;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--maroon);
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            text-align: right;
+            font-family: inherit;
+            transition: background .12s ease;
+        }
+        .qa-item:hover { background: var(--rose-head); }
+        .qa-item.danger { color: #b91c1c; }
+        .qa-item.danger:hover { background: #fef2f2; }
 
         /* ===== تقرير الفروع ===== */
-        .rpt { background: #fff; padding: 1.5rem 1.75rem; border-radius: 14px; color: #3a1c24; }
-        .rpt h1 { font-size: 1.55rem; font-weight: 800; color: var(--maroon); margin: 0; }
-        .rpt .sub { color: var(--maroon-soft); font-size: .9rem; margin-top: .35rem; }
-        .rpt .rule { border: 0; border-top: 3px solid var(--maroon); margin: .9rem 0 1.1rem; }
-        .rpt .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; margin-bottom: .9rem; }
-        .rpt .card2 { border: 1px solid #e3b5bd; border-radius: 14px; padding: .8rem 1rem; }
-        .rpt .card2 .l { font-size: .78rem; color: var(--maroon-soft); font-weight: 600; }
-        .rpt .card2 .v { font-size: 1.35rem; font-weight: 800; margin-top: .5rem; }
-        .rpt .h2 { font-size: 1.1rem; font-weight: 800; margin: 1.4rem 0 .7rem; }
+        .rpt { background: #fff; padding: 1.4rem 1.6rem; border-radius: 18px; border: 1px solid var(--rose-line); color: #3a1c24; overflow-x: auto; }
+        .rpt h1 { font-size: 1.38rem; font-weight: 800; color: var(--maroon); margin: 0; line-height: 1.4; }
+        .rpt .sub { color: var(--maroon-soft); font-size: .85rem; margin-top: .3rem; }
+        .rpt .rule { border: 0; border-top: 3px solid var(--maroon); margin: .85rem 0 1.1rem; }
+        .rpt .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: .8rem; }
+        .rpt .card2 { border: 1px solid #e3b5bd; border-radius: 14px; padding: .75rem .95rem; }
+        .rpt .card2 .l { font-size: .75rem; color: var(--maroon-soft); font-weight: 700; }
+        .rpt .card2 .v { font-size: 1.25rem; font-weight: 800; margin-top: .35rem; font-variant-numeric: tabular-nums; }
+        .rpt .h2 { font-size: 1.02rem; font-weight: 800; margin: 1.3rem 0 .6rem; }
         .rpt table { width: 100%; border-collapse: collapse; border: 1px solid #e3b5bd; }
-        .rpt th { color: #a39a9c; font-weight: 700; font-size: .85rem; padding: .7rem .5rem; border: 1px solid #ecc9cf; text-align: center; }
-        .rpt td { border: 1px solid #ecc9cf; padding: .55rem .5rem; text-align: center; font-size: .85rem; }
+        .rpt th { color: var(--maroon-soft); background: var(--rose-head); font-weight: 800; font-size: .8rem; padding: .58rem .45rem; border: 1px solid #ecc9cf; text-align: center; }
+        .rpt td { border: 1px solid #ecc9cf; padding: .48rem .42rem; text-align: center; font-size: .8rem; font-variant-numeric: tabular-nums; }
         .rpt td.name { text-align: right; font-weight: 700; }
-        .rpt td.num { width: 2.5rem; }
-        .rpt .bcard { border: 1px solid #e3b5bd; border-radius: 18px; padding: 1rem 1.1rem; margin-bottom: .9rem; break-inside: avoid; }
-        .rpt .bhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
-        .rpt .bhead .t { font-size: 1.05rem; font-weight: 800; }
-        .rpt .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
-        .rpt .chip { border: 1px solid #e3b5bd; border-radius: 999px; padding: .3rem .8rem; font-size: .78rem; }
-        .rpt .chip.dark { border-color: var(--maroon); }
+        .rpt td.num { width: 2.3rem; }
+        .rpt .bcard { border: 1px solid #e3b5bd; border-radius: 16px; padding: .9rem 1rem; margin-bottom: .85rem; break-inside: avoid; overflow-x: auto; }
+        .rpt .bhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .75rem; }
+        .rpt .bhead .t { font-size: .98rem; font-weight: 800; }
+        .rpt .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .rpt .chip { border: 1px solid #e3b5bd; border-radius: 999px; padding: .26rem .72rem; font-size: .74rem; }
+        .rpt .chip.dark { border-color: var(--maroon); background: var(--rose-head); }
         .rpt .chip b { font-weight: 800; }
-        .rpt .chip .g { color: #a39a9c; }
-        .rpt .foot { margin-top: 1.5rem; padding-top: .8rem; border-top: 1px solid #ecc9cf; text-align: center; font-size: .82rem; color: var(--maroon-soft); font-weight: 700; }
+        .rpt .chip .g { color: var(--maroon); font-weight: 800; }
+        .rpt .foot { margin-top: 1.35rem; padding-top: .75rem; border-top: 1px solid #ecc9cf; text-align: center; font-size: .78rem; color: var(--maroon-soft); font-weight: 700; }
         @page { size: A4; margin: 12mm; }
         @media print {
             body.print-branch main > section:not(#view-branchrpt) { display: none !important; }
             body.print-branch main { padding: 0; max-width: none; }
-            body.print-branch .rpt { padding: 0; border-radius: 0; }
+            body.print-branch .rpt { padding: 0; border-radius: 0; border: 0; }
             .rpt thead { display: table-header-group; }
             .rpt tr { break-inside: avoid; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
+
         @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
         .toast-animate { animation: slideDown .22s ease-out forwards; }
+
         /* مؤشر بيان الحفظ المضيء */
-        .save-ind { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .75rem; border-radius: 999px; background: #fff; border: 1px solid #d1fae5; font-size: .72rem; font-weight: 800; color: #065f46; box-shadow: 0 1px 6px rgba(16, 185, 129, .14); transition: all .25s ease; white-space: nowrap; }
-        .save-dot { width: 10px; height: 10px; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, .7), 0 0 8px 2px rgba(16, 185, 129, .65); animation: savePulse 1.8s infinite; flex: none; }
+        .save-ind {
+            display: inline-flex;
+            align-items: center;
+            gap: .36rem;
+            padding: .34rem .7rem;
+            border-radius: 999px;
+            background: #fff;
+            border: 1px solid #d1fae5;
+            font-size: .7rem;
+            font-weight: 800;
+            color: #065f46;
+            box-shadow: 0 1px 6px rgba(16, 185, 129, .14);
+            transition: all .25s ease;
+            white-space: nowrap;
+        }
+        .save-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #10b981;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, .7), 0 0 6px 1px rgba(16, 185, 129, .6);
+            animation: savePulse 1.8s infinite;
+            flex: none;
+        }
         .save-ind.saving { border-color: #fde68a; color: #92400e; background: #fffbeb; }
-        .save-ind.saving .save-dot { background: #f59e0b; box-shadow: 0 0 0 0 rgba(245, 158, 11, .7), 0 0 10px 3px rgba(245, 158, 11, .8); animation: savePulseFast .65s infinite; }
+        .save-ind.saving .save-dot { background: #f59e0b; animation: savePulseFast .65s infinite; }
         .save-ind.error { border-color: #fecaca; color: #991b1b; background: #fef2f2; }
         .save-ind.offline { border-color: #cbd5e1; color: #334155; background: #f8fafc; }
-        .save-ind.offline .save-dot { background: #64748b; box-shadow: 0 0 6px 1px rgba(100, 116, 139, .45); animation: none; }
-        .save-ind.error .save-dot { background: #ef4444; box-shadow: 0 0 8px 2px rgba(239, 68, 68, .75); animation: none; }
-        @media (max-width: 640px) { .save-ind { padding: .28rem .55rem; font-size: .65rem; } }
-        @keyframes savePulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .65), 0 0 8px 2px rgba(16, 185, 129, .55); } 70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0), 0 0 10px 3px rgba(16, 185, 129, .35); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0), 0 0 8px 2px rgba(16, 185, 129, .55); } }
-        @keyframes savePulseFast { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .75; } }
-        @media (max-width: 767px) { main { padding-bottom: 5.5rem; } .hero { padding: 1.1rem; } }
+        .save-ind.offline .save-dot { background: #64748b; box-shadow: none; animation: none; }
+        .save-ind.error .save-dot { background: #ef4444; animation: none; }
+        @keyframes savePulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .65); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        @keyframes savePulseFast {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: .75; }
+        }
+
+        /* ===== القوائم المنسدلة للبحث ===== */
+        .combo-wrap { position: relative; }
+        .combo-input-wrap { position: relative; display: flex; align-items: center; }
+        .combo-input { padding-left: 3.1rem !important; }
+        .combo-clear {
+            position: absolute;
+            left: 1.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: 0;
+            color: #9a7480;
+            font-size: .72rem;
+            font-weight: 800;
+            cursor: pointer;
+            padding: .15rem .3rem;
+            border-radius: 999px;
+            line-height: 1;
+        }
+        .combo-clear:hover { background: var(--rose-head); color: var(--title); }
+        .combo-arrow {
+            position: absolute;
+            left: .65rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9a7480;
+            font-size: .8rem;
+            cursor: pointer;
+            user-select: none;
+            line-height: 1;
+            padding: .15rem;
+        }
+        .combo-dd {
+            position: absolute;
+            top: calc(100% + 4px);
+            right: 0;
+            left: 0;
+            background: #fff;
+            border: 1px solid #e7cdd2;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(74, 31, 43, .14);
+            max-height: 240px;
+            overflow-y: auto;
+            z-index: 65;
+            padding: .3rem;
+        }
+        .combo-group {
+            font-size: .65rem;
+            font-weight: 800;
+            color: #9a7480;
+            padding: .3rem .65rem .15rem;
+        }
+        .combo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5rem;
+            width: 100%;
+            text-align: right;
+            padding: .48rem .7rem;
+            border-radius: 10px;
+            font-size: .8rem;
+            font-weight: 700;
+            color: var(--maroon);
+            cursor: pointer;
+            transition: background .12s;
+            background: transparent;
+            border: 0;
+            font-family: inherit;
+        }
+        .combo-item:hover, .combo-item.active { background: var(--rose-head); color: var(--maroon); }
+        .combo-item.selected { background: var(--rose-light); color: var(--maroon); }
+        .combo-item .sub { font-size: .68rem; font-weight: 700; color: #9a7480; white-space: nowrap; }
+        .combo-empty { padding: .75rem; text-align: center; font-size: .78rem; font-weight: 700; color: #9a7480; }
+
+        /* ===== تبويبات لوحة المدير ===== */
+        .dtabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            gap: .38rem;
+            padding: .15rem 0;
+            scrollbar-width: none;
+        }
+        .dtabs::-webkit-scrollbar { display: none; }
+        .dtab {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .48rem .92rem;
+            border-radius: 999px;
+            border: 1px solid var(--rose-line);
+            background: #fff;
+            color: var(--maroon-soft);
+            font-size: .78rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .15s ease;
+            white-space: nowrap;
+            flex: none;
+        }
+        .dtab:hover { background: var(--rose-head); color: var(--maroon); }
+        .dtab.on {
+            background: var(--maroon);
+            color: #ffffff;
+            border-color: var(--maroon);
+            box-shadow: 0 3px 10px rgba(74, 31, 43, .18);
+        }
+
+        .login-bg {
+            background: radial-gradient(circle at 20% 20%, var(--rose-head) 0%, var(--bg) 52%, var(--rose-light) 100%);
+        }
+
+        /* ===== تنسيق كامل للموبايل (رأسي وأفقي) ===== */
+        @media (max-width: 767px) {
+            main { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)) !important; }
+            .panel { padding: .9rem .95rem; border-radius: 16px; }
+            .step-card { padding: .88rem .92rem; border-radius: 15px; }
+            .kpi { padding: .8rem .85rem; min-height: 92px; border-radius: 15px; }
+            .kpi-v { font-size: 1.24rem; }
+            .kpi-ic { width: 1.85rem; height: 1.85rem; font-size: .85rem; border-radius: 9px; }
+            .rpt { padding: .95rem; border-radius: 14px; }
+            .rpt .cards { grid-template-columns: 1fr; }
+            .rpt h1 { font-size: 1.12rem; }
+            .pill { font-size: .75rem; padding: .44rem .82rem; min-height: 36px; }
+            .save-ind { padding: .26rem .5rem; font-size: .63rem; gap: .28rem; }
+            .qa-menu { width: min(260px, calc(100vw - 24px)); }
+            #settings-menu { width: min(296px, calc(100vw - 20px)); }
+            #s_grid { gap: .4rem; padding: .7rem .5rem; }
+            #s_grid p.text-xl { font-size: 1.08rem; }
+            .donut { width: 132px; height: 132px; margin: 0 auto; }
+            .donut::after { inset: 24px; }
+        }
+        @media (max-width: 480px) {
+            .hdr .brand-name { font-size: .82rem; max-width: 120px; }
+            .hdr .logout-btn { padding: .38rem .7rem; font-size: .72rem; }
+            .kpi-l { font-size: .69rem; }
+            .kpi-v { font-size: 1.15rem; }
+            .dtab { padding: .42rem .78rem; font-size: .73rem; }
+            .seg button { padding: .32rem .68rem; font-size: .73rem; }
+        }
+        /* موبايل أفقي (Landscape) */
+        @media (max-height: 480px) and (max-width: 960px) {
+            .hdr { padding-top: .35rem !important; padding-bottom: .35rem !important; }
+            .mtab { min-height: 42px; padding: .28rem .1rem .25rem; font-size: .62rem; flex-direction: row; gap: 4px; }
+            .mtab .ic { font-size: .95rem; }
+            main { padding-bottom: 3.6rem !important; padding-top: .65rem !important; }
+            .kpi { min-height: 78px; padding: .65rem .8rem; }
+            .kpi-v { font-size: 1.12rem; }
+            .panel { padding: .75rem .9rem; }
+        }
         @media print {
             .no-print, .hdr, #topbar, #mobile-nav, #hero { display: none !important; }
             body { background: #fff; }
             .panel, .kpi { box-shadow: none; }
         }
-
-        /* ===== القوائم المنسدلة للبحث (خانة واحدة) ===== */
-        .combo-wrap { position: relative; }
-        .combo-input-wrap { position: relative; display: flex; align-items: center; }
-        .combo-input { padding-left: 3.1rem !important; }
-        .combo-clear { position: absolute; left: 1.85rem; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: #9a7480; font-size: .72rem; font-weight: 800; cursor: pointer; padding: .15rem .3rem; border-radius: 999px; line-height: 1; }
-        .combo-clear:hover { background: var(--rose-head); color: var(--title); }
-        .combo-arrow { position: absolute; left: .65rem; top: 50%; transform: translateY(-50%); color: #9a7480; font-size: .8rem; cursor: pointer; user-select: none; line-height: 1; padding: .15rem; }
-        .combo-dd { position: absolute; top: calc(100% + 4px); right: 0; left: 0; background: #fff; border: 1px solid #e7cdd2; border-radius: 14px; box-shadow: 0 10px 28px rgba(74, 31, 43, .14); max-height: 240px; overflow-y: auto; z-index: 65; padding: .3rem; }
-        .combo-group { font-size: .66rem; font-weight: 800; color: #9a7480; padding: .3rem .65rem .15rem; letter-spacing: .01em; }
-        .combo-item { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; text-align: right; padding: .48rem .7rem; border-radius: 10px; font-size: .8rem; font-weight: 700; color: var(--maroon); cursor: pointer; transition: background .12s; background: transparent; border: 0; font-family: inherit; }
-        .combo-item:hover, .combo-item.active { background: var(--rose-head); color: var(--maroon); }
-        .combo-item.selected { background: #fbe0e6; color: var(--title); }
-        .combo-item .sub { font-size: .68rem; font-weight: 700; color: #9a7480; white-space: nowrap; }
-        .combo-empty { padding: .75rem; text-align: center; font-size: .78rem; font-weight: 700; color: #9a7480; }
-
-        /* ===== تبويبات الصفحة الرئيسية لمدير الأسطول ===== */
-        .dtabs { display: flex; flex-wrap: wrap; gap: .45rem; }
-        .dtab { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: 999px; border: 1px solid var(--rose-line); background: #fff; color: var(--maroon-soft); font-size: .8rem; font-weight: 800; cursor: pointer; transition: .15s; white-space: nowrap; }
-        .dtab:hover { background: var(--rose-head); color: var(--maroon); transform: translateY(-1px); }
-        .dtab.on { background: var(--maroon); color: #fff; border-color: var(--maroon); box-shadow: 0 3px 10px rgba(74, 31, 43, .18); }
-        .sum-card { background: #fff; border: 1px solid var(--rose-line); border-radius: 20px; padding: 1rem 1.15rem; text-align: right; width: 100%; cursor: pointer; transition: .16s ease; box-shadow: 0 2px 10px rgba(74, 31, 43, .04); display: flex; flex-direction: column; justify-content: space-between; gap: .6rem; font-family: inherit; }
-        .sum-card:hover { border-color: var(--title); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(74, 31, 43, .09); }
-        .sum-card .sc-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-        .sum-card .sc-title { font-size: .92rem; font-weight: 800; color: var(--maroon); }
-        .sum-card .sc-val { font-size: 1.25rem; font-weight: 800; color: var(--title); }
-        .sum-card .sc-desc { font-size: .75rem; font-weight: 700; color: var(--maroon-soft); line-height: 1.5; }
-        .sum-card .sc-link { font-size: .72rem; font-weight: 800; color: var(--title); display: inline-flex; align-items: center; gap: .25rem; }
-        .kpi.clickable { cursor: pointer; transition: .15s ease; }
-        .kpi.clickable:hover { transform: translateY(-2px); border-color: var(--title); box-shadow: 0 6px 18px rgba(74, 31, 43, .09); }
-        @media (max-width: 640px) {
-            .dtabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; }
-            .dtab { padding: .45rem .8rem; font-size: .74rem; flex: none; }
-        }
-
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -177,21 +709,21 @@
     <input id="global-excel-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcelTrips(event)">
 
     <!-- نافذة تأكيد -->
-    <div id="confirm-modal" class="hidden fixed inset-0 bg-stone-900/50 z-[55] items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
-            <h3 id="confirm-title" class="text-lg font-extrabold mb-2">تأكيد</h3>
-            <p id="confirm-text" class="text-sm text-stone-600 mb-5"></p>
-            <div class="flex gap-3 justify-end">
-                <button onclick="closeConfirm()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-sm">إلغاء</button>
-                <button id="confirm-yes" class="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm">تأكيد</button>
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-[2px] z-[55] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de]">
+            <h3 id="confirm-title" class="text-base sm:text-lg font-extrabold mb-2">تأكيد</h3>
+            <p id="confirm-text" class="text-sm text-stone-600 mb-5 leading-relaxed"></p>
+            <div class="flex gap-2.5 justify-end">
+                <button onclick="closeConfirm()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-sm transition">إلغاء</button>
+                <button id="confirm-yes" class="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition">تأكيد</button>
             </div>
         </div>
     </div>
 
     <!-- نافذة تغيير رمز الدخول للمشرف -->
-    <div id="pin-modal" class="hidden fixed inset-0 bg-stone-900/50 z-[57] items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-[#f3d9de]">
-            <h3 class="text-lg font-extrabold mb-1">🔑 تغيير رمز الدخول الخاص بك</h3>
+    <div id="pin-modal" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-[2px] z-[57] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] max-h-[92vh] overflow-y-auto">
+            <h3 class="text-base sm:text-lg font-extrabold mb-1">🔑 تغيير رمز الدخول</h3>
             <p id="pin-modal-user" class="text-xs text-stone-500 mb-4"></p>
             <label class="lbl">رمز الدخول الحالي</label>
             <input id="pin-old" type="password" inputmode="numeric" class="field mb-3" placeholder="أدخل الرمز الحالي">
@@ -201,15 +733,15 @@
             <input id="pin-confirm" type="password" inputmode="numeric" class="field mb-5" placeholder="أعد إدخال الرمز الجديد" onkeydown="if(event.key==='Enter')saveSupervisorPin()">
             <div class="flex gap-2 justify-end">
                 <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-sm">إلغاء</button>
-                <button type="button" onclick="saveSupervisorPin()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-sm">💾 حفظ الرمز الجديد</button>
+                <button type="button" onclick="saveSupervisorPin()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-sm">💾 حفظ الرمز</button>
             </div>
         </div>
     </div>
 
     <!-- نافذة إعادة تعيين رمز دخول المشرف (الإدارة فقط) -->
-    <div id="admin-pin-modal" class="hidden fixed inset-0 bg-stone-900/50 z-[57] items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-[#f3d9de]">
-            <h3 class="text-lg font-extrabold mb-1">🔑 تغيير رمز دخول المشرف</h3>
+    <div id="admin-pin-modal" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-[2px] z-[57] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] max-h-[92vh] overflow-y-auto">
+            <h3 class="text-base sm:text-lg font-extrabold mb-1">🔑 تغيير رمز دخول المشرف</h3>
             <p id="admin-pin-modal-user" class="text-xs text-stone-500 mb-4"></p>
             <label class="lbl">رمز الدخول الجديد</label>
             <input id="admin-pin-new" type="password" inputmode="numeric" class="field mb-3" placeholder="أدخل الرمز الجديد">
@@ -223,11 +755,11 @@
     </div>
 
     <!-- نافذة تعديل سجل قاعدة البيانات (الإدارة فقط) -->
-    <div id="admin-edit-modal" class="hidden fixed inset-0 bg-stone-900/50 z-[57] items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#f3d9de]">
-            <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-[#f3d9de]">
-                <h3 id="admin-edit-modal-title" class="text-lg font-extrabold">✏️ تعديل السجل</h3>
-                <button type="button" onclick="closeAdminEditModal()" class="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖</button>
+    <div id="admin-edit-modal" class="hidden fixed inset-0 bg-stone-900/50 backdrop-blur-[2px] z-[57] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-2 mb-4 pb-2.5 border-b border-[#f3d9de]">
+                <h3 id="admin-edit-modal-title" class="text-base sm:text-lg font-extrabold">✏️ تعديل السجل</h3>
+                <button type="button" onclick="closeAdminEditModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs flex items-center justify-center">✖</button>
             </div>
             <div id="admin-edit-modal-fields" class="space-y-3 mb-5"></div>
             <div class="flex gap-2 justify-end">
@@ -237,23 +769,22 @@
         </div>
     </div>
 
-
     <!-- نافذة تقرير مطابقة GPS مع رحلات المشرفين -->
-    <div id="gps-modal" class="hidden fixed inset-0 bg-stone-900/60 z-[56] items-center justify-center p-3 sm:p-5">
-        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-2xl border border-[#f3d9de]">
+    <div id="gps-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-[2px] z-[56] items-center justify-center p-2.5 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl border border-[#f3d9de]">
             <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#f3d9de]">
-                <div>
-                    <h3 class="text-lg font-extrabold">🛰️ تقرير مطابقة ملف GPS مع رحلات المشرفين</h3>
-                    <p id="gps-modal-sub" class="text-xs text-stone-500 mt-0.5"></p>
+                <div class="min-w-0">
+                    <h3 class="text-base sm:text-lg font-extrabold">🛰️ تقرير مطابقة ملف GPS</h3>
+                    <p id="gps-modal-sub" class="text-xs text-stone-500 mt-0.5 truncate"></p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="exportGpsReconciliationExcel()" class="pill excel !py-1.5 !text-xs">📥 تصدير جدول المطابقة Excel</button>
+                    <button onclick="exportGpsReconciliationExcel()" class="pill excel !py-1.5 !text-xs">📥 تصدير</button>
                     <button onclick="closeGpsModal()" class="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖ إغلاق</button>
                 </div>
             </div>
-            <div id="gps-modal-summary" class="grid grid-cols-3 gap-3 my-3"></div>
-            <div class="overflow-auto flex-1 rounded-2xl border border-[#f3d9de]">
-                <table class="tbl w-full text-right text-xs min-w-[780px]">
+            <div id="gps-modal-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-3"></div>
+            <div class="table-scroll flex-1 rounded-2xl border border-[#f3d9de]">
+                <table class="tbl w-full text-right text-xs min-w-[760px]">
                     <thead class="sticky top-0">
                         <tr>
                             <th class="p-2.5">#</th>
@@ -273,254 +804,282 @@
         </div>
     </div>
 
-
-
     <!-- نافذة اختيار شيت خطة التحميل / الران شيت عند تعدد الشيتات -->
-    <div id="sheet-picker-modal" class="hidden fixed inset-0 bg-stone-900/60 z-[58] items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] space-y-4">
+    <div id="sheet-picker-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-[2px] z-[58] items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] space-y-4 max-h-[90vh] flex flex-col">
             <div class="flex items-start justify-between gap-2 pb-2 border-b border-[#f3d9de]">
                 <div>
                     <h3 class="text-base sm:text-lg font-extrabold">📑 اختر الشيت المطلوب استيراده</h3>
                     <p id="sheet-picker-sub" class="text-xs text-stone-500 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeSheetPicker()" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖</button>
+                <button type="button" onclick="closeSheetPicker()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs flex items-center justify-center">✖</button>
             </div>
-            <div id="sheet-picker-list" class="max-h-72 overflow-y-auto space-y-2"></div>
+            <div id="sheet-picker-list" class="flex-1 overflow-y-auto space-y-2"></div>
             <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#f3d9de]">
                 <button type="button" onclick="closeSheetPicker()" class="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-xs">إلغاء</button>
-                <button type="button" onclick="confirmSheetPickerImport()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">✅ استيراد الشيتات المحددة</button>
+                <button type="button" onclick="confirmSheetPickerImport()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">✅ استيراد المحدد</button>
             </div>
         </div>
     </div>
 
     <!-- نافذة تقرير البيانات الناقصة بعد استيراد الإكسيل -->
-    <div id="import-report-modal" class="hidden fixed inset-0 bg-stone-900/60 z-[59] items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl border border-[#f3d9de] flex flex-col max-h-[88vh]">
+    <div id="import-report-modal" class="hidden fixed inset-0 bg-stone-900/60 backdrop-blur-[2px] z-[59] items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-4 sm:p-6 shadow-2xl border border-[#f3d9de] flex flex-col max-h-[90vh]">
             <div class="flex items-start justify-between gap-2 pb-3 border-b border-[#f3d9de]">
                 <div>
                     <h3 class="text-base sm:text-lg font-extrabold text-[#4a1f2b]">⚠️ تقرير البيانات الناقصة بعد الاستيراد</h3>
                     <p id="import-report-sub" class="text-xs text-stone-500 mt-0.5"></p>
                 </div>
-                <button type="button" onclick="closeImportReportModal()" class="px-3 py-1 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs">✖</button>
+                <button type="button" onclick="closeImportReportModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-extrabold text-xs flex items-center justify-center">✖</button>
             </div>
             <div id="import-report-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-3 text-center"></div>
             <div id="import-report-filters" class="flex flex-wrap gap-1.5 pb-2.5 border-b border-[#f3d9de]"></div>
             <div id="import-report-list" class="flex-1 overflow-y-auto py-3 space-y-2.5"></div>
-            <div class="flex items-center justify-between gap-2 pt-3 border-t border-[#f3d9de]">
-                <span class="text-[11px] text-stone-500">اضغط «إكمال يدوي» لفتح الرحلة مباشرة واستكمال بياناتها الناقصة</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#f3d9de]">
+                <span class="text-[11px] text-stone-500">اضغط «إكمال يدوي» لفتح الرحلة واستكمال بياناتها</span>
                 <button type="button" onclick="closeImportReportModal()" class="btn-brand px-5 py-2 rounded-full font-extrabold text-xs">إغلاق</button>
             </div>
         </div>
     </div>
 
-
     <!-- ==================== شاشة الدخول ==================== -->
-    <div id="login-screen" class="hidden flex-1 items-center justify-center p-4">
-        <div class="panel w-full max-w-sm !p-7">
-            <div class="flex justify-center mb-4">
-                <div class="w-20 h-20 rounded-full bg-white border-2 border-[#f3d9de] flex items-center justify-center overflow-hidden">
-                    <img src="https://elabdfoods.com/brand/logo-ar.webp" alt="شركة العبد للأغذية" class="w-full h-full object-contain p-1.5" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-extrabold',style:'color:var(--title)',textContent:'العبد'}))">
+    <div id="login-screen" class="hidden login-bg flex-1 items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white border border-[#f3d9de] rounded-[28px] p-6 sm:p-7 shadow-[0_18px_50px_rgba(74,31,43,0.10)]">
+            <div class="flex flex-col items-center mb-5">
+                <div class="w-20 h-20 rounded-full bg-[#fdf3f4] border-2 border-[#e9aab4] flex items-center justify-center overflow-hidden shadow-sm mb-3">
+                    <img src="https://elabdfoods.com/brand/logo-ar.webp" alt="شركة العبد للأغذية" class="w-full h-full object-contain p-1.5" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-extrabold text-sm',style:'color:var(--title)',textContent:'العبد'}))">
                 </div>
+                <h1 class="text-lg font-extrabold text-[#4a1f2b]">شركة العبد للأغذية</h1>
+                <p class="text-xs font-semibold text-[#6b4a53] mt-0.5">نظام إدارة حركة الأسطول · Dispatch</p>
             </div>
-            <h1 class="text-center text-lg font-extrabold mb-1">Dispatch Management</h1>
-            <label class="lbl mt-4">الصلاحية</label>
-            <select id="login-role" class="field mb-3" onchange="onLoginRoleChange()"></select>
-            <div id="login-username-box" class="hidden">
-                <label class="lbl">اسم المستخدم</label>
-                <input id="login-username" type="text" autocomplete="username" class="field mb-3" placeholder="كود المشرف">
+
+            <div class="space-y-3">
+                <div>
+                    <label class="lbl">الصلاحية</label>
+                    <select id="login-role" class="field" onchange="onLoginRoleChange()"></select>
+                </div>
+                <div id="login-username-box" class="hidden">
+                    <label class="lbl">كود المشرف</label>
+                    <input id="login-username" type="text" autocomplete="username" class="field" placeholder="أدخل كود المشرف">
+                </div>
+                <div>
+                    <label class="lbl">رمز الدخول</label>
+                    <input id="login-pin" type="password" inputmode="numeric" class="field" placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()">
+                </div>
+                <button onclick="doLogin()" class="btn-brand w-full py-3 rounded-full font-extrabold text-sm shadow-md mt-2">تسجيل الدخول</button>
             </div>
-            <label class="lbl">رمز الدخول</label>
-            <input id="login-pin" type="password" inputmode="numeric" class="field mb-4" placeholder="••••" onkeydown="if(event.key==='Enter')doLogin()">
-            <button onclick="doLogin()" class="btn-brand w-full py-3 rounded-full font-extrabold">دخول</button>
         </div>
     </div>
 
     <!-- ==================== التطبيق ==================== -->
     <div id="app" class="hidden flex-1 flex-col">
 
-        <!-- الهيدر المدمج والمنظم -->
-        <header class="hdr !py-2.5">
-            <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-3">
+        <!-- الهيدر العلوي الاحترافي -->
+        <header class="hdr py-2">
+            <div class="max-w-7xl mx-auto px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3">
                 <!-- يمين: اللوجو واسم الشركة -->
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-white border-2 border-[#f3d9de] flex items-center justify-center overflow-hidden flex-none shadow-sm">
-                        <img src="https://elabdfoods.com/brand/logo-ar.webp" alt="شركة العبد للأغذية" class="w-full h-full object-contain p-1" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-extrabold text-xs',style:'color:var(--title)',textContent:'العبد'}))">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white border border-[#f3d9de] flex items-center justify-center overflow-hidden flex-none shadow-sm">
+                        <img src="https://elabdfoods.com/brand/logo-ar.webp" alt="شركة العبد للأغذية" class="w-full h-full object-contain p-0.5" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'font-extrabold text-[10px]',style:'color:var(--title)',textContent:'العبد'}))">
                     </div>
-                    <span style="color:var(--title)" class="font-extrabold text-sm sm:text-base whitespace-nowrap truncate">شركة العبد للأغذية</span>
+                    <div class="min-w-0 leading-tight">
+                        <span style="color:var(--maroon)" class="brand-name block font-extrabold text-sm whitespace-nowrap truncate">شركة العبد للأغذية</span>
+                        <span class="hidden sm:block text-[10px] font-bold text-[#6b4a53]">إدارة حركة الأسطول</span>
+                    </div>
                 </div>
 
-                <!-- الوسط: التبويبات -->
+                <!-- الوسط: التبويبات الرئيسية (سطر واحد للكمبيوتر) -->
                 <nav id="nav-desktop" class="navwrap hidden md:flex"></nav>
 
-                <!-- يسار: ترس الإعدادات وزر الخروج -->
-                <div class="flex items-center gap-2 flex-none relative">
+                <!-- يسار: مؤشر الحفظ + الإعدادات + خروج -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-none relative">
                     <div id="save-indicator" class="save-ind" title="حالة الحفظ التلقائي">
                         <span class="save-dot"></span>
                         <span id="save-indicator-text">تم الحفظ</span>
                     </div>
-                    <button id="btn-settings-toggle" type="button" onclick="toggleSettingsMenu(event)" title="الإعدادات" class="w-9 h-9 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] flex items-center justify-center text-base shadow-sm transition">⚙️</button>
-                    <button onclick="doLogout()" class="px-3.5 py-2 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] text-xs font-extrabold text-[#7a1c33] shadow-sm transition whitespace-nowrap">🚪 خروج</button>
+                    <button id="btn-settings-toggle" type="button" onclick="toggleSettingsMenu(event)" title="الإعدادات والبحث" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] flex items-center justify-center text-sm shadow-sm transition">⚙️</button>
+                    <button onclick="doLogout()" class="logout-btn px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] text-xs font-extrabold text-[#4a1f2b] shadow-sm transition whitespace-nowrap">خروج</button>
 
-                    <!-- قائمة ترس الإعدادات المنسدلة -->
-                    <div id="settings-menu" class="hidden absolute left-0 top-12 w-72 bg-white border border-[#f3d9de] rounded-2xl shadow-xl p-4 z-50 space-y-3 text-right">
+                    <!-- قائمة الإعدادات المنسدلة المنظمة -->
+                    <div id="settings-menu" class="hidden absolute left-0 top-11 sm:top-12 w-72 bg-white border border-[#f3d9de] rounded-2xl shadow-xl p-4 z-50 space-y-3 text-right">
                         <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#f3d9de]">
                             <span class="text-xs font-extrabold text-[#4a1f2b]">⚙️ الإعدادات والحساب</span>
                             <button type="button" onclick="closeSettingsMenu()" class="text-xs font-bold text-stone-400 hover:text-stone-700">✖</button>
                         </div>
-                        <div id="role-badge" class="text-xs font-extrabold text-[#4a1f2b] bg-[#fdf3f4] px-3 py-2 rounded-xl border border-[#f3d9de]"></div>
+                        <div id="role-badge" class="text-xs font-extrabold text-[#4a1f2b] bg-[#fdf3f4] px-3 py-2 rounded-xl border border-[#f3d9de] truncate"></div>
                         <div id="saved-count-badge" class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">💾 حفظ تلقائي</div>
-                        <div class="rounded-xl border border-sky-200 bg-sky-50/70 p-2.5 space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-extrabold text-sky-900">☁️ المزامنة السحابية (Firebase)</span>
-                            </div>
-                            <div id="cloud-status-badge" class="text-[10.5px] font-bold text-sky-800">⏳ جاري التحقق من الاتصال...</div>
-                        <div class="rounded-xl border border-red-200 bg-red-50/80 p-2.5 text-[10.5px] font-bold text-red-800">
-                            ⚠️ تحذير أمني: قاعدة البيانات السحابية مفتوحة حاليًا. يُفضل تفعيل قواعد الأمان في Firebase فورًا.
-                        </div>
-                            <div id="cloud-storage-meter" class="rounded-lg bg-white/90 border border-sky-100 p-2 space-y-1">
-                                <div class="flex items-center justify-between text-[10px] font-bold text-sky-900">
-                                    <span>مساحة السحابة</span>
-                                    <span id="cloud-storage-pct">0%</span>
-                                </div>
-                                <div class="w-full h-1.5 bg-sky-100 rounded-full overflow-hidden">
-                                    <div id="cloud-storage-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:1%"></div>
-                                </div>
-                                <div id="cloud-storage-text" class="text-[10px] font-bold text-stone-600">—</div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-1.5">
-                                <button type="button" onclick="pullFromCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-sky-300 bg-white hover:bg-sky-100 text-sky-900 text-[11px] font-extrabold transition">⬇️ سحب الآن</button>
-                                <button type="button" onclick="pushToCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-emerald-300 bg-white hover:bg-emerald-100 text-emerald-900 text-[11px] font-extrabold transition">⬆️ رفع الآن</button>
-                            </div>
-                        </div>
+
                         <div id="hdr-hub-wrap" class="space-y-1">
-                            <span class="block text-[11px] font-bold text-[#7a4452]">الفرع الحالي</span>
-                            <select id="hubsel" class="field !py-1.5 !text-xs" onchange="onHubChange(this.value)"></select>
+                            <span class="block text-[11px] font-bold text-[#6b4a53]">نطاق الفرع</span>
+                            <select id="hubsel" class="field !py-1.5 !text-xs !min-h-[38px]" onchange="onHubChange(this.value)"></select>
                         </div>
                         <div id="hdr-search-wrap" class="space-y-1 combo-wrap">
-                            <span class="block text-[11px] font-bold text-[#7a4452]">بحث سريع</span>
+                            <span class="block text-[11px] font-bold text-[#6b4a53]">بحث سريع</span>
                             <div class="searchbox !min-w-0 !py-1.5 !px-3 border border-[#e7cdd2] !rounded-xl">
                                 <span class="text-xs">🔍</span>
-                                <input id="h_search" type="text" autocomplete="off" class="!text-xs" placeholder="رقم السيارة أو السائق أو الفرع..." oninput="onHeaderSearchInput(this.value)" onfocus="onHeaderSearchInput(this.value)" onkeydown="comboKeydown(event, 'h_search_dd')">
+                                <input id="h_search" type="text" autocomplete="off" class="!text-xs" placeholder="سيارة / سائق / فرع..." oninput="onHeaderSearchInput(this.value)" onfocus="onHeaderSearchInput(this.value)" onkeydown="comboKeydown(event, 'h_search_dd')">
                                 <button type="button" id="h_search_clear" class="hidden text-stone-400 hover:text-[#b5385a] text-[11px] font-extrabold px-1" onclick="clearHeaderSearch()">✖</button>
                             </div>
                             <div id="h_search_dd" class="combo-dd hidden !max-h-56"></div>
                         </div>
-                        <button id="btn-change-pin" type="button" onclick="closeSettingsMenu();openPinModal()" class="hidden w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold transition">🔑 تغيير رمز الدخول</button>
+
+                        <div class="rounded-xl border border-[#f3d9de] bg-[#fdf6f7] p-2.5 space-y-2">
+                            <span class="block text-[11px] font-extrabold text-[#4a1f2b]">☁️ المزامنة السحابية</span>
+                            <div id="cloud-status-badge" class="text-[10.5px] font-bold text-[#6b4a53]">⏳ جاري التحقق...</div>
+                            <div id="cloud-storage-meter" class="rounded-lg bg-white border border-[#f3d9de] p-2 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-[#4a1f2b]">
+                                    <span>مساحة السحابة</span>
+                                    <span id="cloud-storage-pct">0%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-[#fbe8ec] rounded-full overflow-hidden">
+                                    <div id="cloud-storage-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:1%"></div>
+                                </div>
+                                <div id="cloud-storage-text" class="text-[10px] font-bold text-stone-500">—</div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" onclick="pullFromCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] text-[#4a1f2b] text-[11px] font-extrabold transition">⬇️ سحب الآن</button>
+                                <button type="button" onclick="pushToCloud({manual:true})" class="px-2 py-1.5 rounded-lg border border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-800 text-[11px] font-extrabold transition">⬆️ رفع الآن</button>
+                            </div>
+                        </div>
+
+                        <button id="btn-change-pin" type="button" onclick="closeSettingsMenu();openPinModal()" class="hidden w-full px-3 py-2 rounded-xl border border-[#e7cdd2] bg-white hover:bg-[#fbe8ec] text-[#4a1f2b] text-xs font-extrabold transition">🔑 تغيير رمز الدخول</button>
                     </div>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-7xl mx-auto w-full px-4 pt-4 flex-1">
+        <main class="max-w-7xl mx-auto w-full px-3 sm:px-5 pt-3.5 sm:pt-5 flex-1 space-y-4">
 
-            <!-- ============ الرحلات ============ -->
-            <section id="view-trips" class="hidden space-y-5">
-                <div id="trips-kpis" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            <!-- ============ 1. الرحلات (3 خطوات واضحة للموبايل والكمبيوتر) ============ -->
+            <section id="view-trips" class="hidden space-y-4">
+                <div id="trips-kpis" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
 
-                <div id="trips-locked" class="hidden panel text-center !p-6 border-r-4 !border-r-amber-500">
+                <div id="trips-locked" class="hidden panel text-center !p-6 sm:!p-8 border-r-4 !border-r-[#b5385a]">
                     <div class="text-3xl mb-2">🔒</div>
-                    <h2 class="font-extrabold mb-1">تسجيل الرحلات متاح لمشرف الحركة فقط</h2>
-                    
+                    <h2 class="font-extrabold text-sm sm:text-base mb-1">تسجيل الرحلات متاح لمشرف الحركة فقط</h2>
+                    <p class="text-xs text-[#6b4a53]">يمكنك مراجعة وتعديل الرحلات من شاشة سجل الرحلات</p>
                 </div>
 
-                <div id="trip-form-wrap" class="hidden panel !p-5 sm:!p-6">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                        <div class="sec-title"><span class="ic-sq">🚚</span>
+                <div id="trip-form-wrap" class="hidden space-y-3.5 sm:space-y-4">
+                    <!-- رأس نموذج التسجيل -->
+                    <div class="panel flex flex-wrap items-center justify-between gap-2.5 !py-3">
+                        <div class="sec-title">
+                            <span class="ic-sq">🚚</span>
                             <div>
-                                <div id="trip-form-title">تسجيل رحلة جديدة</div>
-                                
+                                <div id="trip-form-title" class="text-sm sm:text-base font-extrabold">تسجيل رحلة جديدة</div>
+                                <div class="text-[11px] font-semibold text-[#6b4a53]">أكمل الخطوات الثلاث بالترتيب لحفظ الرحلة بدقة</div>
                             </div>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button id="form-change-pin-btn" type="button" onclick="openPinModal()" class="hidden pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">🔑 تغيير رمز الدخول</button>
-                            <button id="form-first-order-btn" type="button" onclick="triggerExcelImport('first_order')" class="pill excel !py-1.5 !text-xs shadow-sm">📤 استيراد رحلات الطلب الأول (Excel)</button>
-                            <button id="form-excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel !py-1.5 !text-xs shadow-sm">📤 استيراد Excel / GPS / مطابقة GPS</button>
-                            <button id="cancel-edit-btn" type="button" onclick="cancelEdit()" class="hidden px-4 py-1.5 rounded-full bg-red-100 text-red-700 hover:bg-red-200 text-xs font-extrabold">✖ إلغاء التعديل</button>
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <button id="form-change-pin-btn" type="button" onclick="openPinModal()" class="hidden pill !py-1.5 !text-xs">🔑 تغيير الرمز</button>
+                            <button id="form-first-order-btn" type="button" onclick="triggerExcelImport('first_order')" class="pill excel !py-1.5 !text-xs flex-1 sm:flex-none">📤 الطلب الأول</button>
+                            <button id="form-excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill !py-1.5 !text-xs flex-1 sm:flex-none">📤 Excel / GPS</button>
+                            <button id="cancel-edit-btn" type="button" onclick="cancelEdit()" class="hidden px-4 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 text-xs font-extrabold">✖ إلغاء</button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-                        <div><label class="lbl">التاريخ</label><input id="f_date" type="date" class="field"></div>
-                        <div><label class="lbl">نوع السيارة</label><select id="f_ownership" class="field" onchange="onOwnershipChange()"><option value="Fleet">أسطول الشركة</option><option value="Rental">إيجار</option></select></div>
-                        <div><label class="lbl">نوع التشغيل</label><select id="f_op" class="field" onchange="onOpChange()"></select></div>
-                        <div id="fleet-vehicle-box" class="combo-wrap"><label class="lbl">السيارة</label>
-                            <input id="f_vehicle" type="hidden" value="">
-                            <div class="combo-input-wrap">
-                                <input id="f_vsearch" type="text" autocomplete="off" class="field combo-input" placeholder="ابحث أو اختر السيارة (اللوحة / الكود / النوع)..." oninput="onVehicleSearchInput()" onfocus="openCombo('f_vehicle_dd', true)" onkeydown="comboKeydown(event, 'f_vehicle_dd')">
-                                <button type="button" id="f_vsearch_clear" class="combo-clear hidden" onclick="clearVehicleCombo()" title="مسح">✖</button>
-                                <span class="combo-arrow" onclick="toggleCombo('f_vehicle_dd')">▾</span>
-                            </div>
-                            <div id="f_vehicle_dd" class="combo-dd hidden"></div>
-                        </div>
-                        <div id="fleet-driver-box" class="combo-wrap"><label class="lbl">السائق</label>
-                            <input id="f_driver" type="hidden" value="">
-                            <div class="combo-input-wrap">
-                                <input id="f_dsearch" type="text" autocomplete="off" class="field combo-input" placeholder="ابحث أو اختر السائق (الكود / الاسم)..." oninput="onDriverSearchInput()" onfocus="openCombo('f_driver_dd', true)" onkeydown="comboKeydown(event, 'f_driver_dd')">
-                                <button type="button" id="f_dsearch_clear" class="combo-clear hidden" onclick="clearDriverCombo()" title="مسح">✖</button>
-                                <span class="combo-arrow" onclick="toggleCombo('f_driver_dd')">▾</span>
-                            </div>
-                            <div id="f_driver_dd" class="combo-dd hidden"></div>
-                        </div>
-                    </div>
-
-                    <div id="scrap-route-box" class="hidden mb-3 rounded-2xl border border-[#e7cdd2] bg-[#fdf6f7] p-3">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-end">
-                            <div>
-                                <label class="lbl">خط الاسكراب (الدورة الأولى صباحاً)</label>
-                                <select id="f_scrapRoute" class="field" onchange="onScrapRouteChange()">
-                                    <option value="">— اختر خط الاسكراب —</option>
-                                    <option value="خط المعادي">خط المعادي (9 نقاط)</option>
-                                    <option value="خط وسط البلد">خط وسط البلد (11 نقطة)</option>
-                                    <option value="خط الف مسكن">خط الف مسكن (11 نقطة)</option>
-                                    <option value="خط اكتوبر">خط اكتوبر (12 نقطة)</option>
-                                </select>
-                            </div>
-                            <div id="scrap-route-info" class="sm:col-span-1 lg:col-span-2 text-xs font-bold text-[#6b4a53] py-2">
-                                اختر أحد الخطوط الأربعة ليتم إضافة جميع فروع الخط تلقائياً في قائمة الوجهات بالأسفل.
+                    <!-- الخطوة 1: بيانات الرحلة الأساسية -->
+                    <div class="step-card">
+                        <div class="step-head">
+                            <div class="flex items-center gap-2.5">
+                                <span class="step-num">1</span>
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-[#4a1f2b]">بيانات الرحلة الأساسية</h3>
+                                    <p class="text-[11px] text-[#6b4a53]">التاريخ، نوع السيارة والتشغيل، السائق، وموقع الانطلاق</p>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
-                        <div id="region-box" class="hidden"><label class="lbl">المنطقة</label><input id="f_region" type="text" class="field" placeholder=""></div>
-                        <div id="rental-plate-box" class="hidden"><label class="lbl">رقم السيارة المؤجرة</label><input id="f_rentalPlate" type="text" class="field" placeholder="رقم اللوحة"></div>
-                        <div id="driver-manual-box" class="hidden"><label class="lbl">اسم السائق</label><input id="f_driverManual" type="text" class="field" placeholder="اسم السائق"></div>
-                        <div><label class="lbl">المصدر</label><select id="f_source" class="field" onchange="onSourceChange()"></select></div>
-                        <div id="fleet-cost-box" class="hidden"><label class="lbl">تكلفة الكيلومتر (ج.م)</label><input id="f_costPerKm" type="number" step="0.01" min="0.01" class="field !bg-stone-100 text-stone-600 cursor-not-allowed" readonly tabindex="-1"></div>
-                        <div id="rental-rate-box" class="hidden"><label class="lbl">سعر الرحلة اليومية (ج.م)</label><input id="f_dailyRate" type="number" min="1" class="field" oninput="updateSummary()"></div>
-                        <div id="rental-days-box" class="hidden"><label class="lbl">عدد الأيام</label><input id="f_days" type="number" min="1" value="1" class="field" oninput="updateSummary()"></div>
-                    </div>
-
-                    <div id="srcloc-box" class="mb-3 rounded-2xl border border-[#f3d9de] bg-[#fdf6f7] p-3">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span id="srcloc-status" class="text-xs font-bold"></span>
-                            <button type="button" id="srcloc-toggle" onclick="toggleSrcEdit()" class="text-[11px] font-extrabold underline" style="color:var(--title)">تعديل موقع المصدر</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+                            <div><label class="lbl">التاريخ</label><input id="f_date" type="date" class="field"></div>
+                            <div><label class="lbl">نوع السيارة</label><select id="f_ownership" class="field" onchange="onOwnershipChange()"><option value="Fleet">أسطول الشركة</option><option value="Rental">إيجار</option></select></div>
+                            <div><label class="lbl">نوع التشغيل</label><select id="f_op" class="field" onchange="onOpChange()"></select></div>
+                            <div><label class="lbl">المصدر (نقطة الانطلاق)</label><select id="f_source" class="field" onchange="onSourceChange()"></select></div>
                         </div>
-                        <div id="srcloc-edit" class="hidden mt-2">
-                            
-                            <div class="flex flex-wrap gap-2">
-                                <input id="f_srcloc" type="text" dir="ltr" class="field flex-1 min-w-[200px] !py-2" placeholder="30.0444, 31.2357  أو رابط Google Maps">
-                                <button type="button" onclick="saveSrcFromInput()" class="pill dark !py-2">💾 حفظ</button>
-                                <button type="button" onclick="useMyLocation()" class="pill !py-2">📍 موقعي الحالي</button>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div id="fleet-vehicle-box" class="combo-wrap lg:col-span-2"><label class="lbl">السيارة</label>
+                                <input id="f_vehicle" type="hidden" value="">
+                                <div class="combo-input-wrap">
+                                    <input id="f_vsearch" type="text" autocomplete="off" class="field combo-input" placeholder="ابحث باللوحة / الكود / النوع..." oninput="onVehicleSearchInput()" onfocus="openCombo('f_vehicle_dd', true)" onkeydown="comboKeydown(event, 'f_vehicle_dd')">
+                                    <button type="button" id="f_vsearch_clear" class="combo-clear hidden" onclick="clearVehicleCombo()" title="مسح">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('f_vehicle_dd')">▾</span>
+                                </div>
+                                <div id="f_vehicle_dd" class="combo-dd hidden"></div>
                             </div>
+                            <div id="fleet-driver-box" class="combo-wrap lg:col-span-2"><label class="lbl">السائق</label>
+                                <input id="f_driver" type="hidden" value="">
+                                <div class="combo-input-wrap">
+                                    <input id="f_dsearch" type="text" autocomplete="off" class="field combo-input" placeholder="ابحث بالكود / اسم السائق..." oninput="onDriverSearchInput()" onfocus="openCombo('f_driver_dd', true)" onkeydown="comboKeydown(event, 'f_driver_dd')">
+                                    <button type="button" id="f_dsearch_clear" class="combo-clear hidden" onclick="clearDriverCombo()" title="مسح">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('f_driver_dd')">▾</span>
+                                </div>
+                                <div id="f_driver_dd" class="combo-dd hidden"></div>
+                            </div>
+                            <div id="rental-plate-box" class="hidden"><label class="lbl">رقم السيارة المؤجرة</label><input id="f_rentalPlate" type="text" class="field" placeholder="رقم اللوحة"></div>
+                            <div id="driver-manual-box" class="hidden"><label class="lbl">اسم السائق</label><input id="f_driverManual" type="text" class="field" placeholder="اسم السائق"></div>
+                            <div id="rental-rate-box" class="hidden"><label class="lbl">سعر الرحلة اليومية (ج.م)</label><input id="f_dailyRate" type="number" min="1" class="field" oninput="updateSummary()"></div>
+                            <div id="rental-days-box" class="hidden"><label class="lbl">عدد الأيام</label><input id="f_days" type="number" min="1" value="1" class="field" oninput="updateSummary()"></div>
+                            <div id="region-box" class="hidden"><label class="lbl">المنطقة</label><input id="f_region" type="text" class="field" placeholder=""></div>
+                            <div id="fleet-cost-box" class="hidden"><label class="lbl">تكلفة الكيلومتر (ج.م)</label><input id="f_costPerKm" type="number" step="0.01" min="0.01" class="field !bg-stone-100 text-stone-600 cursor-not-allowed" readonly tabindex="-1"></div>
                         </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-                        <div><label class="lbl">وقت الانطلاق</label><input id="f_start" type="time" class="field" oninput="updateDuration()"></div>
-                        <div><label class="lbl">وقت العودة / الانتهاء</label><input id="f_end" type="time" class="field" oninput="updateDuration()"></div>
-                        <div><label class="lbl">مدة الرحلة</label><input id="f_dur" type="text" readonly value="—" class="field !bg-[#fdf6f7]"></div>
-                    </div>
-
-                    <div class="border-t border-[#f3d9de] pt-4 mt-2">
-                        <div class="flex items-center justify-between mb-1">
-                            <h3 class="font-extrabold text-sm">الوجهات / نقاط التسليم</h3>
-                            <button onclick="addPoint()" class="px-3.5 py-1.5 rounded-full bg-[#fbe8ec] hover:bg-[#f6d6dc] text-xs font-extrabold">➕ إضافة نقطة</button>
-                        </div>
-                        
-                        <!-- قسم عداد الكيلومترات (يظهر فقط عند اختيار: توصيل طلبات) -->
-                        <div id="delivery-odometer-box" class="hidden mb-3 rounded-2xl border border-[#e7cdd2] bg-[#fdf6f7] p-3">
+                        <div id="scrap-route-box" class="hidden mt-3 rounded-2xl border border-[#e7cdd2] bg-[#fdf6f7] p-3">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                                <div>
+                                    <label class="lbl">خط الاسكراب (الدورة الأولى صباحاً)</label>
+                                    <select id="f_scrapRoute" class="field" onchange="onScrapRouteChange()">
+                                        <option value="">— اختر خط الاسكراب —</option>
+                                        <option value="خط المعادي">خط المعادي (9 نقاط)</option>
+                                        <option value="خط وسط البلد">خط وسط البلد (11 نقطة)</option>
+                                        <option value="خط الف مسكن">خط الف مسكن (11 نقطة)</option>
+                                        <option value="خط اكتوبر">خط اكتوبر (12 نقطة)</option>
+                                    </select>
+                                </div>
+                                <div id="scrap-route-info" class="sm:col-span-2 text-xs font-bold text-[#6b4a53] py-1">
+                                    اختر أحد الخطوط الأربعة لإضافة جميع فروع الخط تلقائياً في الوجهات.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="srcloc-box" class="mt-3 rounded-xl border border-[#f3d9de] bg-[#fdf6f7] px-3 py-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="srcloc-status" class="text-xs font-bold"></span>
+                                <button type="button" id="srcloc-toggle" onclick="toggleSrcEdit()" class="text-[11px] font-extrabold underline" style="color:var(--title)">تعديل موقع المصدر</button>
+                            </div>
+                            <div id="srcloc-edit" class="hidden mt-2">
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input id="f_srcloc" type="text" dir="ltr" class="field flex-1 !py-1.5" placeholder="30.0444, 31.2357  أو رابط Google Maps">
+                                    <div class="flex gap-2">
+                                        <button type="button" onclick="saveSrcFromInput()" class="pill dark !py-1.5 flex-1 sm:flex-none">💾 حفظ</button>
+                                        <button type="button" onclick="useMyLocation()" class="pill !py-1.5 flex-1 sm:flex-none">📍 موقعي</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 2: التوقيت والوجهات -->
+                    <div class="step-card">
+                        <div class="step-head">
+                            <div class="flex items-center gap-2.5">
+                                <span class="step-num">2</span>
+                                <div>
+                                    <h3 class="text-sm font-extrabold text-[#4a1f2b]">التوقيت والوجهات</h3>
+                                    <p class="text-[11px] text-[#6b4a53]">حدد مواعيد الخروج والعودة وأضف نقاط التسليم بالترتيب</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="addPoint()" class="pill !py-1.5 !px-3.5 !text-xs w-full sm:w-auto">➕ إضافة نقطة</button>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-4">
+                            <div><label class="lbl">وقت الانطلاق</label><input id="f_start" type="time" class="field" oninput="updateDuration()"></div>
+                            <div><label class="lbl">وقت العودة</label><input id="f_end" type="time" class="field" oninput="updateDuration()"></div>
+                            <div class="col-span-2 sm:col-span-1"><label class="lbl">مدة الرحلة</label><input id="f_dur" type="text" readonly value="—" class="field !bg-[#fdf6f7] font-bold"></div>
+                        </div>
+
+                        <div id="delivery-odometer-box" class="hidden mb-3 rounded-2xl border border-[#e7cdd2] bg-[#fdf6f7] p-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 items-end">
                                 <div>
                                     <label class="lbl">عداد البداية</label>
                                     <input id="f_odoStart" type="number" step="0.1" min="0" class="field" placeholder="0" oninput="onDeliveryOdoChange()">
@@ -529,102 +1088,136 @@
                                     <label class="lbl">عداد النهاية</label>
                                     <input id="f_odoEnd" type="number" step="0.1" min="0" class="field" placeholder="0" oninput="onDeliveryOdoChange()">
                                 </div>
-                                <div>
+                                <div class="col-span-2 sm:col-span-1">
                                     <label class="lbl">فرق الكيلومترات</label>
                                     <input id="f_odoTotal" type="text" readonly value="0.00 كم" class="field !bg-white font-extrabold text-emerald-700">
                                 </div>
                             </div>
-                            
                         </div>
-                        <div id="points-box" class="space-y-2"></div>
+
+                        <div id="points-box" class="space-y-2.5"></div>
+
+                        <div class="mt-3">
+                            <label class="lbl">ملاحظات (اختياري)</label>
+                            <input id="f_notes" type="text" class="field" placeholder="أي تفاصيل إضافية تخص الرحلة...">
+                        </div>
                     </div>
 
-                    <div class="mt-3"><label class="lbl">ملاحظات</label><input id="f_notes" type="text" class="field" placeholder=""></div>
-
-                    <div class="mt-4 rounded-2xl p-4" style="background: var(--rose-head)">
-                        <div id="s_grid" class="grid grid-cols-3 gap-3 text-center mb-3">
-                            <div><p class="text-[11px] text-stone-500 font-bold">عدد النقاط</p><p id="s_points" class="text-xl font-extrabold">0</p></div>
-                            <div id="s_km_box"><p class="text-[11px] text-stone-500 font-bold">إجمالي الكيلومترات</p><p id="s_km" class="text-xl font-extrabold">0.00</p></div>
-                            <div><p class="text-[11px] text-stone-500 font-bold">تكلفة الرحلة (ج.م)</p><p id="s_cost" class="text-xl font-extrabold" style="color: var(--title)">0.00</p></div>
+                    <!-- الخطوة 3: الملخص والحفظ -->
+                    <div class="step-card" style="background: var(--rose-head); border-color: #ecc9cf;">
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <span class="step-num">3</span>
+                            <h3 class="text-sm font-extrabold text-[#4a1f2b]">ملخص الرحلة والتكلفة</h3>
+                        </div>
+                        <div id="s_grid" class="grid grid-cols-3 gap-2 sm:gap-3 text-center mb-3 bg-white rounded-2xl p-3 border border-[#f3d9de]">
+                            <div>
+                                <p class="text-[10.5px] sm:text-[11px] text-[#6b4a53] font-bold">النقاط</p>
+                                <p id="s_points" class="text-xl font-extrabold tabular-nums">0</p>
+                            </div>
+                            <div id="s_km_box">
+                                <p class="text-[10.5px] sm:text-[11px] text-[#6b4a53] font-bold">الكيلومترات</p>
+                                <p id="s_km" class="text-xl font-extrabold tabular-nums">0.00</p>
+                            </div>
+                            <div>
+                                <p class="text-[10.5px] sm:text-[11px] text-[#6b4a53] font-bold">التكلفة (ج.م)</p>
+                                <p id="s_cost" class="text-xl font-extrabold tabular-nums" style="color: var(--title)">0.00</p>
+                            </div>
                         </div>
                         <div id="s_mode_note" class="hidden text-[11px] font-extrabold text-amber-900 bg-amber-100 border border-amber-200 rounded-xl px-3 py-1.5 mb-2 text-center"></div>
-                        <div id="s_alloc" class="text-xs space-y-1"></div>
-                    </div>
+                        <div id="s_alloc" class="text-xs space-y-1.5 mb-4 px-1"></div>
 
-                    <div class="flex gap-2 mt-4">
-                        <button id="trip-submit-btn" onclick="submitTrip()" class="btn-brand flex-1 py-3.5 rounded-full font-extrabold shadow-md">✅ حفظ الرحلة</button>
-                        <button id="cancel-edit-btn2" type="button" onclick="cancelEdit()" class="hidden px-6 py-3.5 rounded-full bg-stone-200 hover:bg-stone-300 font-extrabold">إلغاء</button>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <button id="trip-submit-btn" onclick="submitTrip()" class="btn-brand flex-1 py-3.5 rounded-full font-extrabold text-sm shadow-md">✅ حفظ الرحلة</button>
+                            <button id="cancel-edit-btn2" type="button" onclick="cancelEdit()" class="hidden px-6 py-3 rounded-full bg-white hover:bg-stone-100 border border-[#e7cdd2] font-extrabold text-sm">إلغاء</button>
+                        </div>
                     </div>
                 </div>
 
+                <!-- آخر الرحلات -->
                 <div class="panel">
                     <div class="sec-title mb-3"><span class="ic-sq">🕘</span>آخر الرحلات المسجلة</div>
-                    <div class="overflow-x-auto">
-                        <table class="tbl w-full text-right text-xs min-w-[640px]">
-                            <thead><tr><th class="p-2.5 rounded-tr-xl">التاريخ</th><th class="p-2.5">السيارة</th><th class="p-2.5">السائق</th><th class="p-2.5">المشرف المسجل</th><th class="p-2.5">التشغيل</th><th class="p-2.5">النقاط</th><th class="p-2.5">كم</th><th class="p-2.5 rounded-tl-xl">التكلفة</th></tr></thead>
+                    <div class="table-scroll rounded-xl border border-[#f7e9ec]">
+                        <table class="tbl w-full text-right text-xs min-w-[660px]">
+                            <thead><tr><th class="p-3">التاريخ</th><th class="p-3">السيارة</th><th class="p-3">السائق</th><th class="p-3">المشرف</th><th class="p-3">التشغيل</th><th class="p-3 text-center">النقاط</th><th class="p-3 text-center">كم</th><th class="p-3 text-center">التكلفة</th></tr></thead>
                             <tbody id="recent-body"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- ============ قواعد البيانات (الإدارة فقط) ============ -->
-            <section id="view-db" class="hidden space-y-5">
-                <div id="admin-db-panel" class="panel no-print space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div class="sec-title"><span class="ic-sq">🗃️</span>إدارة قواعد البيانات والنسخ الاحتياطي</div>
-                        <div class="flex flex-wrap gap-2">
-                            <label class="pill excel !py-1.5 !text-xs cursor-pointer" title="استيراد بيانات للجدول النشط (سيارات / سائقين / فروع / مشرفين)">
-                                📤 استيراد Excel / CSV
+            <!-- ============ 2. قواعد البيانات (الإدارة فقط) ============ -->
+            <section id="view-db" class="hidden space-y-4">
+                <div id="admin-db-panel" class="panel no-print space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                        <div class="sec-title"><span class="ic-sq">🗃️</span>إدارة قواعد البيانات الأساسية</div>
+                        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+                            <label class="pill excel !py-1.5 !text-xs cursor-pointer" title="استيراد بيانات للجدول النشط">
+                                📤 استيراد Excel
                                 <input id="db-import-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importMasterExcel(event)">
                             </label>
-                            <button type="button" onclick="downloadMasterTemplate()" class="pill !py-1.5 !text-xs bg-amber-50 text-amber-900 border border-amber-200">📄 نموذج Excel</button>
-                            <button type="button" onclick="exportBackup()" class="pill !py-1.5 !text-xs bg-emerald-50 text-emerald-800 border border-emerald-200">💾 نسخة احتياطية (JSON)</button>
-                            <label class="pill !py-1.5 !text-xs bg-blue-50 text-blue-800 border border-blue-200 cursor-pointer">
+                            <button type="button" onclick="downloadMasterTemplate()" class="pill !py-1.5 !text-xs">📄 نموذج Excel</button>
+                            <button type="button" onclick="exportBackup()" class="pill !py-1.5 !text-xs">💾 نسخة احتياطية</button>
+                            <label class="pill !py-1.5 !text-xs cursor-pointer">
                                 📂 استعادة نسخة
                                 <input type="file" accept=".json" class="hidden" onchange="importBackup(event)">
                             </label>
                         </div>
                     </div>
-                    <div class="seg" id="admin-seg">
-                        <button data-entity="vehicles" class="on" onclick="setAdminEntity('vehicles')">🚚 السيارات</button>
-                        <button data-entity="drivers" onclick="setAdminEntity('drivers')">👤 السائقون</button>
-                        <button data-entity="branches" onclick="setAdminEntity('branches')">🏪 الفروع</button>
-                        <button data-entity="supervisors" onclick="setAdminEntity('supervisors')">👥 المشرفون</button>
+                    <div class="seg w-full sm:w-auto" id="admin-seg">
+                        <button data-entity="vehicles" class="on" onclick="setAdminEntity('vehicles')">🚚 السيارات <span id="cnt-vehicles" class="seg-cnt"></span></button>
+                        <button data-entity="drivers" onclick="setAdminEntity('drivers')">👤 السائقون <span id="cnt-drivers" class="seg-cnt"></span></button>
+                        <button data-entity="branches" onclick="setAdminEntity('branches')">🏪 الفروع <span id="cnt-branches" class="seg-cnt"></span></button>
+                        <button data-entity="supervisors" onclick="setAdminEntity('supervisors')">👥 المشرفون <span id="cnt-supervisors" class="seg-cnt"></span></button>
                     </div>
                     <div id="admin-db-content"></div>
                 </div>
             </section>
 
-            <!-- ============ لوحة الإدارة (الإدارة فقط) ============ -->
-            <section id="view-dash" class="hidden space-y-4">
+            <!-- ============ 3. لوحة الإدارة (هادئة، منظمة، تنفيذية) ============ -->
+            <section id="view-dash" class="hidden space-y-3.5 sm:space-y-4">
 
-                <!-- رأس اللوحة: الفترة في مكان واحد -->
-                <div class="panel no-print flex flex-wrap items-center justify-between gap-3">
-                    <div class="sec-title"><span class="ic-sq">📊</span>لوحة مدير الأسطول</div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <div class="flex items-center gap-2 border border-[#e7cdd2] rounded-full px-3 py-1.5 text-xs font-bold">
-                            <span class="text-stone-500">تاريخ التقرير:</span>
-                            <input id="d_date" type="date" class="bg-transparent outline-none font-bold" onchange="renderDash()">
+                <!-- شريط التحكم الموحد للكمبيوتر والموبايل -->
+                <div class="panel no-print flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 !py-3">
+                    <div class="flex flex-wrap items-center justify-between lg:justify-start gap-2.5">
+                        <div class="sec-title"><span class="ic-sq">📊</span>لوحة المتابعة</div>
+                        <div class="flex items-center gap-1.5 border border-[#e7cdd2] bg-[#fdf6f7] rounded-full px-2.5 py-1 text-xs font-bold">
+                            <span class="text-[#6b4a53]">التاريخ:</span>
+                            <input id="d_date" type="date" class="bg-transparent outline-none font-extrabold text-[#4a1f2b] w-[124px]" onchange="renderDash()">
                         </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
                         <div class="seg" id="seg-day">
                             <button data-m="day" class="on" onclick="setDayMode('day')">يومي</button>
                             <button data-m="month" onclick="setDayMode('month')">شهري</button>
                             <button data-m="year" onclick="setDayMode('year')">سنوي</button>
                             <button data-m="all" onclick="setDayMode('all')">الكل</button>
                         </div>
+
+                        <div class="flex items-center gap-1.5 relative">
+                            <button type="button" onclick="exportExcel()" class="pill excel !py-1.5 !px-3 !text-xs">📥 Excel</button>
+                            <button type="button" id="btn-qa-toggle" onclick="toggleQuickActions(event)" class="pill dark !py-1.5 !px-3 !text-xs">⚡ إجراءات ▾</button>
+                            <div id="qa-menu" class="qa-menu hidden">
+                                <div class="qa-group">التقارير</div>
+                                <button type="button" class="qa-item" onclick="closeQuickActions();setTab('branchrpt')">🧾 تقرير الفروع (PDF)</button>
+                                <button type="button" class="qa-item" onclick="closeQuickActions();setDashTab('driverkm')">⏱️ كم السائقين الشهري</button>
+                                <button type="button" class="qa-item" onclick="closeQuickActions();setTab('reports')">📑 سجل الرحلات الكامل</button>
+                                <div class="qa-group mt-1 border-t border-[#f3d9de] pt-2">استيراد ومطابقة</div>
+                                <button type="button" class="qa-item" onclick="closeQuickActions();triggerExcelImport('runsheet')">📤 استيراد ران شيت (Excel)</button>
+                                <button type="button" class="qa-item" onclick="closeQuickActions();triggerExcelImport('gps')">🛰️ مطابقة ملف GPS</button>
+                                <div class="qa-group mt-1 border-t border-[#f3d9de] pt-2">إدارة</div>
+                                <button type="button" class="qa-item danger" onclick="closeQuickActions();askClear()">🗑️ مسح رحلات محددة</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div id="kpiA" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 no-print">
-                    <div class="panel !py-3"><div class="text-[11px] font-extrabold text-stone-500 mb-2">التقارير</div><div class="flex flex-wrap gap-2"><button type="button" onclick="setTab('branchrpt')" class="pill dark">🧾 الفروع</button><button type="button" onclick="setDashTab('driverkm')" class="pill">⏱️ كم السائقين</button><button type="button" onclick="exportExcel()" class="pill excel">📥 تصدير Excel</button></div></div>
-                    <div class="panel !py-3"><div class="text-[11px] font-extrabold text-stone-500 mb-2">استيراد ومطابقة</div><div class="flex flex-wrap gap-2"><button type="button" onclick="triggerExcelImport('runsheet')" class="pill">📤 ران شيت</button><button type="button" onclick="triggerExcelImport('gps')" class="pill">🛰️ مطابقة GPS</button></div></div>
-                    <div class="panel !py-3"><div class="text-[11px] font-extrabold text-stone-500 mb-2">إدارة الرحلات</div><div class="flex flex-wrap gap-2"><button type="button" onclick="setTab('reports')" class="pill">📑 سجل الرحلات</button><button type="button" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح رحلات</button></div></div>
-                </div>
+                <!-- بطاقات المؤشرات الرئيسية (2×3 موبايل، 3×2 كمبيوتر) -->
+                <div id="kpiA" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4"></div>
 
-                <div class="panel">
-                    <div id="dash-tabs" class="dtabs no-print pt-1 border-t border-[#f3d9de]">
+                <!-- تبويبات التحليل في شريط واحد قابل للسحب -->
+                <div class="panel !p-2 no-print">
+                    <div id="dash-tabs" class="dtabs">
                         <button type="button" class="dtab on" data-dtab="overview" onclick="setDashTab('overview')">📌 نظرة عامة</button>
                         <button type="button" class="dtab" data-dtab="sources" onclick="setDashTab('sources')">📍 مواقع الخروج</button>
                         <button type="button" class="dtab" data-dtab="ranking" onclick="setDashTab('ranking')">🏆 أعلى وأقل الفروع</button>
@@ -636,98 +1229,97 @@
                     </div>
                 </div>
 
-
-                <!-- تبويب الإعدادات والسحابة (مخفي افتراضياً ويفتح عند الضغط على تبويب الإعدادات) -->
-                <div id="dash-settings-panel" class="hidden no-print grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- تبويب الإعدادات والسحابة -->
+                <div id="dash-settings-panel" class="hidden no-print grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4">
                     <div class="panel space-y-3 border-r-4 !border-r-[#b5385a]">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="sec-title"><span class="ic-sq">⛽</span>تكلفة الكيلومتر (تُطبَّق على كل رحلات الأسطول)</div>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="sec-title"><span class="ic-sq">⛽</span>تكلفة الكيلومتر للأسطول</div>
                             <span id="mgr-cost-badge" class="px-2.5 py-1 rounded-full bg-[#fbe8ec] text-[#4a1f2b] text-xs font-extrabold whitespace-nowrap">—</span>
                         </div>
-                        <div class="flex flex-wrap items-end gap-2">
-                            <div class="flex-1 min-w-[140px]">
+                        <div class="flex flex-col sm:flex-row sm:items-end gap-2">
+                            <div class="flex-1">
                                 <label class="lbl">سعر الكيلومتر الجديد (ج.م)</label>
                                 <input id="mgr_costPerKm" type="number" step="0.01" min="0.01" class="field" placeholder="مثال: 6.50" onkeydown="if(event.key==='Enter')applyManagerCostPerKm()">
                             </div>
-                            <button type="button" onclick="applyManagerCostPerKm()" class="btn-brand px-5 py-2.5 rounded-full text-xs font-extrabold whitespace-nowrap">💾 تحديث وتطبيق على الكل</button>
+                            <button type="button" onclick="applyManagerCostPerKm()" class="btn-brand px-5 py-2.5 rounded-full text-xs font-extrabold whitespace-nowrap">💾 تحديث وتطبيق</button>
                         </div>
-                        <p id="mgr-cost-meta" class="text-[11px] text-stone-500 font-bold">يتم التعديل من صلاحية مدير الأسطول فقط (كل آخر شهر) ويُحدّث تلقائياً تكلفة كل الرحلات.</p>
+                        <p id="mgr-cost-meta" class="text-[11px] text-[#6b4a53] font-semibold">يتم التعديل من مدير الأسطول فقط ويُطبّق على رحلات الأسطول.</p>
                     </div>
 
-                    <div class="panel space-y-3 border-r-4 !border-r-sky-500">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="sec-title"><span class="ic-sq">☁️</span>مؤشر تخزين البيانات على السحابة</div>
-                            <span id="dash-cloud-pct" class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-900 text-xs font-extrabold whitespace-nowrap">0%</span>
+                    <div class="panel space-y-3 border-r-4 !border-r-[#4a1f2b]">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="sec-title"><span class="ic-sq">☁️</span>حالة تخزين السحابة</div>
+                            <span id="dash-cloud-pct" class="px-2.5 py-1 rounded-full bg-[#fbe8ec] text-[#4a1f2b] text-xs font-extrabold whitespace-nowrap">0%</span>
                         </div>
-                        <div class="w-full h-3 bg-sky-100 rounded-full overflow-hidden">
+                        <div class="w-full h-2.5 bg-[#fbe8ec] rounded-full overflow-hidden">
                             <div id="dash-cloud-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width:1%"></div>
                         </div>
                         <div class="grid grid-cols-3 gap-2 text-center text-xs">
                             <div class="rounded-xl bg-[#fdf6f7] border border-[#f3d9de] p-2">
-                                <div class="text-[10px] text-stone-500 font-bold">المستخدم</div>
-                                <div id="dash-cloud-used" class="font-extrabold text-[#4a1f2b]">—</div>
+                                <div class="text-[10px] text-[#6b4a53] font-bold">المستخدم</div>
+                                <div id="dash-cloud-used" class="font-extrabold text-[#4a1f2b] mt-0.5 tabular-nums">—</div>
                             </div>
                             <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-2">
                                 <div class="text-[10px] text-emerald-700 font-bold">المتبقي</div>
-                                <div id="dash-cloud-rem" class="font-extrabold text-emerald-900">—</div>
+                                <div id="dash-cloud-rem" class="font-extrabold text-emerald-900 mt-0.5 tabular-nums">—</div>
                             </div>
-                            <div class="rounded-xl bg-sky-50 border border-sky-200 p-2">
-                                <div class="text-[10px] text-sky-700 font-bold">الحد الكلي</div>
-                                <div class="font-extrabold text-sky-900">1.00 GB</div>
+                            <div class="rounded-xl bg-[#fdf6f7] border border-[#f3d9de] p-2">
+                                <div class="text-[10px] text-[#6b4a53] font-bold">الحد الكلي</div>
+                                <div class="font-extrabold text-[#4a1f2b] mt-0.5 tabular-nums">1.00 GB</div>
                             </div>
                         </div>
-                        <p id="dash-cloud-local" class="text-[11px] text-stone-500 font-bold">—</p>
+                        <p id="dash-cloud-local" class="text-[11px] text-[#6b4a53] font-semibold">—</p>
                     </div>
                 </div>
 
                 <!-- تبويب تقرير الكيلومتر الشهري للسائقين -->
-                <div id="dash-driverkm-panel" class="hidden space-y-4">
-                    <div class="panel space-y-3">
-                        <div class="flex flex-wrap items-end justify-between gap-3">
-                            <div class="flex flex-wrap items-end gap-3">
-                                <div>
-                                    <label class="lbl">الشهر</label>
-                                    <input id="drvkm_month" type="month" class="field !py-2 !text-sm" onchange="renderDriverKmTab()">
-                                </div>
-                                <div>
-                                    <label class="lbl">المستهدف (كم/ساعة)</label>
-                                    <input id="drvkm_target" type="number" step="0.5" min="1" class="field !py-2 !w-28 !text-sm" value="12" oninput="renderDriverKmTab()">
-                                </div>
-                                <div class="combo-wrap min-w-[200px]">
-                                    <label class="lbl">بحث سائق</label>
-                                    <div class="combo-input-wrap">
-                                        <input id="drvkm_search" type="text" autocomplete="off" class="field combo-input !py-2 !text-sm" placeholder="كود أو اسم السائق..." oninput="onDrvKmSearch(this.value)" onfocus="onDrvKmSearch(this.value)" onkeydown="comboKeydown(event, 'drvkm_search_dd')">
-                                        <button type="button" id="drvkm_search_clear" class="combo-clear hidden" onclick="clearDrvKmSearch()">✖</button>
-                                        <span class="combo-arrow" onclick="toggleCombo('drvkm_search_dd')">▾</span>
-                                    </div>
-                                    <div id="drvkm_search_dd" class="combo-dd hidden"></div>
-                                </div>
+                <div id="dash-driverkm-panel" class="hidden space-y-3.5 sm:space-y-4">
+                    <div class="panel">
+                        <div class="grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3 items-end">
+                            <div class="lg:col-span-2">
+                                <label class="lbl">الشهر</label>
+                                <input id="drvkm_month" type="month" class="field !text-xs" onchange="renderDriverKmTab()">
                             </div>
-                            <div class="flex flex-wrap items-center gap-2 no-print">
-                                <label class="pill !py-2 !text-xs bg-blue-50 text-blue-800 border border-blue-200 cursor-pointer">
-                                    📤 استيراد ساعات العمل (Excel)
+                            <div class="lg:col-span-2">
+                                <label class="lbl">المستهدف (كم/س)</label>
+                                <input id="drvkm_target" type="number" step="0.5" min="1" class="field !text-xs" value="12" oninput="renderDriverKmTab()">
+                            </div>
+                            <div class="combo-wrap col-span-2 lg:col-span-4">
+                                <label class="lbl">بحث سائق</label>
+                                <div class="combo-input-wrap">
+                                    <input id="drvkm_search" type="text" autocomplete="off" class="field combo-input !text-xs" placeholder="كود أو اسم السائق..." oninput="onDrvKmSearch(this.value)" onfocus="onDrvKmSearch(this.value)" onkeydown="comboKeydown(event, 'drvkm_search_dd')">
+                                    <button type="button" id="drvkm_search_clear" class="combo-clear hidden" onclick="clearDrvKmSearch()">✖</button>
+                                    <span class="combo-arrow" onclick="toggleCombo('drvkm_search_dd')">▾</span>
+                                </div>
+                                <div id="drvkm_search_dd" class="combo-dd hidden"></div>
+                            </div>
+                            <div class="col-span-2 lg:col-span-4 flex gap-2 no-print">
+                                <label class="pill !py-2 !text-xs cursor-pointer flex-1">
+                                    📤 استيراد الساعات
                                     <input type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importDriverHoursExcel(event)">
                                 </label>
-                                <button type="button" onclick="exportDriverKmExcel()" class="pill excel !py-2 !text-xs shadow-sm">📥 تصدير Excel (نفس شكل التقرير)</button>
+                                <button type="button" onclick="exportDriverKmExcel()" class="pill excel !py-2 !text-xs flex-1">📥 تصدير Excel</button>
                             </div>
                         </div>
                     </div>
-                    <div id="drvkm_kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
-                    <div class="panel overflow-x-auto">
-                        <div class="sec-title mb-3"><span class="ic-sq">⏱️</span><span id="drvkm_title">شيت الكيلومتر الشهري — بند 2</span></div>
-                        <table class="tbl w-full text-right text-xs min-w-[680px]">
-                            <thead>
-                                <tr>
-                                    <th class="p-2.5 rounded-tr-xl text-center">م</th>
-                                    <th class="p-2.5">الكود</th>
-                                    <th class="p-2.5">الاسم</th>
-                                    <th class="p-2.5 text-center">عدد ساعات العمل</th>
-                                    <th class="p-2.5 text-center">الكيلومتر</th>
-                                    <th class="p-2.5 rounded-tl-xl text-center">المعدل (كم/ساعة)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="drvkm_body"></tbody>
-                        </table>
+                    <div id="drvkm_kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+                    <div class="panel">
+                        <div class="sec-title mb-3"><span class="ic-sq">⏱️</span><span id="drvkm_title" class="text-sm sm:text-base">شيت الكيلومتر الشهري — بند 2</span></div>
+                        <div class="table-scroll rounded-xl border border-[#f7e9ec]">
+                            <table class="tbl w-full text-right text-xs min-w-[660px]">
+                                <thead>
+                                    <tr>
+                                        <th class="p-3 text-center">م</th>
+                                        <th class="p-3">الكود</th>
+                                        <th class="p-3">الاسم</th>
+                                        <th class="p-3 text-center">عدد ساعات العمل</th>
+                                        <th class="p-3 text-center">الكيلومتر</th>
+                                        <th class="p-3 text-center">المعدل (كم/ساعة)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="drvkm_body"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
@@ -735,88 +1327,88 @@
                 <div id="analysis" class="space-y-4"></div>
             </section>
 
-            <!-- ============ سجل الرحلات / التقارير ============ -->
-            <section id="view-reports" class="hidden space-y-5">
-                <div class="panel">
-                    <div class="flex flex-wrap items-end justify-between gap-3">
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1 min-w-[260px]">
-                            <div><label class="lbl">من تاريخ</label><input id="r_from" type="date" class="field" onchange="renderReports()"></div>
-                            <div><label class="lbl">إلى تاريخ</label><input id="r_to" type="date" class="field" onchange="renderReports()"></div>
-                            <div><label class="lbl">نوع السيارة</label>
-                                <select id="r_own" class="field" onchange="renderReports()"><option value="">الكل</option><option value="Fleet">أسطول</option><option value="Rental">إيجار</option></select></div>
-                            <div class="combo-wrap"><label class="lbl">بحث</label>
-                                <div class="combo-input-wrap">
-                                    <input id="r_q" type="text" autocomplete="off" class="field combo-input" oninput="onReportsSearchInput(this.value)" onfocus="onReportsSearchInput(this.value)" onkeydown="comboKeydown(event, 'r_q_dd')" placeholder="سيارة / سائق / فرع...">
-                                    <button type="button" id="r_q_clear" class="combo-clear hidden" onclick="clearReportsSearch()" title="مسح">✖</button>
-                                    <span class="combo-arrow" onclick="toggleCombo('r_q_dd')">▾</span>
-                                </div>
-                                <div id="r_q_dd" class="combo-dd hidden"></div>
+            <!-- ============ 4. سجل الرحلات ============ -->
+            <section id="view-reports" class="hidden space-y-3.5 sm:space-y-4">
+                <div class="panel space-y-3">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                        <div><label class="lbl">من تاريخ</label><input id="r_from" type="date" class="field" onchange="renderReports()"></div>
+                        <div><label class="lbl">إلى تاريخ</label><input id="r_to" type="date" class="field" onchange="renderReports()"></div>
+                        <div><label class="lbl">نوع السيارة</label>
+                            <select id="r_own" class="field" onchange="renderReports()"><option value="">الكل</option><option value="Fleet">أسطول</option><option value="Rental">إيجار</option></select></div>
+                        <div class="combo-wrap"><label class="lbl">بحث</label>
+                            <div class="combo-input-wrap">
+                                <input id="r_q" type="text" autocomplete="off" class="field combo-input" oninput="onReportsSearchInput(this.value)" onfocus="onReportsSearchInput(this.value)" onkeydown="comboKeydown(event, 'r_q_dd')" placeholder="سيارة / سائق / فرع...">
+                                <button type="button" id="r_q_clear" class="combo-clear hidden" onclick="clearReportsSearch()" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('r_q_dd')">▾</span>
                             </div>
-                        </div>
-                        <div id="reports-actions" class="flex flex-wrap gap-2 no-print">
-                            <button id="excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel shadow-sm">
-                                📤 استيراد Excel / مطابقة GPS
-                            </button>
-                            <button id="btn-clear" onclick="askClear()" class="pill !bg-red-50 !text-red-700 border border-red-200">🗑️ مسح الرحلات</button>
-                            <button id="btn-export-reports" onclick="exportExcel()" class="pill dark">📥 تصدير Excel</button>
+                            <div id="r_q_dd" class="combo-dd hidden"></div>
                         </div>
                     </div>
-                    <p id="r_count" class="text-xs text-stone-500 mt-3"></p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#f7e9ec]">
+                        <p id="r_count" class="text-xs font-semibold text-[#6b4a53]"></p>
+                        <div id="reports-actions" class="flex flex-wrap gap-2 no-print w-full sm:w-auto">
+                            <button id="excel-import-btn" type="button" onclick="triggerExcelImport()" class="pill excel flex-1 sm:flex-none">📤 Excel / GPS</button>
+                            <button id="btn-export-reports" onclick="exportExcel()" class="pill dark flex-1 sm:flex-none">📥 تصدير Excel</button>
+                            <button id="btn-clear" onclick="askClear()" class="pill !bg-red-50 !text-red-700 !border-red-200 flex-1 sm:flex-none">🗑️ مسح</button>
+                        </div>
+                    </div>
                 </div>
-                <div class="panel overflow-x-auto">
-                    <table class="tbl w-full text-right text-xs min-w-[960px]">
-                        <thead><tr><th class="p-2.5 rounded-tr-xl">التاريخ</th><th class="p-2.5">السيارة</th><th class="p-2.5">السائق</th><th class="p-2.5">المشرف المسجل</th><th class="p-2.5">التشغيل</th><th class="p-2.5">المصدر</th><th class="p-2.5">مدة الرحلة</th><th class="p-2.5">النقاط</th><th class="p-2.5">تفاصيل الوجهات ونصيب التكلفة</th><th class="p-2.5">كم</th><th class="p-2.5">التكلفة</th><th class="p-2.5 rounded-tl-xl"></th></tr></thead>
-                        <tbody id="r_body"></tbody>
-                    </table>
+
+                <div class="panel !p-0 overflow-hidden">
+                    <div class="table-scroll">
+                        <table class="tbl w-full text-right text-xs min-w-[980px]">
+                            <thead><tr><th class="p-3">التاريخ</th><th class="p-3">السيارة</th><th class="p-3">السائق</th><th class="p-3">المشرف</th><th class="p-3">التشغيل</th><th class="p-3">المصدر</th><th class="p-3">المدة</th><th class="p-3 text-center">النقاط</th><th class="p-3">تفاصيل الوجهات ونصيب التكلفة</th><th class="p-3 text-center">كم</th><th class="p-3 text-center">التكلفة</th><th class="p-3"></th></tr></thead>
+                            <tbody id="r_body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
-            <!-- ============ تقرير الفروع (طباعة / PDF) ============ -->
-            <section id="view-branchrpt" class="hidden space-y-4">
-                <div class="panel no-print">
-                    <div class="flex flex-wrap items-end justify-between gap-3">
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 flex-1 min-w-[280px]">
-                            <div><label class="lbl">من تاريخ</label><input id="b_from" type="date" class="field" onchange="renderBranchReport()"></div>
-                            <div><label class="lbl">إلى تاريخ</label><input id="b_to" type="date" class="field" onchange="renderBranchReport()"></div>
-                            <div><label class="lbl">طريقة التجميع</label>
-                                <select id="b_group" class="field" onchange="renderBranchReport()">
-                                    <option value="branch">حسب الفرع</option>
-                                    <option value="vehicle">حسب السيارة</option>
-                                    <option value="driver">حسب السائق</option>
-                                </select>
-                            </div>
-                            <div class="combo-wrap"><label class="lbl">فلتر الفرع</label>
-                                <input id="b_branch" type="hidden" value="">
-                                <div class="combo-input-wrap">
-                                    <input id="b_branch_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل الفروع..." oninput="renderBrFilterDD('branch')" onfocus="openCombo('b_branch_dd', true)" onkeydown="comboKeydown(event, 'b_branch_dd')">
-                                    <button type="button" id="b_branch_clear" class="combo-clear hidden" onclick="clearBrFilter('branch')" title="مسح">✖</button>
-                                    <span class="combo-arrow" onclick="toggleCombo('b_branch_dd')">▾</span>
-                                </div>
-                                <div id="b_branch_dd" class="combo-dd hidden"></div>
-                            </div>
-                            <div class="combo-wrap"><label class="lbl">فلتر السيارة</label>
-                                <input id="b_vehicle" type="hidden" value="">
-                                <div class="combo-input-wrap">
-                                    <input id="b_vehicle_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل السيارات..." oninput="renderBrFilterDD('vehicle')" onfocus="openCombo('b_vehicle_dd', true)" onkeydown="comboKeydown(event, 'b_vehicle_dd')">
-                                    <button type="button" id="b_vehicle_clear" class="combo-clear hidden" onclick="clearBrFilter('vehicle')" title="مسح">✖</button>
-                                    <span class="combo-arrow" onclick="toggleCombo('b_vehicle_dd')">▾</span>
-                                </div>
-                                <div id="b_vehicle_dd" class="combo-dd hidden"></div>
-                            </div>
-                            <div class="combo-wrap"><label class="lbl">فلتر السائق</label>
-                                <input id="b_driver" type="hidden" value="">
-                                <div class="combo-input-wrap">
-                                    <input id="b_driver_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل السائقين..." oninput="renderBrFilterDD('driver')" onfocus="openCombo('b_driver_dd', true)" onkeydown="comboKeydown(event, 'b_driver_dd')">
-                                    <button type="button" id="b_driver_clear" class="combo-clear hidden" onclick="clearBrFilter('driver')" title="مسح">✖</button>
-                                    <span class="combo-arrow" onclick="toggleCombo('b_driver_dd')">▾</span>
-                                </div>
-                                <div id="b_driver_dd" class="combo-dd hidden"></div>
-                            </div>
+
+            <!-- ============ 5. تقرير الفروع (طباعة / PDF) ============ -->
+            <section id="view-branchrpt" class="hidden space-y-3.5 sm:space-y-4">
+                <div class="panel no-print space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+                        <div><label class="lbl">من تاريخ</label><input id="b_from" type="date" class="field" onchange="renderBranchReport()"></div>
+                        <div><label class="lbl">إلى تاريخ</label><input id="b_to" type="date" class="field" onchange="renderBranchReport()"></div>
+                        <div class="col-span-2 sm:col-span-1"><label class="lbl">طريقة التجميع</label>
+                            <select id="b_group" class="field" onchange="renderBranchReport()">
+                                <option value="branch">حسب الفرع</option>
+                                <option value="vehicle">حسب السيارة</option>
+                                <option value="driver">حسب السائق</option>
+                            </select>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 flex-none">
-                            <button type="button" onclick="resetBranchReportFilters()" class="pill !py-2 !text-xs whitespace-nowrap">↺ مسح الفلاتر</button>
-                            <button type="button" onclick="exportExcel()" class="pill excel !py-2 !text-xs whitespace-nowrap">📥 Excel</button>
-                            <button type="button" onclick="printBranchReport()" class="pill dark whitespace-nowrap">🖨️ طباعة / حفظ PDF</button>
+                        <div class="combo-wrap"><label class="lbl">الفرع</label>
+                            <input id="b_branch" type="hidden" value="">
+                            <div class="combo-input-wrap">
+                                <input id="b_branch_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل الفروع..." oninput="renderBrFilterDD('branch')" onfocus="openCombo('b_branch_dd', true)" onkeydown="comboKeydown(event, 'b_branch_dd')">
+                                <button type="button" id="b_branch_clear" class="combo-clear hidden" onclick="clearBrFilter('branch')" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('b_branch_dd')">▾</span>
+                            </div>
+                            <div id="b_branch_dd" class="combo-dd hidden"></div>
                         </div>
+                        <div class="combo-wrap"><label class="lbl">السيارة</label>
+                            <input id="b_vehicle" type="hidden" value="">
+                            <div class="combo-input-wrap">
+                                <input id="b_vehicle_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل السيارات..." oninput="renderBrFilterDD('vehicle')" onfocus="openCombo('b_vehicle_dd', true)" onkeydown="comboKeydown(event, 'b_vehicle_dd')">
+                                <button type="button" id="b_vehicle_clear" class="combo-clear hidden" onclick="clearBrFilter('vehicle')" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('b_vehicle_dd')">▾</span>
+                            </div>
+                            <div id="b_vehicle_dd" class="combo-dd hidden"></div>
+                        </div>
+                        <div class="combo-wrap col-span-2 sm:col-span-1"><label class="lbl">السائق</label>
+                            <input id="b_driver" type="hidden" value="">
+                            <div class="combo-input-wrap">
+                                <input id="b_driver_search" type="text" autocomplete="off" class="field combo-input" placeholder="كل السائقين..." oninput="renderBrFilterDD('driver')" onfocus="openCombo('b_driver_dd', true)" onkeydown="comboKeydown(event, 'b_driver_dd')">
+                                <button type="button" id="b_driver_clear" class="combo-clear hidden" onclick="clearBrFilter('driver')" title="مسح">✖</button>
+                                <span class="combo-arrow" onclick="toggleCombo('b_driver_dd')">▾</span>
+                            </div>
+                            <div id="b_driver_dd" class="combo-dd hidden"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#f7e9ec]">
+                        <button type="button" onclick="resetBranchReportFilters()" class="pill !py-1.5 !text-xs flex-1 sm:flex-none">↺ مسح الفلاتر</button>
+                        <button type="button" onclick="exportExcel()" class="pill excel !py-1.5 !text-xs flex-1 sm:flex-none">📥 Excel</button>
+                        <button type="button" onclick="printBranchReport()" class="pill dark !py-1.5 !text-xs w-full sm:w-auto">🖨️ طباعة / حفظ PDF</button>
                     </div>
                 </div>
                 <div id="branch-report" class="rpt"></div>
@@ -824,7 +1416,7 @@
         </main>
 
         <!-- شريط التنقل للموبايل -->
-        <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#f3d9de] flex shadow-[0_-4px_14px_rgba(0,0,0,.06)]"></nav>
+        <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#f3d9de] flex shadow-[0_-4px_16px_rgba(74,31,43,0.08)]"></nav>
     </div>
 
     <script>
@@ -5014,6 +5606,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
         }
         function renderAdminDB() {
             if (!can('data:manage') || !$('admin-db-content')) return;
+            updateAdminTabCounts();
             document.querySelectorAll('#admin-seg button').forEach((b) => b.classList.toggle('on', b.dataset.entity === state.adminEntity));
             const entity = state.adminEntity;
             const searchPlaceholder = {
@@ -5414,8 +6007,8 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 if (state.dayMode === 'day') trend = trend.slice(-14);
                 const panel = (t, body, extra = '') => `<div class="panel ${extra}"><div class="sec-title mb-3">${t}</div>${body}</div>`;
                 $('analysis').innerHTML = `
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        ${panel(`📈 منحنى التكلفة اليومية — ${state.dayMode === 'day' ? 'آخر 14 يوم حركة' : title}${hubNote}`, trendSvg(trend), 'lg:col-span-2')}
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                        ${panel(`📊 التكلفة اليومية — ${state.dayMode === 'day' ? 'آخر 14 يوم حركة' : title}${hubNote}`, trendSvg(trend), 'lg:col-span-2')}
                         ${panel('⚖️ الأسطول والإيجار', barList([['أسطول', aFleet], ['إيجار', aRent]], 'ج.م'))}
                         ${panel('🏪 أعلى 8 فروع تكلفة', barList(prow.slice(0, 8).map((r) => [r.b, r.total]), 'ج.م'))}
                         ${panel('🚚 أعلى 8 سيارات مسافة', barList(vrows.slice(0, 8).map(([p, v]) => [p, v.km]), 'كم'))}
@@ -5472,7 +6065,7 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 <div class="panel overflow-x-auto">
                     <div class="sec-title mb-3"><span class="ic-sq">💰</span>تكلفة النقل الموزعة على الفروع — ${title}${hubNote}</div>
                     <table class="tbl w-full text-right text-sm min-w-[600px]"><thead><tr><th class="p-2.5 rounded-tr-xl">الفرع</th><th class="p-2.5">إجمالي الكيلومترات</th><th class="p-2.5">أسطول</th><th class="p-2.5">إيجار</th><th class="p-2.5">الإجمالي</th><th class="p-2.5 w-36 rounded-tl-xl"></th></tr></thead><tbody>
-                    ${prow.length ? prow.map((r) => `<tr><td class="p-2.5 font-bold">${esc(r.b)}</td><td class="p-2.5">${fmt(r.km)}</td><td class="p-2.5">${fmt(r.fleet)}</td><td class="p-2.5">${fmt(r.rental)}</td><td class="p-2.5 font-extrabold">${fmt(r.total)} ج.م</td><td class="p-2.5"><div class="bar" style="width:${pmax ? Math.max(4, r.total / pmax * 100) : 0}%"></div></td></tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-stone-400">لا توجد بيانات</td></tr>'}
+                    ${prow.length ? prow.map((r) => `<tr><td class="p-2.5 font-bold">${esc(r.b)}</td><td class="p-2.5">${fmt(r.km)}</td><td class="p-2.5">${fmt(r.fleet)}</td><td class="p-2.5">${fmt(r.rental)}</td><td class="p-2.5 font-extrabold">${fmt(r.total)} ج.م</td><td class="p-2.5"><div class="bar-track"><div class="bar" style="width:${pmax ? Math.max(4, r.total / pmax * 100) : 0}%"></div></div></td></tr>`).join('') : '<tr><td colspan="6" class="p-6 text-center text-stone-400">لا توجد بيانات</td></tr>'}
                     </tbody></table>
                 </div>`;
                 return;
@@ -6097,22 +6690,30 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
 
         // ==================== رسوم لوحة المدير ====================
         function trendSvg(points) {
-            if (!points.length) return '<p class="text-center text-stone-400 text-xs py-8">لا توجد بيانات</p>';
-            const W = 600, H = 200, pad = 24, max = Math.max(...points.map((p) => p[1]), 1);
-            const xy = points.map((p, i) => [points.length === 1 ? W / 2 : pad + i * (W - 2 * pad) / (points.length - 1), H - pad - (p[1] / max) * (H - 2 * pad)]);
-            const path = xy.map(([x, y], i) => { if (!i) return `M${x},${y}`; const [px, py] = xy[i - 1], mx = (px + x) / 2; return `C${mx},${py} ${mx},${y} ${x},${y}`; }).join(' ');
-            return `<svg viewBox="0 0 ${W} ${H}" class="w-full" direction="ltr">
-                <path d="${path} L${xy[xy.length - 1][0]},${H - pad} L${xy[0][0]},${H - pad} Z" fill="#fbe8ec"/>
-                <path d="${path}" fill="none" stroke="#b5385a" stroke-width="3"/>
-                ${xy.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="#4a1f2b"><title>${esc(points[i][0])}: ${fmt(points[i][1])} ج.م</title></circle>`).join('')}
-                <text x="${pad}" y="${H - 5}" font-size="12" fill="#6b4a53">${esc(points[0][0])}</text>
-                <text x="${W - pad}" y="${H - 5}" font-size="12" fill="#6b4a53" text-anchor="end">${esc(points[points.length - 1][0])}</text>
-                <text x="${pad}" y="14" font-size="12" font-weight="bold" fill="#4a1f2b">أعلى قيمة: ${fmt0(max)}</text>
-            </svg>`;
+            if (!points.length) return '<p class="text-center text-stone-400 text-xs py-10">لا توجد بيانات في هذه الفترة</p>';
+            const W = 620, H = 210, pL = 52, pR = 16, pT = 18, pB = 28;
+            const plotW = W - pL - pR, plotH = H - pT - pB;
+            const max = Math.max(...points.map((p) => p[1]), 1);
+            const gridVals = [0, max * 0.5, max];
+            const barW = Math.min(26, Math.max(6, (plotW / Math.max(points.length, 1)) * 0.52));
+            const bars = points.map((p, i) => {
+                const cx = points.length === 1 ? pL + plotW / 2 : pL + (i + 0.5) * (plotW / points.length);
+                const h = Math.max(2, (p[1] / max) * plotH);
+                const y = pT + plotH - h;
+                return `<rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${p[1] === max ? '#4a1f2b' : '#b5385a'}"><title>${esc(p[0])}: ${fmt(p[1])} ج.م</title></rect>`;
+            }).join('');
+            const grids = gridVals.map((gv) => {
+                const y = pT + plotH - (gv / max) * plotH;
+                return `<line x1="${pL}" y1="${y.toFixed(1)}" x2="${W - pR}" y2="${y.toFixed(1)}" stroke="#f3d9de" stroke-width="1"/><text x="${pL - 6}" y="${(y + 4).toFixed(1)}" font-size="10" fill="#6b4a53" text-anchor="end">${fmt0(gv)}</text>`;
+            }).join('');
+            const labels = points.length === 1
+                ? `<text x="${pL + plotW / 2}" y="${H - 8}" font-size="10" fill="#6b4a53" text-anchor="middle">${esc(points[0][0])}</text>`
+                : `<text x="${pL}" y="${H - 8}" font-size="10" fill="#6b4a53">${esc(points[0][0])}</text><text x="${W - pR}" y="${H - 8}" font-size="10" fill="#6b4a53" text-anchor="end">${esc(points[points.length - 1][0])}</text>`;
+            return `<svg viewBox="0 0 ${W} ${H}" class="w-full" direction="ltr">${grids}${bars}${labels}</svg>`;
         }
         function barList(rows, unit) {
             const max = rows.length ? Math.max(...rows.map((r) => r[1]), 1) : 1;
-            return rows.length ? rows.map(([n, v]) => `<div class="mb-2"><div class="flex justify-between gap-2 text-xs font-bold"><span>${esc(n)}</span><span class="whitespace-nowrap">${fmt0(v)} ${unit}</span></div><div class="bar" style="width:${Math.max(3, v / max * 100)}%"></div></div>`).join('') : '<p class="text-center text-stone-400 text-xs py-8">لا توجد بيانات</p>';
+            return rows.length ? rows.map(([n, v], idx) => `<div class="mb-2.5 last:mb-0"><div class="flex justify-between gap-2 text-xs font-bold mb-1"><span class="truncate text-[#4a1f2b]">${esc(n)}</span><span class="whitespace-nowrap tabular-nums text-[#6b4a53]">${fmt0(v)} ${unit}</span></div><div class="bar-track"><div class="bar ${idx === 0 ? 'dark' : ''}" style="width:${Math.max(3, v / max * 100)}%"></div></div></div>`).join('') : '<p class="text-center text-stone-400 text-xs py-8">لا توجد بيانات</p>';
         }
         function dailyTotals(list) {
             const m = {};
@@ -6574,6 +7175,29 @@ const DATA = {"vehicles": [{"id": "V00", "plate": "ص ل ب 792", "type": "Jumbo
                 $('login-screen').classList.add('flex');
             }
         }
+
+        // ==================== تحسينات واجهة احترافية ====================
+        function toggleQuickActions(e) {
+            if (e) e.stopPropagation();
+            const m = $('qa-menu');
+            if (m) m.classList.toggle('hidden');
+        }
+        function closeQuickActions() {
+            const m = $('qa-menu');
+            if (m) m.classList.add('hidden');
+        }
+        document.addEventListener('click', (e) => {
+            const m = $('qa-menu'), btn = $('btn-qa-toggle');
+            if (!m || m.classList.contains('hidden')) return;
+            if (!m.contains(e.target) && (!btn || !btn.contains(e.target))) m.classList.add('hidden');
+        });
+        function updateAdminTabCounts() {
+            if ($('cnt-vehicles')) $('cnt-vehicles').textContent = `(${DATA.vehicles.length})`;
+            if ($('cnt-drivers')) $('cnt-drivers').textContent = `(${DATA.drivers.length})`;
+            if ($('cnt-branches')) $('cnt-branches').textContent = `(${DATA.branches.length})`;
+            if ($('cnt-supervisors')) $('cnt-supervisors').textContent = `(${DATA.supervisors.length})`;
+        }
+
         window.addEventListener('DOMContentLoaded', init);
         function flushPendingCloudPush() {
             if (!cloudReady || !cloudSyncTimer) return;
